@@ -7,12 +7,40 @@ export default function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': 'https://usolve.in/#organization',
+        name: 'USolve',
+        legalName: 'USolve Business Solutions',
+        url: 'https://usolve.in',
+        logo: 'https://usolve.in/assets/brand/logo-usolve-transparent.png',
+        email: 'contact@usolve.in',
+        description:
+          'Software company engineering website development, custom software architectures, digital marketing, content creation, and Meta advertising.',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': 'https://usolve.in/#website',
+        url: 'https://usolve.in',
+        name: 'USolve Growth Platform',
+        publisher: {
+          '@id': 'https://usolve.in/#organization',
+        },
+      },
+    ],
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <PublicHeader />
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
       <PublicFooter />
     </div>
   );

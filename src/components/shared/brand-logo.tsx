@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/cn';
 
@@ -6,9 +8,17 @@ interface BrandLogoProps {
   variant?: 'public' | 'admin' | 'portal';
   className?: string;
   href?: string;
+  size?: 'sm' | 'md' | 'lg';
 }
 
-export function BrandLogo({ variant = 'public', className, href }: BrandLogoProps) {
+export function BrandLogo({
+  variant = 'public',
+  className,
+  href,
+  size = 'md',
+}: BrandLogoProps) {
+  const [imgError, setImgError] = useState(false);
+
   const getSubtext = () => {
     switch (variant) {
       case 'admin':
@@ -32,22 +42,40 @@ export function BrandLogo({ variant = 'public', className, href }: BrandLogoProp
     }
   };
 
+  const dimensions = {
+    sm: { img: 'h-6 w-6', title: 'text-sm', sub: 'text-[9px]' },
+    md: { img: 'h-8 w-8', title: 'text-base', sub: 'text-[10px]' },
+    lg: { img: 'h-10 w-10', title: 'text-xl', sub: 'text-xs' },
+  }[size];
+
   return (
     <Link
       href={getHref()}
       className={cn(
-        'group flex items-center gap-2.5 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1',
+        'group flex items-center gap-2.5 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1 select-none',
         className
       )}
     >
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-black text-sm tracking-tight shadow-sm">
-        U
+      <div className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 p-0.5', dimensions.img)}>
+        {!imgError ? (
+          <img
+            src="/assets/brand/logo-usolve-transparent.png"
+            alt="USolve Official Logo"
+            className="h-full w-full object-contain filter drop-shadow-sm transition-transform group-hover:scale-105"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-primary text-primary-foreground font-black text-xs">
+            U
+          </div>
+        )}
       </div>
+
       <div className="flex flex-col">
-        <span className="font-bold tracking-tight text-base leading-tight text-foreground flex items-center gap-1.5">
+        <span className={cn('font-bold tracking-tight text-foreground leading-tight flex items-center gap-1.5', dimensions.title)}>
           USolve
         </span>
-        <span className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground leading-none">
+        <span className={cn('uppercase font-semibold tracking-wider text-muted-foreground leading-none', dimensions.sub)}>
           {getSubtext()}
         </span>
       </div>

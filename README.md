@@ -78,11 +78,14 @@ Generates static assets in `out/` ready for Cloudflare Pages deployment.
 
 ---
 
-## Phase 1 Delivery Status
-- **Public Website Foundation**: Live at `/`, `/services`, `/careers`
-- **Corporate Login**: Live at `/login` with role-aware routing
-- **Admin Dashboard**: Live at `/admin` with 16 structural modules
-- **Associate Portal**: Live at `/portal` with 7 structural modules
-- **Security & RLS**: 5 PostgreSQL tables protected with Row Level Security
-- **Type Checking**: 100% strict TypeScript compliance (0 errors)
-- **Static Export**: 31 pre-rendered static routes in `out/`
+## Phase 1 & Phase 2 Delivery Status
+- **Public Corporate Website**: 11-section corporate homepage, 5 service pillars (`/services`), authentic philosophy (`/about`), verified case studies (`/work`), transparent associate recruitment (`/join-us`), 9-step journey (`/how-it-works`), categorized FAQ (`/faq`), corporate inquiries (`/contact`), legal compliance (`/privacy-policy`, `/terms`, `/associate-terms`).
+- **Recruitment Engine**: Candidate application form with Turnstile spam protection, duplicate checks, sequential Application ID (`USV-APP-YYYY-000001`), and confirmation email dispatch.
+- **Admin Recruitment Console**: Live at `/admin/recruitment` with real-time status filtering, search, candidate review modal, interviewer notes, status audit trail, and interview booking.
+- **Employee & Associate Console**: Live at `/admin/employees` with sequential Employee ID (`USV-GA-YYYY-000001`), candidate prefill, invitation dispatch via Resend, and status lifecycle management.
+- **Role-Based Access Control**: Live at `/admin/roles` with domain-based permission matrix, Super Admin protections, and custom role creation.
+- **Associate Onboarding Setup**: Live at `/setup-account` for secure password establishment.
+- **Security & RLS**: 7 new tables protected with strict PostgreSQL Row Level Security policies.
+- **Edge Functions**: 3 Supabase Edge Functions (`submit-application`, `submit-inquiry`, `invite-associate`) with zero client secret exposure.
+- **Type Checking**: 100% strict TypeScript compliance (`tsc --noEmit` exits with 0 errors).
+- **Static Export**: 43 pre-rendered static routes compiled in `out/` for Cloudflare Pages.
