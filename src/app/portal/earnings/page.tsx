@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Wallet,
@@ -9,128 +9,792 @@ import {
   Calendar,
   Sparkles,
   TrendingUp,
-  ShieldAlert,
+  ShieldCheck,
+  CreditCard,
+  Building2,
+  Clock,
   ArrowRight,
+  Download,
+  RefreshCw,
+  Plus,
+  Banknote,
+  DollarSign,
+  Layers,
+  Award,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { PayoutMethodModal } from '@/features/earnings/components/payout-method-modal';
+import { EmergencyPayoutModal } from '@/features/earnings/components/emergency-payout-modal';
+import type {
+  CommissionEntitlement,
+  CommissionLedgerEntry,
+  PayoutRequest,
+  AssociatePayoutMethod,
+  AssociateFinancialSummary,
+  Client,
+} from '@/types/database';
 
 export default function EarningsPage() {
+  const { user } = useAuth();
+  const supabase = getSupabaseBrowserClient();
+
+  const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Financial summary from RPC
+  const [summary, setSummary] = useState<AssociateFinancialSummary>({
+    currency: 'INR',
+    total_earned: 0,
+    standard_earned: 0,
+    milestone_bonuses: 0,
+    special_bonuses: 0,
+    total_settled: 0,
+    pending_reservations: 0,
+    available_balance: 0,
+    qualifying_client_count: 0,
+    milestone_target: 5,
+    milestone_achieved: false,
+  });
+
+  // Data states
+  const [entitlements, setEntitlements] = useState<Array<CommissionEntitlement & { client?: Client }>>([]);
+  const [ledgerEntries, setLedgerEntries] = useState<CommissionLedgerEntry[]>([]);
+  const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
+  const [payoutMethods, setPayoutMethods] = useState<AssociatePayoutMethod[]>([]);
+
+  // Modals
+  const [isPayoutMethodModalOpen, setIsPayoutMethodModalOpen] = useState(false);
+  const [selectedPayoutMethod, setSelectedPayoutMethod] = useState<AssociatePayoutMethod | null>(null);
+  const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
+
+  // Active tab
+  const [activeTab, setActiveTab] = useState<'ledger' | 'entitlements' | 'payouts' | 'methods'>('ledger');
+
+  const fetchEarningsData = useCallback(async () => {
+    if (!user || !supabase) return;
+    setIsLoading(true);
+
+    try {
+      // 1. Fetch live financial summary via RPC
+      const { data: summaryData, error: summaryErr } = await supabase.rpc('get_associate_financial_summary', {
+        p_associate_id: user.id,
+        p_currency: currency,
+      });
+
+      if (summaryErr) {
+        console.error('Error fetching summary RPC:', summaryErr);
+      } else if (summaryData) {
+        setSummary(summaryData as unknown as AssociateFinancialSummary);
+      }
+
+      // 2. Fetch entitlements
+      const { data: entData } = await supabase
+        .from('commission_entitlements')
+        .select('*')
+        .eq('associate_id', user.id)
+        .eq('currency', currency)
+        .order('qualified_at', { ascending: false });
+
+      // Fetch client names for entitlements
+      const clientIds = (entData || []).map(e => e.client_id).filter(Boolean);
+      let clientsMap = new Map<string, Client>();
+      if (clientIds.length > 0) {
+        const { data: clientsData } = await supabase
+          .from('clients')
+          .select('id, client_name, client_id')
+          .in('id', clientIds);
+        clientsMap = new Map((clientsData || []).map(c => [c.id, c as Client]));
+      }
+
+      const enrichedEntitlements = (entData || []).map(e => ({
+        ...e,
+        client: clientsMap.get(e.client_id),
+      }));
+
+      // 3. Fetch ledger entries
+      const { data: ledData } = await supabase
+        .from('commission_ledger_entries')
+        .select('*')
+        .eq('associate_id', user.id)
+        .eq('currency', currency)
+        .order('created_at', { ascending: false });
+
+      // 4. Fetch payout requests
+      const { data: reqData } = await supabase
+        .from('payout_requests')
+        .select('*')
+        .eq('associate_id', user.id)
+        .eq('currency', currency)
+        .order('created_at', { ascending: false });
+
+      // 5. Fetch payout methods
+      const { data: methodData } = await supabase
+        .from('associate_payout_methods')
+        .select('*')
+        .eq('associate_id', user.id)
+        .order('is_primary', { ascending: false });
+
+      setEntitlements(enrichedEntitlements);
+      setLedgerEntries(ledData || []);
+      setPayoutRequests(reqData || []);
+      setPayoutMethods(methodData || []);
+    } catch (err) {
+      console.error('Error loading associate earnings:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user, supabase, currency]);
+
+  useEffect(() => {
+    fetchEarningsData();
+  }, [fetchEarningsData]);
+
+  const symbol = currency === 'INR' ? '₹' : '$';
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Associate Earnings & Commission Policy"
-        description="Official commission rules, verified client payout milestones, and settlement guidelines. The automated payout engine launches in Phase 4."
+        title="Associate Earnings & Commission Ledger"
+        description="Transparent tracking of verified qualifying clients, milestone progression, available balances, and weekly bank settlements."
         breadcrumbs={[
           { label: 'Portal', href: '/portal' },
           { label: 'My Earnings' },
         ]}
         actions={
-          <Button asChild size="sm" className="gap-1.5 text-xs shadow-sm">
-            <Link href="/portal/prospects">
-              <Sparkles className="h-4 w-4" />
-              Submit Qualified Lead
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* Currency selector toggle */}
+            <div className="flex items-center rounded-lg border border-border p-0.5 bg-muted/40">
+              <button
+                onClick={() => setCurrency('INR')}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                  currency === 'INR'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                INR (₹) India
+              </button>
+              <button
+                onClick={() => setCurrency('USD')}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
+                  currency === 'USD'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                USD ($) Intl
+              </button>
+            </div>
+
+            <Button
+              size="sm"
+              onClick={() => setIsEmergencyModalOpen(true)}
+              disabled={summary.available_balance <= 0}
+              className="gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+            >
+              <Banknote className="h-4 w-4" />
+              Request Payout
+            </Button>
+          </div>
         }
       />
 
-      {/* Phase 4 Status Alert */}
-      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs text-muted-foreground leading-relaxed flex items-start gap-3">
-        <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-        <div>
-          <span className="font-semibold text-foreground">Phase 4 Engine Under Development: </span>
-          Automated payment tracking, bank UTR settlement matching, and digital tax receipts will go live in Phase 4. Your submitted referrals are already recorded, attributed, and will qualify under the rules below.
-        </div>
+      {/* Primary KPI Balance Strip */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Available Balance */}
+        <Card className="border-border/80 bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-transparent border-emerald-500/30">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                Available for Payout
+              </span>
+              <div className="h-8 w-8 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <Wallet className="h-4 w-4" />
+              </div>
+            </div>
+            <h3 className="text-3xl font-extrabold font-mono text-foreground mt-2">
+              {symbol}{summary.available_balance.toLocaleString()}
+            </h3>
+            <div className="flex items-center justify-between text-xs text-muted-foreground mt-2 pt-2 border-t border-border/40">
+              <span>Automatic Monday payout</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium">Ready</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total Earned */}
+        <Card className="border-border/80">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Lifetime Earned
+              </span>
+              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                <TrendingUp className="h-4 w-4" />
+              </div>
+            </div>
+            <h3 className="text-3xl font-extrabold font-mono text-foreground mt-2">
+              {symbol}{summary.total_earned.toLocaleString()}
+            </h3>
+            <div className="flex items-center justify-between text-xs text-muted-foreground mt-2 pt-2 border-t border-border/40">
+              <span>Standard: {symbol}{summary.standard_earned.toLocaleString()}</span>
+              <span>Milestone: +{symbol}{summary.milestone_bonuses.toLocaleString()}</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Total Settled */}
+        <Card className="border-border/80">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Total Settled to Bank
+              </span>
+              <div className="h-8 w-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+            </div>
+            <h3 className="text-3xl font-extrabold font-mono text-foreground mt-2">
+              {symbol}{summary.total_settled.toLocaleString()}
+            </h3>
+            <div className="flex items-center justify-between text-xs text-muted-foreground mt-2 pt-2 border-t border-border/40">
+              <span>Transferred with UTR</span>
+              <span className="text-blue-600 dark:text-blue-400 font-medium">Completed</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Processing / In Reservation */}
+        <Card className="border-border/80">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                In Processing
+              </span>
+              <div className="h-8 w-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500">
+                <Clock className="h-4 w-4" />
+              </div>
+            </div>
+            <h3 className="text-3xl font-extrabold font-mono text-foreground mt-2">
+              {symbol}{summary.pending_reservations.toLocaleString()}
+            </h3>
+            <div className="flex items-center justify-between text-xs text-muted-foreground mt-2 pt-2 border-t border-border/40">
+              <span>Mid-cycle / Batch queue</span>
+              <span className="text-amber-600 dark:text-amber-400 font-medium">Reserved</span>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Official Commission Milestones */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-border/80">
-          <CardHeader className="pb-2">
-            <Badge variant="outline" className="w-fit text-[10px]">Standard Payout</Badge>
-            <CardTitle className="text-xl font-bold font-mono text-foreground mt-2">
-              ₹1,500 <span className="text-xs font-normal text-muted-foreground">/ client</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Earned on every single qualifying client referred to USolve.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-[11px] text-muted-foreground pt-0">
-            Applicable for qualifying clients 1 through 4.
-          </CardContent>
-        </Card>
-
-        <Card className="border-primary/40 bg-primary/5">
-          <CardHeader className="pb-2">
-            <Badge variant="default" className="w-fit text-[10px]">5-Client Milestone</Badge>
-            <CardTitle className="text-xl font-bold font-mono text-primary mt-2">
-              ₹10,000 <span className="text-xs font-normal text-muted-foreground">milestone total</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Retrospective bonus: All first 5 clients upgraded to ₹2,000 each!
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-[11px] text-muted-foreground pt-0">
-            5 clients × ₹2,000 = ₹10,000 total lump-sum payout.
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/80">
-          <CardHeader className="pb-2">
-            <Badge variant="secondary" className="w-fit text-[10px]">Subsequent Clients</Badge>
-            <CardTitle className="text-xl font-bold font-mono text-foreground mt-2">
-              ₹2,000 <span className="text-xs font-normal text-muted-foreground">/ client</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Every 6th and subsequent qualifying client earns the higher ₹2,000 rate.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-[11px] text-muted-foreground pt-0">
-            Uncapped referral potential with weekly settlements.
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Transparent Business Rules Checklist */}
-      <Card className="border-border/80">
-        <CardHeader>
-          <CardTitle className="text-sm font-bold text-foreground">
-            Eligibility & Settlement Rules
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Review how client payments and commission qualifications are audited
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3 text-xs text-muted-foreground">
-          <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-foreground">50% Verification Threshold:</strong> A referred client becomes commission-eligible when at least 50% of the agreed project value has been verified as received by USolve.
+      {/* 5-Client Milestone Progress Tracker */}
+      <Card className="border-primary/30 bg-gradient-to-r from-primary/5 via-background to-primary/5 overflow-hidden">
+        <CardContent className="p-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-border/60">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Award className="h-5 w-5 text-primary" />
+                <h3 className="text-base font-bold text-foreground">
+                  5-Client Growth Milestone
+                </h3>
+                {summary.milestone_achieved && (
+                  <Badge variant="default" className="bg-primary text-primary-foreground text-xs font-mono">
+                    UNLOCKED: ₹2,000 / CLIENT
+                  </Badge>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground max-w-xl">
+                Achieve 5 verified qualifying clients to unlock a <strong>retrospective ₹500 top-up on your first 4 clients</strong> (₹2,000 bonus total) and earn <strong>₹2,000 on every client</strong> from client 5 onward!
+              </p>
+            </div>
+            <div className="text-right shrink-0">
+              <p className="text-xs text-muted-foreground">Qualifying Progress</p>
+              <p className="text-2xl font-bold font-mono text-primary">
+                {summary.qualifying_client_count} / {summary.milestone_target} Clients
+              </p>
             </div>
           </div>
-          <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-foreground">Multi-Service Rule:</strong> One customer purchasing multiple USolve services (e.g. Website + Meta Ads + Content) counts as one qualified referral client.
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-foreground">Weekly Payouts:</strong> Cleared commission balances are disbursed weekly on Fridays directly to your verified bank account.
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-foreground">Performance Discretion:</strong> Executive management may grant additional performance bonuses for high-value enterprise accounts.
+
+          {/* Stepper Bar */}
+          <div className="pt-6">
+            <div className="grid grid-cols-5 gap-2 text-center">
+              {[1, 2, 3, 4, 5].map(step => {
+                const isPassed = summary.qualifying_client_count >= step;
+                const isCurrent = summary.qualifying_client_count === step - 1;
+                return (
+                  <div key={step} className="space-y-2">
+                    <div
+                      className={`h-2.5 rounded-full transition-all ${
+                        isPassed
+                          ? 'bg-primary shadow-xs'
+                          : isCurrent
+                          ? 'bg-primary/40 animate-pulse'
+                          : 'bg-muted'
+                      }`}
+                    />
+                    <div className="text-xs font-medium">
+                      <span className={isPassed ? 'text-primary font-bold' : 'text-muted-foreground'}>
+                        Client #{step}
+                      </span>
+                      <div className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                        {step === 5 ? (
+                          <span className="text-primary font-semibold">₹2,000 + ₹2k Retro!</span>
+                        ) : isPassed && summary.milestone_achieved ? (
+                          <span>₹2,000 (Top-Up)</span>
+                        ) : (
+                          <span>₹1,500</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Tabs Section */}
+      <div className="space-y-4">
+        {/* Tab Buttons */}
+        <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto">
+          <button
+            onClick={() => setActiveTab('ledger')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'ledger'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            Earnings Ledger ({ledgerEntries.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('entitlements')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'entitlements'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            Qualified Clients ({entitlements.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('payouts')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'payouts'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            Payout History ({payoutRequests.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('methods')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'methods'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            Bank & UPI Setup ({payoutMethods.length})
+          </button>
+        </div>
+
+        {/* Tab 1: Ledger Entries */}
+        {activeTab === 'ledger' && (
+          <Card className="border-border/80 overflow-hidden">
+            <CardHeader className="py-3 px-4 bg-muted/20 border-b border-border/60">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Immutable Financial Ledger
+                </CardTitle>
+                <span className="text-[11px] text-muted-foreground">
+                  Audit-tracked credits and settlement debits
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border/80 bg-muted/40 text-muted-foreground">
+                      <th className="py-3 px-4 text-left font-medium">Transaction #</th>
+                      <th className="py-3 px-4 text-left font-medium">Date</th>
+                      <th className="py-3 px-4 text-left font-medium">Type</th>
+                      <th className="py-3 px-4 text-left font-medium">Description</th>
+                      <th className="py-3 px-4 text-right font-medium">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {isLoading ? (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                          <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+                          Loading ledger entries...
+                        </td>
+                      </tr>
+                    ) : ledgerEntries.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-12 text-center text-muted-foreground">
+                          <Layers className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                          <p className="font-medium text-foreground">No ledger transactions yet</p>
+                          <p className="text-[11px] mt-0.5">
+                            When your forwarded prospects make qualifying payments, commissions will automatically credit here.
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      ledgerEntries.map(entry => {
+                        const isCredit = entry.entry_type === 'standard_commission' || entry.entry_type === 'milestone_topup' || entry.entry_type === 'special_bonus';
+                        return (
+                          <tr key={entry.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="py-3 px-4 font-mono font-medium text-foreground">
+                              {entry.entry_number}
+                            </td>
+                            <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">
+                              {new Date(entry.created_at).toLocaleDateString()}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <Badge
+                                variant={isCredit ? 'default' : 'outline'}
+                                className={`text-[10px] px-1.5 py-0 capitalize ${
+                                  entry.entry_type === 'milestone_topup'
+                                    ? 'bg-amber-500 text-white'
+                                    : entry.entry_type === 'special_bonus'
+                                    ? 'bg-indigo-600 text-white'
+                                    : ''
+                                }`}
+                              >
+                                {entry.entry_type.replace('_', ' ')}
+                              </Badge>
+                            </td>
+                            <td className="py-3 px-4 text-foreground max-w-md">
+                              {entry.description}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">
+                              <span className={isCredit ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}>
+                                {isCredit ? '+' : '-'}{symbol}{Number(entry.amount).toLocaleString()}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Tab 2: Client Entitlements */}
+        {activeTab === 'entitlements' && (
+          <Card className="border-border/80 overflow-hidden">
+            <CardHeader className="py-3 px-4 bg-muted/20 border-b border-border/60">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Qualifying Client Entitlements
+                </CardTitle>
+                <span className="text-[11px] text-muted-foreground">
+                  Clients reaching 50% verified payment milestone
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border/80 bg-muted/40 text-muted-foreground">
+                      <th className="py-3 px-4 text-left font-medium">Entitlement #</th>
+                      <th className="py-3 px-4 text-left font-medium">Client</th>
+                      <th className="py-3 px-4 text-left font-medium">Client Rank</th>
+                      <th className="py-3 px-4 text-left font-medium">Qualified Date</th>
+                      <th className="py-3 px-4 text-right font-medium">Base Commission</th>
+                      <th className="py-3 px-4 text-right font-medium">Milestone Top-Up</th>
+                      <th className="py-3 px-4 text-right font-medium">Total Earned</th>
+                      <th className="py-3 px-4 text-center font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {entitlements.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} className="py-12 text-center text-muted-foreground">
+                          <Award className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                          <p className="font-medium text-foreground">No qualifying client entitlements yet</p>
+                          <p className="text-[11px] mt-0.5">
+                            Keep referring genuine clients to achieve your first milestone!
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      entitlements.map(ent => (
+                        <tr key={ent.id} className="hover:bg-muted/30 transition-colors">
+                          <td className="py-3 px-4 font-mono font-medium text-foreground">
+                            {ent.commission_number}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="font-medium text-foreground">{ent.client?.client_name || 'Qualifying Client'}</span>
+                            <div className="text-[10px] font-mono text-muted-foreground">{ent.client?.client_id}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <Badge variant="outline" className="text-[10px] font-mono">
+                              #{ent.client_rank_at_qualification}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">
+                            {new Date(ent.qualified_at).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono">
+                            {symbol}{Number(ent.base_entitlement).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono text-amber-600 dark:text-amber-400">
+                            +{symbol}{Number(ent.milestone_topup_amount).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-foreground">
+                            {symbol}{Number(ent.total_entitlement).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <Badge
+                              variant={ent.status === 'available' ? 'default' : 'outline'}
+                              className="text-[10px] capitalize"
+                            >
+                              {ent.status}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Tab 3: Payout Requests */}
+        {activeTab === 'payouts' && (
+          <Card className="border-border/80 overflow-hidden">
+            <CardHeader className="py-3 px-4 bg-muted/20 border-b border-border/60">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Payout History & Bank Reference Receipts
+                </CardTitle>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsEmergencyModalOpen(true)}
+                  disabled={summary.available_balance <= 0}
+                  className="gap-1 text-xs h-7"
+                >
+                  <Plus className="h-3 w-3" />
+                  Request Mid-Cycle
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border/80 bg-muted/40 text-muted-foreground">
+                      <th className="py-3 px-4 text-left font-medium">Request #</th>
+                      <th className="py-3 px-4 text-left font-medium">Date</th>
+                      <th className="py-3 px-4 text-left font-medium">Reason</th>
+                      <th className="py-3 px-4 text-left font-medium">Status</th>
+                      <th className="py-3 px-4 text-left font-medium">Bank UTR / Ref</th>
+                      <th className="py-3 px-4 text-right font-medium">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {payoutRequests.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-12 text-center text-muted-foreground">
+                          <Banknote className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                          <p className="font-medium text-foreground">No payout requests submitted</p>
+                          <p className="text-[11px] mt-0.5">
+                            Standard commission balances are settled automatically every week, or you can request emergency withdrawals whenever needed.
+                          </p>
+                        </td>
+                      </tr>
+                    ) : (
+                      payoutRequests.map(req => (
+                        <tr key={req.id} className="hover:bg-muted/30 transition-colors">
+                          <td className="py-3 px-4 font-mono font-medium text-foreground">
+                            {req.request_number}
+                          </td>
+                          <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">
+                            {new Date(req.created_at).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4 text-foreground max-w-xs truncate">
+                            {req.reason}
+                          </td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <Badge
+                              variant={
+                                req.status === 'paid'
+                                  ? 'default'
+                                  : req.status === 'rejected'
+                                  ? 'destructive'
+                                  : 'outline'
+                              }
+                              className="text-[10px] capitalize"
+                            >
+                              {req.status}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-muted-foreground">
+                            {req.transaction_reference || '—'}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-bold text-foreground">
+                            {symbol}{Number(req.requested_amount).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Tab 4: Payout Methods */}
+        {activeTab === 'methods' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-semibold text-foreground">Registered Payout Destinations</h4>
+                <p className="text-xs text-muted-foreground">
+                  Where you receive your weekly commission settlements and emergency withdrawals
+                </p>
+              </div>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setSelectedPayoutMethod(null);
+                  setIsPayoutMethodModalOpen(true);
+                }}
+                className="gap-1.5 text-xs bg-primary hover:bg-primary/90"
+              >
+                <Plus className="h-4 w-4" />
+                Add Payout Account
+              </Button>
+            </div>
+
+            {payoutMethods.length === 0 ? (
+              <Card className="border-border/80 p-8 text-center">
+                <CreditCard className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-40" />
+                <h4 className="text-sm font-semibold text-foreground">No Payout Method Linked</h4>
+                <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1 mb-4">
+                  Please link your bank account (NEFT/IMPS) or UPI ID so that weekly commission disbursements can be transferred seamlessly.
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setSelectedPayoutMethod(null);
+                    setIsPayoutMethodModalOpen(true);
+                  }}
+                  className="text-xs"
+                >
+                  Configure Bank or UPI Now
+                </Button>
+              </Card>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {payoutMethods.map(m => (
+                  <Card key={m.id} className="border-border/80 relative overflow-hidden">
+                    {m.is_primary && (
+                      <div className="absolute top-3 right-3">
+                        <Badge variant="default" className="text-[10px]">
+                          Primary
+                        </Badge>
+                      </div>
+                    )}
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center gap-2">
+                        {m.method_type === 'upi' ? (
+                          <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                            UPI
+                          </div>
+                        ) : (
+                          <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-500">
+                            <Building2 className="h-4 w-4" />
+                          </div>
+                        )}
+                        <div>
+                          <CardTitle className="text-sm font-semibold">
+                            {m.method_type === 'upi' ? 'UPI Handle' : m.bank_name || 'Bank Account'}
+                          </CardTitle>
+                          <CardDescription className="text-xs">
+                            {m.account_holder_name}
+                          </CardDescription>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3 pt-2 text-xs">
+                      {m.method_type === 'upi' ? (
+                        <div>
+                          <span className="text-muted-foreground">VPA: </span>
+                          <span className="font-mono font-medium text-foreground">{m.upi_id}</span>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <div>
+                            <span className="text-muted-foreground">Account: </span>
+                            <span className="font-mono font-medium text-foreground">{m.masked_account_number || '•••• Linked'}</span>
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">IFSC: </span>
+                            <span className="font-mono text-muted-foreground">{m.ifsc_code}</span>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px]">
+                        <span className="text-muted-foreground">
+                          {m.is_verified ? 'Verified Account' : 'Active Account'}
+                        </span>
+                        <button
+                          onClick={() => {
+                            setSelectedPayoutMethod(m);
+                            setIsPayoutMethodModalOpen(true);
+                          }}
+                          className="text-primary hover:underline font-medium"
+                        >
+                          Edit Details
+                        </button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <PayoutMethodModal
+        method={selectedPayoutMethod}
+        isOpen={isPayoutMethodModalOpen}
+        onClose={() => setIsPayoutMethodModalOpen(false)}
+        onSaved={fetchEarningsData}
+      />
+
+      <EmergencyPayoutModal
+        isOpen={isEmergencyModalOpen}
+        onClose={() => setIsEmergencyModalOpen(false)}
+        availableBalance={summary.available_balance}
+        currency={currency}
+        payoutMethods={payoutMethods}
+        onRequestSubmitted={fetchEarningsData}
+        onOpenPayoutMethodModal={() => {
+          setSelectedPayoutMethod(null);
+          setIsPayoutMethodModalOpen(true);
+        }}
+      />
     </div>
   );
 }

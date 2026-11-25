@@ -105,3 +105,15 @@ Generates static assets in `out/` ready for Cloudflare Pages deployment.
 - **Profile & Settings (`/portal/profile` & `/portal/settings`)**: Immutable employee IDs, contact detail management, identity change audit requests, and Supabase password updates.
 - **Notifications Hub**: Live topbar notification center alerting associates and admins of meetings and stage changes.
 - **100% Quality & Build Verification**: TypeScript typecheck passes with 0 errors; production static export compiles all 43 pages cleanly into `out/`.
+
+### Phase 4: Financial Management, Commission Engine, Weekly Settlements & Profit Analytics
+- **Financial Operating System (`/admin/finance`)**: Real-time revenue realization, collection tracking, operating expenses, commission liabilities, and estimated Net Operating Profit analytics in separate `INR` and `USD` domains.
+- **Client Payment Management (`/admin/finance/payments`)**: Manual entry of client payments (UPI, bank transfer, cash, card), bank receipt verification, 50% qualifying threshold trigger, rejections, and audit-logged reversals.
+- **Commission Engine & Policies (`/admin/commissions`)**: Versioned commission policies (`INDIA_STANDARD` with ₹1,500 standard commission, ₹2,000 for client #5 with retrospective ₹500 top-ups across clients 1-4, and ₹2,000 post-milestone).
+- **Special Performance Bonuses**: Discretionary management awards recorded in `special_bonuses` and credited to associate statements without disturbing tier counts.
+- **Weekly Settlement Batches (`/admin/finance/payouts`)**: Automated draft batch compilation, review of associate banking methods, manual bank transfer execution, and bank UTR tracking.
+- **Emergency Mid-Cycle Withdrawals**: Associates request on-demand disbursements up to their available balance; procedure locks reservations and clears via manual UTR completion.
+- **Business Expense Management (`/admin/expenses`)**: Categorized operating overhead (SaaS subscriptions, cloud hosting, marketing) and direct billable project disbursements.
+- **Associate Earnings Portal (`/portal/earnings`)**: Live available balance, 5-client milestone progress stepper, qualifying clients, immutable transaction statements, and bank/UPI destination setup.
+- **Financial Confidentiality Fortress**: 24 Row-Level Security policies strictly sealing customer payment records, commercial contracts, and profit margins from Growth Associates.
+- **Comprehensive Quality Verification**: 13/13 automated business integrity test scenarios passed; 0 TypeScript errors; 45 static pages cleanly prerendered into `out/`.

@@ -389,6 +389,236 @@ export type ProfileChangeRequest = {
   created_at: string;
 };
 
+
+export type PaymentStatus = 'recorded' | 'verified' | 'rejected' | 'reversed';
+export type PaymentMethod = 'upi' | 'bank_transfer' | 'cash' | 'card' | 'other';
+
+export type ClientPayment = {
+  id: string;
+  payment_number: string;
+  client_id: string;
+  commercial_id: string | null;
+  amount: number;
+  currency: 'INR' | 'USD';
+  payment_method: PaymentMethod;
+  transaction_reference: string;
+  received_at: string;
+  payment_notes: string | null;
+  proof_attachment_url: string | null;
+  status: PaymentStatus;
+  verified_at: string | null;
+  verified_by: string | null;
+  rejection_reason: string | null;
+  reversal_reason: string | null;
+  reversed_at: string | null;
+  reversed_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CommissionPolicy = {
+  id: string;
+  policy_code: string;
+  policy_name: string;
+  country: string;
+  currency: 'INR' | 'USD';
+  standard_commission: number;
+  milestone_client_count: number;
+  milestone_commission_per_client: number;
+  post_milestone_commission: number;
+  eligibility_percentage: number;
+  milestone_scope: 'lifetime' | 'yearly' | 'quarterly' | 'monthly';
+  is_active: boolean;
+  effective_from: string;
+  effective_to: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AssociateCommissionAssignment = {
+  id: string;
+  associate_id: string;
+  policy_id: string;
+  assigned_by: string | null;
+  assigned_at: string;
+};
+
+export type CommissionEntitlementStatus = 'awaiting_qualification' | 'earned' | 'available' | 'partially_settled' | 'fully_settled' | 'on_hold' | 'adjusted';
+
+export type CommissionEntitlement = {
+  id: string;
+  commission_number: string;
+  associate_id: string;
+  client_id: string;
+  referral_id: string | null;
+  policy_id: string;
+  currency: 'INR' | 'USD';
+  client_rank_at_qualification: number;
+  base_entitlement: number;
+  milestone_topup_amount: number;
+  total_entitlement: number;
+  total_settled_amount: number;
+  status: CommissionEntitlementStatus;
+  qualified_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CommissionLedgerEntryType =
+  | 'standard_commission'
+  | 'milestone_topup'
+  | 'special_bonus'
+  | 'manual_adjustment'
+  | 'settlement_payout'
+  | 'payout_reservation'
+  | 'reservation_release'
+  | 'reversal';
+
+export type CommissionLedgerEntry = {
+  id: string;
+  entry_number: string;
+  entitlement_id: string | null;
+  associate_id: string;
+  client_id: string | null;
+  entry_type: CommissionLedgerEntryType;
+  amount: number;
+  currency: 'INR' | 'USD';
+  description: string;
+  reference_id: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type SpecialBonus = {
+  id: string;
+  associate_id: string;
+  client_id: string | null;
+  amount: number;
+  currency: 'INR' | 'USD';
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected' | 'settled';
+  approved_by: string | null;
+  approved_at: string | null;
+  created_at: string;
+};
+
+export type AssociatePayoutMethodType = 'upi' | 'bank_transfer' | 'international_wire' | 'paypal';
+
+export type AssociatePayoutMethod = {
+  id: string;
+  associate_id: string;
+  method_type: AssociatePayoutMethodType;
+  is_primary: boolean;
+  upi_id: string | null;
+  upi_phone: string | null;
+  bank_name: string | null;
+  account_holder_name: string | null;
+  account_number: string | null;
+  masked_account_number: string | null;
+  ifsc_code: string | null;
+  swift_bic: string | null;
+  iban: string | null;
+  country: string;
+  currency: 'INR' | 'USD';
+  is_verified: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PayoutRequestStatus = 'pending' | 'approved' | 'rejected' | 'paid' | 'cancelled';
+
+export type PayoutRequest = {
+  id: string;
+  request_number: string;
+  associate_id: string;
+  requested_amount: number;
+  currency: 'INR' | 'USD';
+  payout_method_id: string | null;
+  reason: string;
+  status: PayoutRequestStatus;
+  admin_notes: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  transaction_reference: string | null;
+  proof_attachment_url: string | null;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PayoutBatch = {
+  id: string;
+  batch_number: string;
+  title: string;
+  period_start_date: string;
+  period_end_date: string;
+  currency: 'INR' | 'USD';
+  total_amount: number;
+  associate_count: number;
+  status: 'draft' | 'processing' | 'completed' | 'cancelled';
+  created_by: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PayoutBatchItem = {
+  id: string;
+  batch_id: string;
+  associate_id: string;
+  payout_method_id: string | null;
+  payable_amount: number;
+  currency: 'INR' | 'USD';
+  status: 'pending' | 'approved' | 'paid' | 'failed' | 'on_hold';
+  transaction_reference: string | null;
+  proof_attachment_url: string | null;
+  paid_at: string | null;
+  notes: string | null;
+  created_at: string;
+};
+
+export type ExpenseCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_active: boolean;
+  display_order: number;
+};
+
+export type BusinessExpense = {
+  id: string;
+  expense_number: string;
+  category_id: string;
+  title: string;
+  description: string | null;
+  amount: number;
+  currency: 'INR' | 'USD';
+  payment_date: string;
+  payment_method: 'upi' | 'bank_transfer' | 'credit_card' | 'debit_card' | 'cash' | 'other';
+  vendor_name: string | null;
+  related_client_id: string | null;
+  receipt_url: string | null;
+  recorded_by: string | null;
+  is_direct_project_cost?: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AssociateFinancialSummary = {
+  currency: 'INR' | 'USD';
+  total_earned: number;
+  standard_earned: number;
+  milestone_bonuses: number;
+  special_bonuses: number;
+  total_settled: number;
+  pending_reservations: number;
+  available_balance: number;
+  qualifying_client_count: number;
+  milestone_target: number;
+  milestone_achieved: boolean;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -616,6 +846,78 @@ export type Database = {
         Update: Partial<ProfileChangeRequest>;
         Relationships: [];
       };
+      client_payments: {
+        Row: ClientPayment;
+        Insert: Partial<ClientPayment> & { client_id: string; amount: number; transaction_reference: string; payment_method: PaymentMethod };
+        Update: Partial<ClientPayment>;
+        Relationships: [];
+      };
+      commission_policies: {
+        Row: CommissionPolicy;
+        Insert: Partial<CommissionPolicy> & { policy_code: string; policy_name: string };
+        Update: Partial<CommissionPolicy>;
+        Relationships: [];
+      };
+      associate_commission_assignments: {
+        Row: AssociateCommissionAssignment;
+        Insert: Partial<AssociateCommissionAssignment> & { associate_id: string; policy_id: string };
+        Update: Partial<AssociateCommissionAssignment>;
+        Relationships: [];
+      };
+      commission_entitlements: {
+        Row: CommissionEntitlement;
+        Insert: Partial<CommissionEntitlement> & { associate_id: string; client_id: string; policy_id: string; client_rank_at_qualification: number; base_entitlement: number; total_entitlement: number };
+        Update: Partial<CommissionEntitlement>;
+        Relationships: [];
+      };
+      commission_ledger_entries: {
+        Row: CommissionLedgerEntry;
+        Insert: Partial<CommissionLedgerEntry> & { associate_id: string; entry_type: CommissionLedgerEntryType; amount: number; description: string };
+        Update: Partial<CommissionLedgerEntry>;
+        Relationships: [];
+      };
+      special_bonuses: {
+        Row: SpecialBonus;
+        Insert: Partial<SpecialBonus> & { associate_id: string; amount: number; reason: string };
+        Update: Partial<SpecialBonus>;
+        Relationships: [];
+      };
+      associate_payout_methods: {
+        Row: AssociatePayoutMethod;
+        Insert: Partial<AssociatePayoutMethod> & { associate_id: string; method_type: AssociatePayoutMethodType };
+        Update: Partial<AssociatePayoutMethod>;
+        Relationships: [];
+      };
+      payout_requests: {
+        Row: PayoutRequest;
+        Insert: Partial<PayoutRequest> & { associate_id: string; requested_amount: number; reason: string };
+        Update: Partial<PayoutRequest>;
+        Relationships: [];
+      };
+      payout_batches: {
+        Row: PayoutBatch;
+        Insert: Partial<PayoutBatch> & { title: string; period_start_date: string; period_end_date: string };
+        Update: Partial<PayoutBatch>;
+        Relationships: [];
+      };
+      payout_batch_items: {
+        Row: PayoutBatchItem;
+        Insert: Partial<PayoutBatchItem> & { batch_id: string; associate_id: string; payable_amount: number };
+        Update: Partial<PayoutBatchItem>;
+        Relationships: [];
+      };
+      expense_categories: {
+        Row: ExpenseCategory;
+        Insert: Partial<ExpenseCategory> & { name: string; slug: string };
+        Update: Partial<ExpenseCategory>;
+        Relationships: [];
+      };
+      business_expenses: {
+        Row: BusinessExpense;
+        Insert: Partial<BusinessExpense> & { category_id: string; title: string; amount: number; payment_method: 'upi' | 'bank_transfer' | 'credit_card' | 'debit_card' | 'cash' | 'other' };
+        Update: Partial<BusinessExpense>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -676,6 +978,50 @@ export type Database = {
           p_commercial_notes?: string | null;
         };
         Returns: { success: boolean; client_id?: string; error?: string; message?: string };
+      };
+      generate_payment_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_commission_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_payout_batch_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_payout_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_expense_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_ledger_entry_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      get_associate_financial_summary: {
+        Args: { p_associate_id: string; p_currency?: string };
+        Returns: AssociateFinancialSummary;
+      };
+      qualify_client_commission: {
+        Args: { p_client_id: string; p_admin_id: string };
+        Returns: { success: boolean; qualified?: boolean; client_rank?: number; entitlement_amount?: number; error?: string; message?: string };
+      };
+      verify_client_payment_transaction: {
+        Args: { p_payment_id: string; p_admin_id: string };
+        Returns: { success: boolean; payment_id?: string; verified_total?: number; threshold?: number; commission_qualified?: boolean; error?: string; message?: string };
+      };
+      request_emergency_payout_transaction: {
+        Args: { p_associate_id: string; p_amount: number; p_currency: string; p_reason: string; p_payout_method_id?: string | null };
+        Returns: { success: boolean; request_id?: string; request_number?: string; amount?: number; currency?: string; error?: string };
+      };
+      complete_payout_request_transaction: {
+        Args: { p_request_id: string; p_admin_id: string; p_tx_reference: string; p_notes?: string | null };
+        Returns: { success: boolean; error?: string; message?: string };
       };
     };
   };
