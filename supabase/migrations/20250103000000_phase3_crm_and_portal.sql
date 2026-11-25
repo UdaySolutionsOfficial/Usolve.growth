@@ -600,12 +600,14 @@ ALTER TABLE public.profile_change_requests ENABLE ROW LEVEL SECURITY;
 
 -- 8.1 SERVICES POLICIES
 -- Public and authenticated can view active services
+DROP POLICY IF EXISTS "services_read_active" ON public.services;
 CREATE POLICY "services_read_active"
     ON public.services FOR SELECT
     TO anon, authenticated
     USING (is_active = true OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'services.manage'));
 
 -- Admin manage services
+DROP POLICY IF EXISTS "services_admin_manage" ON public.services;
 CREATE POLICY "services_admin_manage"
     ON public.services FOR ALL
     TO authenticated
@@ -613,11 +615,13 @@ CREATE POLICY "services_admin_manage"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'services.manage'));
 
 -- 8.2 PRICING TIERS POLICIES
+DROP POLICY IF EXISTS "pricing_tiers_read_active" ON public.pricing_tiers;
 CREATE POLICY "pricing_tiers_read_active"
     ON public.pricing_tiers FOR SELECT
     TO anon, authenticated
     USING (is_active = true OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'pricing.manage'));
 
+DROP POLICY IF EXISTS "pricing_tiers_admin_manage" ON public.pricing_tiers;
 CREATE POLICY "pricing_tiers_admin_manage"
     ON public.pricing_tiers FOR ALL
     TO authenticated
@@ -625,11 +629,13 @@ CREATE POLICY "pricing_tiers_admin_manage"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'pricing.manage'));
 
 -- 8.3 SERVICE TIER PRICES POLICIES
+DROP POLICY IF EXISTS "service_tier_prices_read" ON public.service_tier_prices;
 CREATE POLICY "service_tier_prices_read"
     ON public.service_tier_prices FOR SELECT
     TO anon, authenticated
     USING (is_active = true OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'pricing.manage'));
 
+DROP POLICY IF EXISTS "service_tier_prices_admin_manage" ON public.service_tier_prices;
 CREATE POLICY "service_tier_prices_admin_manage"
     ON public.service_tier_prices FOR ALL
     TO authenticated
@@ -637,6 +643,7 @@ CREATE POLICY "service_tier_prices_admin_manage"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'pricing.manage'));
 
 -- 8.4 PROSPECTS POLICIES (Strict Associate Isolation)
+DROP POLICY IF EXISTS "prospects_associate_select" ON public.prospects;
 CREATE POLICY "prospects_associate_select"
     ON public.prospects FOR SELECT
     TO authenticated
@@ -646,11 +653,13 @@ CREATE POLICY "prospects_associate_select"
         OR public.has_permission(auth.uid(), 'crm.view')
     );
 
+DROP POLICY IF EXISTS "prospects_associate_insert" ON public.prospects;
 CREATE POLICY "prospects_associate_insert"
     ON public.prospects FOR INSERT
     TO authenticated
     WITH CHECK (referrer_id = auth.uid());
 
+DROP POLICY IF EXISTS "prospects_associate_update_draft" ON public.prospects;
 CREATE POLICY "prospects_associate_update_draft"
     ON public.prospects FOR UPDATE
     TO authenticated
@@ -665,52 +674,58 @@ CREATE POLICY "prospects_associate_update_draft"
         OR public.has_permission(auth.uid(), 'crm.manage')
     );
 
+DROP POLICY IF EXISTS "prospects_admin_delete" ON public.prospects;
 CREATE POLICY "prospects_admin_delete"
     ON public.prospects FOR DELETE
     TO authenticated
     USING (public.is_super_admin(auth.uid()));
 
 -- 8.5 PROSPECT SERVICES POLICIES
+DROP POLICY IF EXISTS "prospect_services_select" ON public.prospect_services;
 CREATE POLICY "prospect_services_select"
     ON public.prospect_services FOR SELECT
     TO authenticated
     USING (
         EXISTS (
             SELECT 1 FROM public.prospects p
-            WHERE p.id = prospect_id
+            WHERE p.id = public.prospect_services.prospect_id
               AND (p.referrer_id = auth.uid() OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.view'))
         )
     );
 
+DROP POLICY IF EXISTS "prospect_services_manage" ON public.prospect_services;
 CREATE POLICY "prospect_services_manage"
     ON public.prospect_services FOR ALL
     TO authenticated
     USING (
         EXISTS (
             SELECT 1 FROM public.prospects p
-            WHERE p.id = prospect_id
+            WHERE p.id = public.prospect_services.prospect_id
               AND ((p.referrer_id = auth.uid() AND p.is_forwarded = false) OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.manage'))
         )
     );
 
 -- 8.6 REFERRAL EVENTS (Timeline)
+DROP POLICY IF EXISTS "referral_events_select" ON public.referral_events;
 CREATE POLICY "referral_events_select"
     ON public.referral_events FOR SELECT
     TO authenticated
     USING (
         EXISTS (
             SELECT 1 FROM public.prospects p
-            WHERE p.id = prospect_id
+            WHERE p.id = public.referral_events.prospect_id
               AND (p.referrer_id = auth.uid() OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.view'))
         )
     );
 
+DROP POLICY IF EXISTS "referral_events_insert" ON public.referral_events;
 CREATE POLICY "referral_events_insert"
     ON public.referral_events FOR INSERT
     TO authenticated
     WITH CHECK (auth.uid() IS NOT NULL);
 
 -- 8.7 CRM INTERNAL NOTES (STRICT PRIVACY — ADMIN ONLY)
+DROP POLICY IF EXISTS "crm_internal_notes_admin_all" ON public.crm_internal_notes;
 CREATE POLICY "crm_internal_notes_admin_all"
     ON public.crm_internal_notes FOR ALL
     TO authenticated
@@ -718,6 +733,7 @@ CREATE POLICY "crm_internal_notes_admin_all"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.manage'));
 
 -- 8.8 CLIENTS TABLE POLICIES
+DROP POLICY IF EXISTS "clients_select" ON public.clients;
 CREATE POLICY "clients_select"
     ON public.clients FOR SELECT
     TO authenticated
@@ -727,6 +743,7 @@ CREATE POLICY "clients_select"
         OR public.has_permission(auth.uid(), 'crm.view')
     );
 
+DROP POLICY IF EXISTS "clients_admin_manage" ON public.clients;
 CREATE POLICY "clients_admin_manage"
     ON public.clients FOR ALL
     TO authenticated
@@ -734,17 +751,19 @@ CREATE POLICY "clients_admin_manage"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.manage'));
 
 -- 8.9 CLIENT SERVICES
+DROP POLICY IF EXISTS "client_services_select" ON public.client_services;
 CREATE POLICY "client_services_select"
     ON public.client_services FOR SELECT
     TO authenticated
     USING (
         EXISTS (
             SELECT 1 FROM public.clients c
-            WHERE c.id = client_id
+            WHERE c.id = public.client_services.client_id
               AND (c.referrer_id = auth.uid() OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.view'))
         )
     );
 
+DROP POLICY IF EXISTS "client_services_admin_manage" ON public.client_services;
 CREATE POLICY "client_services_admin_manage"
     ON public.client_services FOR ALL
     TO authenticated
@@ -752,6 +771,7 @@ CREATE POLICY "client_services_admin_manage"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.manage'));
 
 -- 8.10 CLIENT COMMERCIAL DETAILS (STRICT PRIVACY — NEVER EXPOSE TO ASSOCIATES)
+DROP POLICY IF EXISTS "client_commercials_admin_only" ON public.client_commercials;
 CREATE POLICY "client_commercials_admin_only"
     ON public.client_commercials FOR ALL
     TO authenticated
@@ -759,17 +779,19 @@ CREATE POLICY "client_commercials_admin_only"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.commercials'));
 
 -- 8.11 CRM MEETINGS POLICIES
+DROP POLICY IF EXISTS "crm_meetings_select" ON public.crm_meetings;
 CREATE POLICY "crm_meetings_select"
     ON public.crm_meetings FOR SELECT
     TO authenticated
     USING (
         EXISTS (
             SELECT 1 FROM public.prospects p
-            WHERE p.id = prospect_id
+            WHERE p.id = public.crm_meetings.prospect_id
               AND (p.referrer_id = auth.uid() OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.view'))
         )
     );
 
+DROP POLICY IF EXISTS "crm_meetings_admin_manage" ON public.crm_meetings;
 CREATE POLICY "crm_meetings_admin_manage"
     ON public.crm_meetings FOR ALL
     TO authenticated
@@ -777,6 +799,7 @@ CREATE POLICY "crm_meetings_admin_manage"
     WITH CHECK (public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'crm.manage'));
 
 -- 8.12 NOTIFICATIONS POLICIES
+DROP POLICY IF EXISTS "notifications_user_all" ON public.notifications;
 CREATE POLICY "notifications_user_all"
     ON public.notifications FOR ALL
     TO authenticated
@@ -784,16 +807,19 @@ CREATE POLICY "notifications_user_all"
     WITH CHECK (recipient_id = auth.uid());
 
 -- 8.13 PROFILE CHANGE REQUESTS
+DROP POLICY IF EXISTS "profile_change_user_select" ON public.profile_change_requests;
 CREATE POLICY "profile_change_user_select"
     ON public.profile_change_requests FOR SELECT
     TO authenticated
     USING (user_id = auth.uid() OR public.is_super_admin(auth.uid()) OR public.has_permission(auth.uid(), 'employees.edit'));
 
+DROP POLICY IF EXISTS "profile_change_user_insert" ON public.profile_change_requests;
 CREATE POLICY "profile_change_user_insert"
     ON public.profile_change_requests FOR INSERT
     TO authenticated
     WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "profile_change_admin_manage" ON public.profile_change_requests;
 CREATE POLICY "profile_change_admin_manage"
     ON public.profile_change_requests FOR UPDATE
     TO authenticated
@@ -822,10 +848,12 @@ ON CONFLICT (permission_key) DO UPDATE SET
 -- Link to Super Admin
 INSERT INTO public.role_permissions (role_id, permission_id)
 SELECT 
-    '00000000-0000-0000-0000-000000000001'::UUID,
+    r.id,
     p.id
-FROM public.permissions p
-WHERE p.permission_key IN (
+FROM public.roles r
+CROSS JOIN public.permissions p
+WHERE r.slug = 'super_admin'
+  AND p.permission_key IN (
     'prospects.view_own', 'prospects.create', 'prospects.submit',
     'crm.view', 'crm.manage', 'crm.commercials',
     'services.manage', 'pricing.manage'
