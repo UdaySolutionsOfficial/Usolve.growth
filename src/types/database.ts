@@ -175,6 +175,220 @@ export type EmailDeliveryLog = {
   sent_at: string;
 };
 
+// ==============================================================================
+// PHASE 3 TYPES: SERVICES, PRICING, PROSPECTS, CRM & NOTIFICATIONS
+// ==============================================================================
+
+export type ServiceCategory = 'web' | 'software' | 'marketing' | 'content' | 'mobile' | 'enterprise';
+
+export type Service = {
+  id: string;
+  name: string;
+  slug: string;
+  category: ServiceCategory;
+  short_description: string;
+  full_description: string | null;
+  deliverables: string[];
+  icon_name: string | null;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PricingTier = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  is_custom_quote: boolean;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ServiceTierPrice = {
+  id: string;
+  service_id: string;
+  tier_id: string;
+  currency: 'INR' | 'USD';
+  amount: number | null;
+  custom_quote_label: string | null;
+  deliverables_override: string[] | null;
+  notes: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  service?: Service;
+  tier?: PricingTier;
+};
+
+export type ProspectStatus =
+  | 'draft'
+  | 'submitted'
+  | 'under_review'
+  | 'contacting_client'
+  | 'meeting_scheduled'
+  | 'proposal_in_progress'
+  | 'negotiation'
+  | 'approved'
+  | 'rejected'
+  | 'lost'
+  | 'duplicate';
+
+export type Prospect = {
+  id: string;
+  prospect_number: string;
+  referral_number: string | null;
+  referrer_id: string;
+  referrer_team_member_id: string | null;
+  customer_name: string;
+  company_name: string | null;
+  email: string | null;
+  normalized_email: string | null;
+  phone: string;
+  normalized_phone: string;
+  country_code: string;
+  country: string;
+  city: string | null;
+  requirement_description: string;
+  business_objective: string | null;
+  preferred_contact_time: string | null;
+  estimated_budget_range: string | null;
+  additional_notes: string | null;
+  status: ProspectStatus;
+  is_forwarded: boolean;
+  forwarded_at: string | null;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  assigned_to: string | null;
+  created_at: string;
+  updated_at: string;
+  services?: Service[];
+  events?: ReferralEvent[];
+  meetings?: CrmMeeting[];
+  referrer_name?: string;
+  referrer_employee_id?: string;
+};
+
+export type ProspectService = {
+  id: string;
+  prospect_id: string;
+  service_id: string;
+  created_at: string;
+  service?: Service;
+};
+
+export type ReferralEvent = {
+  id: string;
+  prospect_id: string;
+  event_type: string;
+  previous_status: string | null;
+  new_status: string | null;
+  actor_id: string | null;
+  actor_role: string | null;
+  public_notes: string | null;
+  created_at: string;
+};
+
+export type CrmInternalNote = {
+  id: string;
+  prospect_id: string;
+  author_id: string;
+  author_name: string;
+  note: string;
+  created_at: string;
+};
+
+export type ClientStatus = 'active' | 'completed' | 'churned' | 'on_hold';
+
+export type Client = {
+  id: string;
+  client_id: string;
+  original_prospect_id: string | null;
+  referrer_id: string | null;
+  referrer_team_member_id: string | null;
+  client_name: string;
+  company_name: string | null;
+  email: string | null;
+  phone: string;
+  normalized_phone: string;
+  country: string;
+  city: string | null;
+  status: ClientStatus;
+  approved_at: string;
+  approved_by: string | null;
+  assigned_account_manager: string | null;
+  created_at: string;
+  updated_at: string;
+  services?: Service[];
+  commercials?: ClientCommercial;
+  referrer_name?: string;
+  referrer_employee_id?: string;
+};
+
+export type ClientService = {
+  id: string;
+  client_id: string;
+  service_id: string;
+  status: string;
+  created_at: string;
+};
+
+export type ClientCommercial = {
+  id: string;
+  client_id: string;
+  currency: 'INR' | 'USD';
+  estimated_project_value: number | null;
+  proposed_contract_amount: number | null;
+  agreed_project_amount: number | null;
+  confidential_notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CrmMeeting = {
+  id: string;
+  prospect_id: string;
+  title: string;
+  meeting_date: string;
+  timezone: string;
+  meeting_mode: MeetingMode;
+  meeting_url: string | null;
+  status: 'scheduled' | 'rescheduled' | 'completed' | 'cancelled';
+  scheduled_by: string | null;
+  associate_visible_notes: string | null;
+  internal_admin_notes: string | null;
+  created_at: string;
+};
+
+export type AppNotification = {
+  id: string;
+  recipient_id: string;
+  title: string;
+  message: string;
+  type: 'referral_status' | 'meeting_scheduled' | 'client_approved' | 'system' | 'profile_update';
+  related_prospect_id: string | null;
+  is_read: boolean;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type ProfileChangeRequest = {
+  id: string;
+  user_id: string;
+  requested_full_name: string | null;
+  requested_email: string | null;
+  requested_phone: string | null;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  admin_notes: string | null;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -272,6 +486,136 @@ export type Database = {
         Update: Partial<EmailDeliveryLog>;
         Relationships: [];
       };
+      services: {
+        Row: Service;
+        Insert: Partial<Service> & {
+          name: string;
+          slug: string;
+          category: ServiceCategory;
+          short_description: string;
+        };
+        Update: Partial<Service>;
+        Relationships: [];
+      };
+      pricing_tiers: {
+        Row: PricingTier;
+        Insert: Partial<PricingTier> & {
+          name: string;
+          slug: string;
+        };
+        Update: Partial<PricingTier>;
+        Relationships: [];
+      };
+      service_tier_prices: {
+        Row: ServiceTierPrice;
+        Insert: Partial<ServiceTierPrice> & {
+          service_id: string;
+          tier_id: string;
+          currency: 'INR' | 'USD';
+        };
+        Update: Partial<ServiceTierPrice>;
+        Relationships: [];
+      };
+      prospects: {
+        Row: Prospect;
+        Insert: Partial<Prospect> & {
+          referrer_id: string;
+          customer_name: string;
+          phone: string;
+          normalized_phone: string;
+          requirement_description: string;
+        };
+        Update: Partial<Prospect>;
+        Relationships: [];
+      };
+      prospect_services: {
+        Row: ProspectService;
+        Insert: {
+          prospect_id: string;
+          service_id: string;
+        };
+        Update: Partial<ProspectService>;
+        Relationships: [];
+      };
+      referral_events: {
+        Row: ReferralEvent;
+        Insert: Partial<ReferralEvent> & {
+          prospect_id: string;
+          event_type: string;
+        };
+        Update: Partial<ReferralEvent>;
+        Relationships: [];
+      };
+      crm_internal_notes: {
+        Row: CrmInternalNote;
+        Insert: {
+          prospect_id: string;
+          author_id: string;
+          author_name: string;
+          note: string;
+        };
+        Update: Partial<CrmInternalNote>;
+        Relationships: [];
+      };
+      clients: {
+        Row: Client;
+        Insert: Partial<Client> & {
+          client_name: string;
+          phone: string;
+          normalized_phone: string;
+        };
+        Update: Partial<Client>;
+        Relationships: [];
+      };
+      client_services: {
+        Row: ClientService;
+        Insert: {
+          client_id: string;
+          service_id: string;
+          status?: string;
+        };
+        Update: Partial<ClientService>;
+        Relationships: [];
+      };
+      client_commercials: {
+        Row: ClientCommercial;
+        Insert: Partial<ClientCommercial> & {
+          client_id: string;
+        };
+        Update: Partial<ClientCommercial>;
+        Relationships: [];
+      };
+      crm_meetings: {
+        Row: CrmMeeting;
+        Insert: Partial<CrmMeeting> & {
+          prospect_id: string;
+          title: string;
+          meeting_date: string;
+          meeting_mode: MeetingMode;
+        };
+        Update: Partial<CrmMeeting>;
+        Relationships: [];
+      };
+      notifications: {
+        Row: AppNotification;
+        Insert: Partial<AppNotification> & {
+          recipient_id: string;
+          title: string;
+          message: string;
+          type: 'referral_status' | 'meeting_scheduled' | 'client_approved' | 'system' | 'profile_update';
+        };
+        Update: Partial<AppNotification>;
+        Relationships: [];
+      };
+      profile_change_requests: {
+        Row: ProfileChangeRequest;
+        Insert: Partial<ProfileChangeRequest> & {
+          user_id: string;
+          reason: string;
+        };
+        Update: Partial<ProfileChangeRequest>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -302,6 +646,36 @@ export type Database = {
       generate_employee_id: {
         Args: Record<string, never>;
         Returns: string;
+      };
+      generate_prospect_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_referral_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_client_id: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      check_prospect_duplicate: {
+        Args: { p_phone: string; p_email?: string | null };
+        Returns: { is_duplicate: boolean; message?: string };
+      };
+      submit_referral_transaction: {
+        Args: { p_prospect_id: string; p_user_id: string };
+        Returns: { success: boolean; referral_number?: string; error?: string; is_duplicate?: boolean; message?: string };
+      };
+      approve_client_transaction: {
+        Args: {
+          p_prospect_id: string;
+          p_admin_id: string;
+          p_currency?: string;
+          p_agreed_amount?: number | null;
+          p_commercial_notes?: string | null;
+        };
+        Returns: { success: boolean; client_id?: string; error?: string; message?: string };
       };
     };
   };

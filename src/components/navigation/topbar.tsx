@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Menu, Bell } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { ProfileDropdown } from '@/components/shared/profile-dropdown';
+import { NotificationsPopover } from '@/components/shared/notifications-popover';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
 
@@ -35,20 +36,8 @@ export function Topbar({ onToggleSidebar, className }: TopbarProps) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Notification Icon Placeholder with subtle indicator */}
-        <div className="relative">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 text-muted-foreground hover:text-foreground"
-            aria-label="View Notifications"
-            title="Notifications (0 unread)"
-          >
-            <Bell className="h-4 w-4" />
-            <span className="sr-only">Notifications</span>
-          </Button>
-          <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary/80 ring-2 ring-background" />
-        </div>
+        {/* Working Notification Popover */}
+        <NotificationsPopover />
 
         {/* Theme Toggle */}
         <ThemeToggle className="h-9 w-9" />

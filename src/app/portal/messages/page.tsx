@@ -1,26 +1,47 @@
 'use client';
 
 import React from 'react';
-import { MessageSquare } from 'lucide-react';
-import { PlaceholderModule } from '@/components/shared/placeholder-module';
+import { MessageSquare, Clock, ShieldCheck, Mail } from 'lucide-react';
+import { PageHeader } from '@/components/shared/page-header';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
-export default function AssociateMessagesPage() {
+export default function MessagesPage() {
   return (
-    <PlaceholderModule
-      title="Messages & Support Desk"
-      moduleKey="messages"
-      description="Direct communication with your dedicated USolve Partnership Manager and deal engineering advisors."
-      icon={MessageSquare}
-      breadcrumbs={[
-        { label: 'Portal', href: '/portal' },
-        { label: 'Messages' },
-      ]}
-      plannedCapabilities={[
-        'Encrypted direct chat with your assigned USolve Growth Director',
-        'Deal-specific inquiry threads for quick scope & pricing clarifications',
-        'Official platform announcements and seasonal commission bonus alerts',
-        'Offline email dispatch via Resend when away from the portal (Phase 2)',
-      ]}
-    />
+    <div className="space-y-6">
+      <PageHeader
+        title="Associate Communications & Messaging"
+        description="Direct encrypted communication channel between Growth Associates and USolve project managers."
+        breadcrumbs={[
+          { label: 'Portal', href: '/portal' },
+          { label: 'Messages' },
+        ]}
+      />
+
+      <Card className="border-border/80 max-w-2xl mx-auto text-center p-8">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mx-auto mb-4">
+          <MessageSquare className="h-7 w-7" />
+        </div>
+        <Badge variant="outline" className="mb-2 text-xs">
+          Scheduled for Phase 5
+        </Badge>
+        <CardTitle className="text-xl font-bold text-foreground">
+          Real-Time Associate Communication Hub
+        </CardTitle>
+        <CardDescription className="text-xs text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
+          Integrated private messaging between associates and dedicated account managers will go live in Phase 5. In the meantime, all referral status updates and scheduled meetings appear live in your dashboard.
+        </CardDescription>
+
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Button asChild variant="outline" size="sm" className="gap-2 text-xs">
+            <a href="mailto:contact@usolve.in">
+              <Mail className="h-4 w-4" />
+              Email USolve Support
+            </a>
+          </Button>
+        </div>
+      </Card>
+    </div>
   );
 }

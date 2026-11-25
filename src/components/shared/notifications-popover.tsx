@@ -1,0 +1,198 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import {
+  Bell,
+  CheckCircle2,
+  Calendar,
+  Sparkles,
+  Info,
+  Check,
+  X,
+  ExternalLink,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import type { AppNotification } from '@/types/database';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { useAuth } from '@/features/authentication/hooks/use-auth';
+
+export function NotificationsPopover() {
+  const { user } = useAuth();
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const fetchNotifications = async () => {
+    if (!user) return;
+    setIsLoading(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+
+      const { data } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('recipient_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (data) setNotifications(data as AppNotification[]);
+    } catch (err) {
+      console.error('Failed to load notifications:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [user]);
+
+  const markAllAsRead = async () => {
+    if (!user) return;
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+
+      await supabase
+        .from('notifications')
+        .update({ is_read: true, read_at: new Date().toISOString() })
+        .eq('recipient_id', user.id)
+        .eq('is_read', false);
+
+      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    } catch (err) {
+      console.error('Failed to mark notifications as read:', err);
+    }
+  };
+
+  const markSingleAsRead = async (id: string) => {
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+
+      await supabase
+        .from('notifications')
+        .update({ is_read: true, read_at: new Date().toISOString() })
+        .eq('id', id);
+
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
+      );
+    } catch (err) {
+      console.error('Failed to mark notification as read:', err);
+    }
+  };
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'client_approved':
+        return <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />;
+      case 'meeting_scheduled':
+        return <Calendar className="h-4 w-4 text-primary shrink-0" />;
+      case 'referral_status':
+        return <Sparkles className="h-4 w-4 text-amber-500 shrink-0" />;
+      default:
+        return <Info className="h-4 w-4 text-muted-foreground shrink-0" />;
+    }
+  };
+
+  return (
+    <div className="relative" ref={popoverRef}>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => {
+          setIsOpen(!isOpen);
+          if (!isOpen) fetchNotifications();
+        }}
+        className="h-9 w-9 text-muted-foreground hover:text-foreground relative"
+        aria-label="View Notifications"
+      >
+        <Bell className="h-4 w-4" />
+        {unreadCount > 0 && (
+          <span className="absolute top-2 right-2 flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+          </span>
+        )}
+      </Button>
+
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl z-50 animate-in fade-in-50 zoom-in-95">
+          <div className="flex items-center justify-between pb-3 border-b border-border/60">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-foreground">Notifications</span>
+              {unreadCount > 0 && (
+                <Badge variant="default" className="text-[10px] py-0 px-1.5 h-4">
+                  {unreadCount} new
+                </Badge>
+              )}
+            </div>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllAsRead}
+                className="text-[11px] text-primary hover:underline font-medium"
+              >
+                Mark all read
+              </button>
+            )}
+          </div>
+
+          <div className="mt-3 space-y-2 max-h-72 overflow-y-auto">
+            {isLoading ? (
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                Loading notifications...
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                No notifications right now.
+              </div>
+            ) : (
+              notifications.map((n) => (
+                <div
+                  key={n.id}
+                  onClick={() => !n.is_read && markSingleAsRead(n.id)}
+                  className={`p-3 rounded-lg border text-xs transition-colors flex items-start gap-2.5 cursor-pointer ${
+                    n.is_read
+                      ? 'border-border/40 bg-background/50 text-muted-foreground'
+                      : 'border-primary/20 bg-primary/5 text-foreground font-medium'
+                  }`}
+                >
+                  <div className="mt-0.5">{getIcon(n.type)}</div>
+                  <div className="flex-1 space-y-0.5">
+                    <div className="text-[11px] font-semibold text-foreground flex items-center justify-between">
+                      <span>{n.title}</span>
+                      <span className="text-[9px] text-muted-foreground font-normal">
+                        {new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-muted-foreground">
+                      {n.message}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

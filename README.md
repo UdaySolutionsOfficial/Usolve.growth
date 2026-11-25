@@ -78,14 +78,30 @@ Generates static assets in `out/` ready for Cloudflare Pages deployment.
 
 ---
 
-## Phase 1 & Phase 2 Delivery Status
-- **Public Corporate Website**: 11-section corporate homepage, 5 service pillars (`/services`), authentic philosophy (`/about`), verified case studies (`/work`), transparent associate recruitment (`/join-us`), 9-step journey (`/how-it-works`), categorized FAQ (`/faq`), corporate inquiries (`/contact`), legal compliance (`/privacy-policy`, `/terms`, `/associate-terms`).
-- **Recruitment Engine**: Candidate application form with Turnstile spam protection, duplicate checks, sequential Application ID (`USV-APP-YYYY-000001`), and confirmation email dispatch.
-- **Admin Recruitment Console**: Live at `/admin/recruitment` with real-time status filtering, search, candidate review modal, interviewer notes, status audit trail, and interview booking.
-- **Employee & Associate Console**: Live at `/admin/employees` with sequential Employee ID (`USV-GA-YYYY-000001`), candidate prefill, invitation dispatch via Resend, and status lifecycle management.
-- **Role-Based Access Control**: Live at `/admin/roles` with domain-based permission matrix, Super Admin protections, and custom role creation.
-- **Associate Onboarding Setup**: Live at `/setup-account` for secure password establishment.
-- **Security & RLS**: 7 new tables protected with strict PostgreSQL Row Level Security policies.
-- **Edge Functions**: 3 Supabase Edge Functions (`submit-application`, `submit-inquiry`, `invite-associate`) with zero client secret exposure.
-- **Type Checking**: 100% strict TypeScript compliance (`tsc --noEmit` exits with 0 errors).
-- **Static Export**: 43 pre-rendered static routes compiled in `out/` for Cloudflare Pages.
+## Phase Delivery Status
+
+### Phase 1: Architecture, Authentication & Design System
+- Core Next.js 14 static export architecture configured for Cloudflare Pages.
+- Mumbai (`ap-south-1`) Supabase PostgreSQL database with strict Row Level Security.
+- Role-Based Access Control (Super Admin, Admin, Manager, Associate, Client).
+- Dark/light responsive theme provider and shared design system tokens.
+
+### Phase 2: Corporate Website, Recruitment & Employee Management
+- 11-section corporate homepage, service pages, portfolio case studies, and legal documents.
+- Recruitment engine (`/join-us`) with Cloudflare Turnstile protection and email confirmation.
+- Admin recruitment console (`/admin/recruitment`) with interview booking and applicant tracking.
+- Associate employee directory (`/admin/employees`) with `USV-GA-YYYY-000001` ID generation.
+- Role & permissions management console (`/admin/roles`).
+- Account invitation and onboarding flow (`/setup-account`).
+
+### Phase 3: Employee Portal, Prospect Management, Client CRM, Services & Pricing
+- **Growth Associate Portal (`/portal`)**: Live dashboard with personalized greeting, real-time pipeline metrics, settlement schedule overview, and activity audit feed.
+- **Prospects Management (`/portal/prospects`)**: Lead capture modal with draft saving, pitch notes, service selection, and formal forwarding to USolve.
+- **Client Collision Prevention**: Phone normalization and lowercase email collision engine against active clients and ongoing referrals.
+- **Admin Client Acquisition CRM (`/admin/crm`)**: Stage pipeline tracker, deal desk review modal, meeting scheduler, internal team notes, and CSV pipeline exports.
+- **Official Client Conversion**: Sequential Client ID generation (`USV-CL-YYYY-000001`), commercial contract recording, and associate referral closure.
+- **Commercial Confidentiality Fortress**: Strict RLS isolating `client_commercials` and `crm_internal_notes` so associates never see confidential contract values or company margins.
+- **Services & Dynamic Pricing (`/admin/services` & `/portal/services`)**: Full service catalogue CRUD, multi-tier pricing matrix (`INR` / `USD`), and interactive associate pitch kit.
+- **Profile & Settings (`/portal/profile` & `/portal/settings`)**: Immutable employee IDs, contact detail management, identity change audit requests, and Supabase password updates.
+- **Notifications Hub**: Live topbar notification center alerting associates and admins of meetings and stage changes.
+- **100% Quality & Build Verification**: TypeScript typecheck passes with 0 errors; production static export compiles all 43 pages cleanly into `out/`.
