@@ -619,6 +619,178 @@ export type AssociateFinancialSummary = {
   milestone_achieved: boolean;
 };
 
+
+// ==============================================================================
+// PHASE 5: MESSAGING, PROJECTS, AUDIT LOGS TYPES
+// ==============================================================================
+
+export type ConversationStatus = 'active' | 'archived' | 'blocked';
+
+export type Conversation = {
+  id: string;
+  associate_id: string;
+  last_message_at: string;
+  last_message_preview: string | null;
+  associate_unread_count: number;
+  admin_unread_count: number;
+  status: ConversationStatus;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SenderType = 'associate' | 'admin' | 'system';
+export type MessageType = 'text' | 'quick_template' | 'referral_card' | 'meeting_card' | 'attachment';
+
+export type Message = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  sender_type: SenderType;
+  content: string;
+  message_type: MessageType;
+  metadata: Record<string, any>;
+  is_read: boolean;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type MessageAttachment = {
+  id: string;
+  message_id: string;
+  file_name: string;
+  file_size: number;
+  mime_type: string;
+  storage_path: string;
+  created_at: string;
+};
+
+export type QuickMessageTemplate = {
+  id: string;
+  title: string;
+  content: string;
+  category: 'referral_update' | 'meeting_notice' | 'onboarding' | 'general';
+  is_active: boolean;
+  display_order: number;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectPriority = 'low' | 'medium' | 'high' | 'urgent';
+export type ProjectStatus =
+  | 'not_started'
+  | 'planning'
+  | 'in_progress'
+  | 'client_review'
+  | 'revision'
+  | 'on_hold'
+  | 'completed'
+  | 'cancelled';
+
+export type Project = {
+  id: string;
+  project_number: string;
+  client_id: string;
+  name: string;
+  description: string | null;
+  scope_of_work: string | null;
+  priority: ProjectPriority;
+  status: ProjectStatus;
+  project_manager_id: string | null;
+  start_date: string | null;
+  expected_completion_date: string | null;
+  actual_completion_date: string | null;
+  associate_visible: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectService = {
+  id: string;
+  project_id: string;
+  service_id: string;
+  created_at: string;
+};
+
+export type ProjectRole =
+  | 'project_manager'
+  | 'lead_developer'
+  | 'developer'
+  | 'designer'
+  | 'content_creator'
+  | 'marketer'
+  | 'qa_specialist';
+
+export type ProjectMember = {
+  id: string;
+  project_id: string;
+  user_id: string;
+  role_in_project: ProjectRole;
+  assigned_at: string;
+  assigned_by: string | null;
+};
+
+export type ProjectMilestone = {
+  id: string;
+  project_id: string;
+  title: string;
+  description: string | null;
+  start_date: string | null;
+  due_date: string | null;
+  completion_date: string | null;
+  status: 'pending' | 'in_progress' | 'completed' | 'blocked';
+  display_order: number;
+  responsible_member_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
+export type TaskStatus = 'todo' | 'in_progress' | 'review' | 'completed' | 'blocked';
+
+export type ProjectTask = {
+  id: string;
+  task_number: string;
+  project_id: string;
+  milestone_id: string | null;
+  title: string;
+  description: string | null;
+  priority: TaskPriority;
+  status: TaskStatus;
+  assigned_to: string | null;
+  due_date: string | null;
+  completed_at: string | null;
+  internal_notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectActivityLog = {
+  id: string;
+  project_id: string;
+  actor_id: string | null;
+  action_type: 'created' | 'status_change' | 'member_assigned' | 'milestone_completed' | 'task_updated' | 'note_added';
+  description: string;
+  metadata: Record<string, any>;
+  created_at: string;
+};
+
+export type AuditLog = {
+  id: string;
+  actor_id: string | null;
+  actor_role: string | null;
+  actor_email: string | null;
+  action: string;
+  entity_type: 'recruitment' | 'employee' | 'crm' | 'finance' | 'messaging' | 'project' | 'system';
+  entity_id: string | null;
+  metadata: Record<string, any>;
+  ip_address: string | null;
+  status: 'success' | 'failure';
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -918,6 +1090,72 @@ export type Database = {
         Update: Partial<BusinessExpense>;
         Relationships: [];
       };
+      conversations: {
+        Row: Conversation;
+        Insert: Partial<Conversation> & { associate_id: string };
+        Update: Partial<Conversation>;
+        Relationships: [];
+      };
+      messages: {
+        Row: Message;
+        Insert: Partial<Message> & { conversation_id: string; sender_id: string; sender_type: SenderType; content: string };
+        Update: Partial<Message>;
+        Relationships: [];
+      };
+      message_attachments: {
+        Row: MessageAttachment;
+        Insert: Partial<MessageAttachment> & { message_id: string; file_name: string; file_size: number; mime_type: string; storage_path: string };
+        Update: Partial<MessageAttachment>;
+        Relationships: [];
+      };
+      quick_message_templates: {
+        Row: QuickMessageTemplate;
+        Insert: Partial<QuickMessageTemplate> & { title: string; content: string; category: 'referral_update' | 'meeting_notice' | 'onboarding' | 'general' };
+        Update: Partial<QuickMessageTemplate>;
+        Relationships: [];
+      };
+      projects: {
+        Row: Project;
+        Insert: Partial<Project> & { client_id: string; name: string };
+        Update: Partial<Project>;
+        Relationships: [];
+      };
+      project_services: {
+        Row: ProjectService;
+        Insert: Partial<ProjectService> & { project_id: string; service_id: string };
+        Update: Partial<ProjectService>;
+        Relationships: [];
+      };
+      project_members: {
+        Row: ProjectMember;
+        Insert: Partial<ProjectMember> & { project_id: string; user_id: string; role_in_project: ProjectRole };
+        Update: Partial<ProjectMember>;
+        Relationships: [];
+      };
+      project_milestones: {
+        Row: ProjectMilestone;
+        Insert: Partial<ProjectMilestone> & { project_id: string; title: string };
+        Update: Partial<ProjectMilestone>;
+        Relationships: [];
+      };
+      project_tasks: {
+        Row: ProjectTask;
+        Insert: Partial<ProjectTask> & { project_id: string; title: string };
+        Update: Partial<ProjectTask>;
+        Relationships: [];
+      };
+      project_activity_logs: {
+        Row: ProjectActivityLog;
+        Insert: Partial<ProjectActivityLog> & { project_id: string; action_type: 'created' | 'status_change' | 'member_assigned' | 'milestone_completed' | 'task_updated' | 'note_added'; description: string };
+        Update: Partial<ProjectActivityLog>;
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: AuditLog;
+        Insert: Partial<AuditLog> & { action: string; entity_type: 'recruitment' | 'employee' | 'crm' | 'finance' | 'messaging' | 'project' | 'system' };
+        Update: Partial<AuditLog>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -1023,6 +1261,47 @@ export type Database = {
         Args: { p_request_id: string; p_admin_id: string; p_tx_reference: string; p_notes?: string | null };
         Returns: { success: boolean; error?: string; message?: string };
       };
+      get_or_create_associate_conversation: {
+        Args: { p_associate_id: string };
+        Returns: string;
+      };
+      send_usolve_message: {
+        Args: {
+          p_conversation_id: string;
+          p_sender_id: string;
+          p_content: string;
+          p_message_type?: string;
+          p_metadata?: Record<string, any>;
+        };
+        Returns: { success: boolean; message_id?: string; created_at?: string; sender_type?: string; error?: string };
+      };
+      mark_conversation_read: {
+        Args: { p_conversation_id: string; p_user_id: string };
+        Returns: { success: boolean; error?: string };
+      };
+      log_audit_event: {
+        Args: {
+          p_actor_id: string;
+          p_action: string;
+          p_entity_type: string;
+          p_entity_id?: string | null;
+          p_metadata?: Record<string, any>;
+          p_status?: string;
+          p_actor_role?: string | null;
+          p_actor_email?: string | null;
+          p_ip_address?: string | null;
+        };
+        Returns: string;
+      };
+      generate_project_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      generate_task_number: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+
     };
   };
 }

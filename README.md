@@ -42,6 +42,16 @@ usolve-growth-platform/
 
 ---
 
+## Platform Roadmap Status (Phases 1–5 Completed)
+
+- **Phase 1: Foundation Architecture** — Supabase Auth, RBAC, theme engine, responsive layouts.
+- **Phase 2: Corporate Website & Associate Recruitment** — Public website, service showcases, associate career portal, onboarding application flow.
+- **Phase 3: Associate Portal & Client Acquisition CRM** — Lead capture, deal stages, service rate cards, meetings scheduling.
+- **Phase 4: Financial Operating System & Commission Engine** — Multi-currency collections, 5-client milestone retrospective calculation, ₹10,000 threshold, payout batches, business expenses.
+- **Phase 5: Messaging, Projects, Telemetry & Production Launch** — USolve Connect 1-to-1 messaging, project delivery operations (Kanban/table), unified notifications hub, central immutable audit trail, executive analytics & 10 exportable CSV reports.
+
+---
+
 ## Quick Start
 
 ### 1. Install & Configure

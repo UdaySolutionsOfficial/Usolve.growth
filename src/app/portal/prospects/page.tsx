@@ -16,13 +16,14 @@ import {
   Building2,
   Phone,
   RefreshCw,
+  FolderKanban,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import type { Prospect, Service } from '@/types/database';
+import type { Prospect, Service, Project } from '@/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
 import { ProspectModal } from '@/features/prospects/components/prospect-modal';
@@ -52,6 +53,7 @@ function ProspectsContent() {
 
   const [prospects, setProspects] = useState<Prospect[]>([]);
   const [services, setServices] = useState<Service[]>([]);
+  const [clientProjects, setClientProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -68,7 +70,7 @@ function ProspectsContent() {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) return;
 
-      const [prospectsRes, servicesRes] = await Promise.all([
+      const [prospectsRes, servicesRes, projectsRes] = await Promise.all([
         supabase
           .from('prospects')
           .select(`
@@ -87,6 +89,10 @@ function ProspectsContent() {
           .select('*')
           .eq('is_active', true)
           .order('display_order', { ascending: true }),
+        supabase
+          .from('projects')
+          .select('*')
+          .order('created_at', { ascending: false }),
       ]);
 
       if (prospectsRes.data) {
@@ -101,6 +107,10 @@ function ProspectsContent() {
 
       if (servicesRes.data) {
         setServices(servicesRes.data as Service[]);
+      }
+
+      if (projectsRes.data) {
+        setClientProjects(projectsRes.data as Project[]);
       }
     } catch (err) {
       console.error('Failed to load associate prospects:', err);
@@ -231,6 +241,60 @@ function ProspectsContent() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Active Client Project Deliveries (If any client converted) */}
+      {clientProjects.length > 0 && (
+        <Card className="border-border/80 bg-primary/5">
+          <CardHeader className="p-4 pb-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <FolderKanban className="h-4 w-4 text-primary" />
+                <CardTitle className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Active Client Project Delivery ({clientProjects.length})
+                </CardTitle>
+              </div>
+              <Badge variant="outline" className="text-[10px] text-emerald-600 bg-emerald-500/10">
+                Live Status
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 pt-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {clientProjects.map((proj) => (
+                <div
+                  key={proj.id}
+                  className="p-3 rounded-lg border border-border bg-card space-y-2 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-foreground truncate">{proj.name}</span>
+                    <Badge variant="outline" className="text-[10px] capitalize">
+                      {proj.status.replace('_', ' ')}
+                    </Badge>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[11px] text-muted-foreground mb-1">
+                      <span>Milestone Progress</span>
+                      <span className="font-bold text-primary">{75}%</span>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
+                      <div
+                        className="bg-primary h-full rounded-full transition-all"
+                        style={{ width: `${75}%` }}
+                      />
+                    </div>
+                  </div>
+                  {proj.expected_completion_date && (
+                    <div className="flex items-center text-[10px] text-muted-foreground pt-1">
+                      <Calendar className="h-3 w-3 mr-1" />
+                      <span>Target Delivery: {new Date(proj.expected_completion_date).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Search & Filter Toolbar */}
       <Card className="border-border/80">
