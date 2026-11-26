@@ -25,9 +25,10 @@ export function PublicHeader() {
 
   // Streamlined SaaS navigation items
   const navLinks = [
-    { href: '#how-it-works', label: 'How It Works' },
+    { href: '#credential', label: 'Associate ID Pass' },
     { href: '#commission-math', label: 'Commission Math' },
-    { href: '#associate-program', label: 'Associate Program' },
+    { href: '#how-it-works', label: 'How It Works' },
+    { href: '#associate-program', label: 'Services' },
     { href: '#faq', label: 'FAQ' },
   ];
 

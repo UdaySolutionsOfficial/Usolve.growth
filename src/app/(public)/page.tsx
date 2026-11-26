@@ -26,10 +26,13 @@ import {
   Cpu,
   Clock,
   Check,
+  Award,
+  CreditCard,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import LaserFlow from '@/components/ui/laser-flow';
+import Lanyard from '@/components/ui/lanyard';
 
 export default function HomePage() {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -302,7 +305,155 @@ export default function HomePage() {
       </section>
 
       {/* ───────────────────────────────────────────────────────────
-          2. SIMPLE ENGLISH EQUATIONS SECTION (#commission-math)
+          2. OFFICIAL ASSOCIATE CREDENTIAL & 3D LANYARD SHOWCASE (#credential)
+      ─────────────────────────────────────────────────────────── */}
+      <section id="credential" className="relative py-24 border-t border-white/[0.08] bg-[#08090e] overflow-hidden">
+        {/* Ambient background glow behind 3D lanyard */}
+        <div
+          className="absolute right-0 top-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-l from-blue-600/15 via-indigo-600/10 to-transparent blur-3xl pointer-events-none"
+          aria-hidden="true"
+        />
+
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            
+            {/* Left Column: Inviting Text & Value Proposition */}
+            <div className="lg:col-span-6 space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold text-indigo-400 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Official Associate Pass • Instant Digital ID</span>
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
+                Your Official Pass to{' '}
+                <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+                  Commercial Freedom.
+                </span>
+              </h2>
+
+              <div className="space-y-4 text-base sm:text-lg text-slate-300 font-normal leading-relaxed">
+                <p>
+                  When you register with USolve, you don't just get access to a CRM dashboard — you become an officially credentialed <strong className="text-white font-semibold">Growth Partner</strong>. Represent USolve's commercial technology services with pride and total confidence whenever speaking to local founders, business owners, doctors, and agency directors.
+                </p>
+                <p className="text-sm sm:text-base text-slate-400">
+                  No cold calling. No technical requirements. Simply share your verified Associate ID, introduce businesses that need modern websites, software, digital marketing, or Meta ads, and collect up to <strong className="text-emerald-400 font-medium">₹2,000 per closed client</strong> every single Friday.
+                </p>
+              </div>
+
+              {/* Feature Highlights Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                  <div className="flex items-center gap-2.5 text-white font-semibold text-sm mb-1">
+                    <ShieldCheck className="h-4 w-4 text-blue-400" />
+                    <span>Cryptographic Partner ID</span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Every lead you submit is locked to your Partner ID with immutable audit trails.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                  <div className="flex items-center gap-2.5 text-white font-semibold text-sm mb-1">
+                    <CreditCard className="h-4 w-4 text-emerald-400" />
+                    <span>Weekly Friday Transfers</span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Automated direct bank deposits via UPI / NEFT with zero payout deduction fees.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                  <div className="flex items-center gap-2.5 text-white font-semibold text-sm mb-1">
+                    <Zap className="h-4 w-4 text-indigo-400" />
+                    <span>Instant Digital Activation</span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Zero waiting, zero interviews. Complete the 60-second signup and start referring immediately.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                  <div className="flex items-center gap-2.5 text-white font-semibold text-sm mb-1">
+                    <Award className="h-4 w-4 text-amber-400" />
+                    <span>5-Client Milestone Boost</span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Hit 5 client closures and retroactively boost all 5 deals to ₹2,000 (₹10,000 lump sum!).
+                  </p>
+                </div>
+              </div>
+
+              {/* Call-to-action & Interactive Hint */}
+              <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <Link href="/join-us">
+                  <Button
+                    size="lg"
+                    className="h-12 px-8 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-[0_0_25px_rgba(37,99,235,0.4)] transition-all hover:scale-[1.02] flex items-center gap-2"
+                  >
+                    <span>Claim Your Associate Pass</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <div className="text-xs text-slate-400 flex items-center gap-1.5 font-medium">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>100% Free Forever • Zero Upfront Cost</span>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 px-3.5 py-2.5 text-xs text-blue-300/90 flex items-center gap-2">
+                <span className="text-base">🎮</span>
+                <span>
+                  <strong>Interactive 3D Physics:</strong> Click the card on the right to flip front & back, or grab and swing it!
+                </span>
+              </div>
+            </div>
+
+            {/* Right Column: 3D Physics Lanyard Component */}
+            <div className="lg:col-span-6 relative">
+              <div className="relative w-full h-[580px] sm:h-[640px] rounded-3xl border border-white/10 bg-[#07080e]/90 backdrop-blur-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+                {/* Top Badge overlay */}
+                <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                  <span>3D Physics Simulation • Interactive</span>
+                </div>
+
+                <div className="absolute top-4 right-4 z-20 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-[11px] font-mono text-slate-400 backdrop-blur-md">
+                  <span>Click ↻ to Flip</span>
+                </div>
+
+                {/* The 3D Lanyard Component */}
+                <Lanyard
+                  frontImage="/assets/lanyard/card-front.png"
+                  backImage="/assets/lanyard/card-back.png"
+                  strapImage="/assets/lanyard/card-strap.png"
+                  cardColor="#0a0b14"
+                  strapColor="#0a0b12"
+                  orientation="portrait"
+                  finish="holographic"
+                  metal="silver"
+                  gravity={0.85}
+                  damping={0.45}
+                  elasticity={0.5}
+                  breeze={0.4}
+                  interactive={true}
+                  intro={true}
+                  className="w-full h-full"
+                />
+
+                {/* Bottom floating instruction */}
+                <div className="absolute bottom-4 inset-x-4 z-20 flex items-center justify-between text-[11px] text-slate-400 border-t border-white/[0.06] pt-3 bg-[#07080e]/80 backdrop-blur-md px-3 rounded-xl">
+                  <span>USolve Official Partner Pass #US-88419</span>
+                  <span className="text-indigo-400 font-medium">Holographic Security Foil</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────────────────────────────────────────────────────
+          3. SIMPLE ENGLISH EQUATIONS SECTION (#commission-math)
       ─────────────────────────────────────────────────────────── */}
       <section id="commission-math" className="relative py-20 border-t border-white/[0.08] bg-[#09090d]">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
