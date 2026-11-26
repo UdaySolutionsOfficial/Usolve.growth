@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import LaserFlow from '@/components/ui/laser-flow';
 import Lanyard from '@/components/ui/lanyard';
+import AssociateJourneyTimeline from '@/components/ui/associate-journey-timeline';
 
 export default function HomePage() {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -453,7 +454,12 @@ export default function HomePage() {
       </section>
 
       {/* ───────────────────────────────────────────────────────────
-          3. SIMPLE ENGLISH EQUATIONS SECTION (#commission-math)
+          3. ASSOCIATE ONBOARDING & EARNINGS JOURNEY TIMELINE (#timeline)
+      ─────────────────────────────────────────────────────────── */}
+      <AssociateJourneyTimeline />
+
+      {/* ───────────────────────────────────────────────────────────
+          4. SIMPLE ENGLISH EQUATIONS SECTION (#commission-math)
       ─────────────────────────────────────────────────────────── */}
       <section id="commission-math" className="relative py-20 border-t border-white/[0.08] bg-[#09090d]">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
