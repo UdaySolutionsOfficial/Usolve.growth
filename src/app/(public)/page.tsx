@@ -1,589 +1,767 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Code2,
+  Sparkles,
+  CheckCircle2,
+  TrendingUp,
+  ShieldCheck,
+  Zap,
   Globe,
+  Code2,
   Megaphone,
   Video,
   BarChart2,
-  ShieldCheck,
-  Users,
-  Sparkles,
-  CheckCircle2,
-  Compass,
-  Cpu,
+  HelpCircle,
+  ChevronDown,
+  DollarSign,
+  Briefcase,
   Layers,
   ArrowUpRight,
-  MessageSquare,
-  HelpCircle,
+  Lock,
+  Wallet,
+  Building2,
+  Cpu,
+  Clock,
+  Check,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { siteConfig } from '@/config/site';
+import LaserFlow from '@/components/ui/laser-flow';
 
 export default function HomePage() {
-  const serviceCards = [
-    {
-      id: 'website-development',
-      name: 'Website Development',
-      badge: 'High Conversion',
-      description:
-        'High-performance corporate web platforms, bespoke web design, and headless CMS architectures engineered for speed, SEO, and enterprise conversion.',
-      icon: Globe,
-      features: ['Modern Next.js & React Architectures', 'Core Web Vitals & Speed Optimization', 'Corporate & E-Commerce Platforms', 'Enterprise CMS & CDN Delivery'],
-    },
-    {
-      id: 'software-development',
-      name: 'Software Development',
-      badge: 'Enterprise Architecture',
-      description:
-        'Tailored SaaS platforms, internal business management systems, custom CRM pipelines, and scalable multi-tenant cloud architectures.',
-      icon: Code2,
-      features: ['Custom Business Operating Systems', 'Database Architecture & Security', 'API & Webhook Infrastructure', 'PostgreSQL & Multi-tenant RBAC'],
-    },
-    {
-      id: 'digital-marketing',
-      name: 'Digital Marketing',
-      badge: 'Performance Growth',
-      description:
-        'Data-driven multi-channel customer acquisition, technical SEO, and conversion rate optimization (CRO) strategies.',
-      icon: Megaphone,
-      features: ['Technical & Organic SEO Growth', 'Conversion Funnel Engineering', 'Digital Campaign Management', 'Performance Attribution & Analytics'],
-    },
-    {
-      id: 'content-creation',
-      name: 'Content Creation',
-      badge: 'Visual Branding',
-      description:
-        'High-impact visual narratives, promotional commercial video assets, corporate copywriting, and brand design assets.',
-      icon: Video,
-      features: ['B2B Brand Identity & Design Systems', 'Promotional & Social Creatives', 'Corporate Copywriting & Storytelling', 'Multi-format Marketing Assets'],
-    },
-    {
-      id: 'meta-advertising',
-      name: 'Meta Advertising',
-      badge: 'ROAS Optimization',
-      description:
-        'End-to-end paid social advertising across Facebook & Instagram with precision targeting, pixel telemetry, and audience retargeting.',
-      icon: BarChart2,
-      features: ['Meta Pixel & CAPI Conversions API', 'Audience Segmentation & Lookalikes', 'Creative A/B Multi-variant Testing', 'Lead Generation & Sales Retargeting'],
-    },
-  ];
+  const cardRef = useRef<HTMLDivElement>(null);
 
-  const approaches = [
-    {
-      step: '01',
-      title: 'Strategic Architecture',
-      description: 'We analyze your commercial model, tech stack requirements, and target customer behavior before writing a single line of code.',
-    },
-    {
-      step: '02',
-      title: 'Precision Engineering',
-      description: 'Full-stack systems and high-converting creative assets crafted using modern, robust standards without bloated legacy frameworks.',
-    },
-    {
-      step: '03',
-      title: 'Telemetry & Verification',
-      description: 'Rigorous security testing, speed optimization, and end-to-end analytics tracking installed prior to production rollout.',
-    },
-    {
-      step: '04',
-      title: 'Scalable Growth',
-      description: 'Ongoing maintenance, performance marketing iterations, and architectural scaling as your business expands.',
-    },
-  ];
+  // Kinetic typography state
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  const associateSteps = [
-    {
-      num: '1',
-      title: 'Apply Online',
-      desc: 'Submit your candidate application detailing your background, schedule preference, and industry network.',
-    },
-    {
-      num: '2',
-      title: 'Attend Selection Meeting',
-      desc: 'Brief virtual session with our partnership director to align on USolve offerings, terms, and pitch collateral.',
-    },
-    {
-      num: '3',
-      title: 'Receive Official Invitation',
-      desc: 'Get your secure one-time onboarding link to set your password and access the private Associate Portal.',
-    },
-    {
-      num: '4',
-      title: 'Introduce Prospects & Earn',
-      desc: 'Recommend genuine businesses needing tech or marketing. Earn standard ₹1,500–₹2,000 per qualifying client.',
-    },
-  ];
+  // Calculator State
+  const [calcClients, setCalcClients] = useState<number>(5);
 
-  const homeFaqs = [
-    {
-      q: 'What types of companies does USolve work with?',
-      a: 'We partner with startups, growing SMBs, and established enterprises requiring high-performance websites, custom SaaS tools, or revenue-driven marketing and advertising.',
-    },
-    {
-      q: 'What is a USolve Growth Associate?',
-      a: 'A Growth Associate is an independent, commission-based referral partner who introduces businesses needing software, websites, or marketing to USolve. It is a flexible, performance-driven opportunity, not salaried employment.',
-    },
-    {
-      q: 'When does an introduced client become commission-eligible?',
-      a: 'A client becomes commission-eligible once at least 50% of the agreed project value has been verified as received by USolve.',
-    },
-    {
-      q: 'How does USolve ensure data privacy and system security?',
-      a: 'All platform interactions are backed by PostgreSQL Row Level Security (RLS) hosted in the secure Mumbai ap-south-1 region, with zero client-side master secrets and Cloudflare Turnstile protection.',
-    },
-  ];
+  // FAQ Accordion State
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  // Milestone Math
+  const isMilestone = calcClients >= 5;
+  const ratePerClient = isMilestone ? 2000 : 1500;
+  const totalEarnings = calcClients * ratePerClient;
+  const weeklyEstimate = Math.round(totalEarnings / 4);
+  const annualProjection = totalEarnings * 12;
+
+  const toggleFaq = (index: number) => {
+    setOpenFaq(openFaq === index ? null : index);
+  };
+
+  const usolveLetters = ['U', 'S', 'O', 'L', 'V', 'E'];
 
   return (
-    <div className="flex flex-col">
-      {/* 1. Cinematic Hero Section */}
-      <section className="relative overflow-hidden border-b border-border/80 bg-gradient-to-b from-card/80 via-background to-background py-20 sm:py-32">
-        {/* Subtle decorative background glow */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-primary/10 blur-[120px] rounded-full pointer-events-none" />
+    <div className="relative min-h-screen bg-[#070709] text-white selection:bg-blue-600/30 selection:text-blue-200">
+      {/* ───────────────────────────────────────────────────────────
+          1. HERO SECTION WITH LASERFLOW & KINETIC TEXT REVEAL
+      ─────────────────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden pt-12 pb-24 md:pt-16 md:pb-32">
+        {/* LaserFlow WebGL2 Light Canvas */}
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
+          <LaserFlow
+            surfaceRef={cardRef}
+            beamPosition={0.5}
+            color="#3847ff"
+            intensity={1.8}
+            flare={1.5}
+            spread={1.5}
+            spill={1.0}
+            fog={0.25}
+            dust={1.6}
+            revealRadius={240}
+            revealOpacity={0.6}
+          />
+        </div>
 
-        <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            {/* Hero Copy */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <span>Next-Generation Digital Growth Partner</span>
+        {/* Ambient Glow & Grid Accents */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(56,71,255,0.22),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+
+        <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+          {/* Top Protocol Badge */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-950/40 px-3.5 py-1 text-xs font-medium text-blue-300 backdrop-blur-md mb-6 shadow-[0_0_15px_rgba(56,71,255,0.25)]">
+            <span className="flex h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
+            <span>COMMERCIAL ASSOCIATE REVENUE PROTOCOL</span>
+            <span className="text-blue-500">•</span>
+            <span className="text-white/80">100% FREE ACCESS</span>
+          </div>
+
+          {/* On-Load Super Kinetic Text Revealing of Company Name: USOLVE */}
+          <div className="mb-3 select-none flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
+            {usolveLetters.map((char, i) => (
+              <span
+                key={i}
+                className={`text-6xl sm:text-8xl md:text-9xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-200 to-slate-400 drop-shadow-[0_12px_24px_rgba(56,71,255,0.4)] transition-all duration-700 ${
+                  mounted ? 'opacity-100 translate-y-0 scale-100 blur-0' : 'opacity-0 translate-y-8 scale-90 blur-md'
+                }`}
+                style={{
+                  transitionDelay: `${i * 90}ms`,
+                  display: 'inline-block',
+                }}
+              >
+                {char}
+              </span>
+            ))}
+          </div>
+
+          <div className="text-xs sm:text-sm font-semibold tracking-[0.3em] uppercase text-blue-400/90 mb-6">
+            GROWTH PARTNER OPERATING SYSTEM
+          </div>
+
+          {/* SaaS Headline */}
+          <h1 className="max-w-4xl text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.15] mb-6">
+            Turn Real Business Referrals Into{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">
+              Guaranteed Weekly Direct Deposits.
+            </span>
+          </h1>
+
+          {/* SaaS Sub-headline in simple plain English */}
+          <p className="max-w-2xl text-sm sm:text-base md:text-lg text-slate-300 leading-relaxed mb-8">
+            You introduce businesses that need websites, software, digital marketing, or Meta ads.
+            USolve pitches, closes, and delivers the work. You collect up to <strong className="text-white font-semibold">₹2,000 per closed client</strong> every single Friday.
+          </p>
+
+          {/* Action CTAs */}
+          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-12">
+            <Link href="/join-us" className="w-full sm:w-auto">
+              <Button
+                size="lg"
+                className="w-full sm:w-auto px-8 py-6 text-sm font-semibold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-[0_0_30px_rgba(56,71,255,0.4)] border border-blue-400/30 transition-all group"
+              >
+                Become a Growth Associate
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Button>
+            </Link>
+            <Link href="#commission-math" className="w-full sm:w-auto">
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto px-6 py-6 text-sm font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border-white/10 rounded-xl backdrop-blur-md transition-all"
+              >
+                See Commission Math
+              </Button>
+            </Link>
+          </div>
+
+          {/* Platform Trust Pill Metrics */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 max-w-4xl w-full text-left mb-8">
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-md p-3.5">
+              <div className="text-xs text-slate-400 mb-1 flex items-center gap-1.5">
+                <Wallet className="h-3.5 w-3.5 text-blue-400" />
+                Total Disbursed
               </div>
+              <div className="text-lg font-bold text-white tabular-nums">₹18,50,000+</div>
+              <div className="text-[11px] text-emerald-400 font-medium">100% Verified Ledgers</div>
+            </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl text-foreground leading-[1.08]">
-                Turning Ideas Into <br />
-                <span className="text-primary bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent">
-                  Digital Experiences.
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                USolve builds websites, software, and digital marketing solutions that help businesses grow. From custom cloud systems to high-converting advertising funnels, we deliver engineered business outcomes.
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
-                <Button asChild size="lg" className="gap-2 shadow-sm text-sm">
-                  <Link href="/services">
-                    Explore Our Services
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="text-sm">
-                  <Link href="/join-us">Join Our Team as Associate</Link>
-                </Button>
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-md p-3.5">
+              <div className="text-xs text-slate-400 mb-1 flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-indigo-400" />
+                Settlement Cycle
               </div>
+              <div className="text-lg font-bold text-white">Every Friday</div>
+              <div className="text-[11px] text-blue-400 font-medium">Direct Bank Deposit</div>
+            </div>
 
-              {/* Service Badges */}
-              <div className="pt-6 border-t border-border/60 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Web & Software Engineering
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-md p-3.5">
+              <div className="text-xs text-slate-400 mb-1 flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-purple-400" />
+                Associate Network
+              </div>
+              <div className="text-lg font-bold text-white tabular-nums">435+ Active</div>
+              <div className="text-[11px] text-slate-400">Nationwide Partners</div>
+            </div>
+
+            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-md p-3.5">
+              <div className="text-xs text-slate-400 mb-1 flex items-center gap-1.5">
+                <Zap className="h-3.5 w-3.5 text-amber-400" />
+                Zero Investment
+              </div>
+              <div className="text-lg font-bold text-white">₹0 Joining Fee</div>
+              <div className="text-[11px] text-emerald-400 font-medium">0 Quotas • 0 Cold Calls</div>
+            </div>
+          </div>
+
+          {/* ───────────────────────────────────────────────────────────
+              SURFACE CARD (Target of LaserFlow beam)
+          ─────────────────────────────────────────────────────────── */}
+          <div
+            ref={cardRef}
+            className="relative w-full max-w-4xl mx-auto rounded-2xl border border-white/10 bg-[#0b0b0e]/95 backdrop-blur-2xl p-5 sm:p-7 text-left shadow-2xl transition-all duration-300 animate-laser-glow border-t-2 border-t-indigo-500/80"
+          >
+            {/* macOS Chrome Header Bar */}
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4 mb-5">
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full bg-red-500/80" />
+                <span className="h-3 w-3 rounded-full bg-amber-500/80" />
+                <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
+                <span className="ml-2 text-xs font-mono text-slate-400 hidden sm:inline">
+                  associate-telemetry.usolve.in/live-feed
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Digital & Meta Ads
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Global Associate Network
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  Live Settlement Engine
                 </span>
               </div>
             </div>
 
-            {/* Hero 3D Visual Composition */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-full max-w-md aspect-square rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card/50 to-muted/20 p-8 shadow-elevated flex items-center justify-center group overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-transparent opacity-60" />
-
-                <img
-                  src="/assets/brand/usolve-3d-crystalline-sapphire-cyan.png"
-                  alt="USolve Engineered Brand Architecture"
-                  className="relative z-10 w-4/5 h-4/5 object-contain filter drop-shadow-2xl transition-transform duration-700 group-hover:scale-105"
-                />
-
-                <div className="absolute bottom-4 left-4 right-4 z-20 rounded-xl border border-border/60 bg-background/80 backdrop-blur-md p-3 text-xs flex items-center justify-between shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="font-medium text-foreground">USolve Systems Core</span>
-                  </div>
-                  <span className="font-mono text-[10px] text-muted-foreground">v2.0 • Active</span>
+            {/* Dashboard Telemetry Metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <div className="text-xs text-slate-400 mb-1">Current Cycle Earnings</div>
+                <div className="text-2xl font-extrabold text-white tabular-nums">₹26,000</div>
+                <div className="text-xs text-emerald-400 mt-1 flex items-center gap-1">
+                  <TrendingUp className="h-3 w-3" />
+                  +₹10,000 Milestone Bonus Applied
                 </div>
               </div>
+
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <div className="text-xs text-slate-400 mb-1">Verified Client Referrals</div>
+                <div className="text-2xl font-extrabold text-white tabular-nums">13 Deals</div>
+                <div className="text-xs text-blue-400 mt-1">8 Settled • 5 In Closing Pipeline</div>
+              </div>
+
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <div className="text-xs text-slate-400 mb-1">Active Rate Tier</div>
+                <div className="text-2xl font-extrabold text-indigo-400 tabular-nums">₹2,000 / deal</div>
+                <div className="text-xs text-slate-400 mt-1">Tier 2 Accelerator (Permanent)</div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 2. Company Introduction */}
-      <section className="py-20 border-b border-border/60">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center space-y-4">
-            <Badge variant="outline" className="text-xs uppercase tracking-wider text-primary">
-              Who We Are
-            </Badge>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              An Agile Partner for the Modern Digital Economy
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              We bridge software engineering, brand storytelling, and performance acquisition under one cohesive roof. Instead of dealing with separate design agencies, independent programmers, and media buyers, USolve provides an integrated growth engine designed to scale client revenue.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Services Overview */}
-      <section className="py-20 sm:py-28">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Five Specialized Pillars
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl text-foreground mt-1">
-                USolve Core Capabilities
-              </h2>
-            </div>
-            <Button asChild variant="outline" size="sm" className="gap-1.5 self-start sm:self-auto text-xs">
-              <Link href="/services">
-                View All Services Details
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {serviceCards.map((srv) => {
-              const Icon = srv.icon;
-              return (
-                <Card key={srv.id} className="border-border/80 flex flex-col justify-between hover:border-primary/40 transition-colors">
-                  <CardHeader>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <Badge variant="outline" className="text-[10px] bg-muted/40">
-                        {srv.badge}
-                      </Badge>
+            {/* Live Deals Pipeline Feed */}
+            <div className="rounded-xl border border-white/[0.06] bg-[#070709]/80 overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between text-xs font-medium text-slate-400">
+                <span>Recent Referral Ledger</span>
+                <span>Real-Time Payout Status</span>
+              </div>
+              <div className="divide-y divide-white/[0.04] text-xs">
+                <div className="px-4 py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-7 w-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-semibold">
+                      A
                     </div>
-                    <CardTitle className="text-lg">{srv.name}</CardTitle>
-                    <CardDescription className="text-xs leading-relaxed mt-1">
-                      {srv.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <ul className="space-y-2 border-t border-border/60 pt-4 text-xs text-muted-foreground">
-                      {srv.features.map((feat, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              );
-            })}
-
-            {/* Growth Associate Card in Grid */}
-            <Card className="border-primary/40 bg-gradient-to-br from-primary/[0.04] to-transparent flex flex-col justify-between sm:col-span-2 lg:col-span-1">
-              <CardHeader>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                    <Users className="h-5 w-5" />
+                    <div>
+                      <div className="font-medium text-white">Apollo Healthcare Labs</div>
+                      <div className="text-slate-400 text-[11px]">Website & Booking Engine</div>
+                    </div>
                   </div>
-                  <Badge variant="success" className="text-[10px]">
-                    Referral Network
-                  </Badge>
+                  <div className="text-right">
+                    <span className="font-bold text-emerald-400 tabular-nums">+₹2,000</span>
+                    <div className="text-[10px] text-emerald-400/80 font-mono">Verified • Settling Fri</div>
+                  </div>
                 </div>
-                <CardTitle className="text-lg">Growth Associate Network</CardTitle>
-                <CardDescription className="text-xs leading-relaxed mt-1">
-                  Connect businesses to USolve. Earn ₹1,500 standard commission per qualifying client, with ₹10,000 paid at your 5-client milestone.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <Button asChild size="sm" className="w-full gap-2 text-xs">
-                  <Link href="/join-us">
-                    Apply to Join Network
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
+
+                <div className="px-4 py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-7 w-7 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 font-semibold">
+                      M
+                    </div>
+                    <div>
+                      <div className="font-medium text-white">Metro Dental Clinics</div>
+                      <div className="text-slate-400 text-[11px]">Meta Advertising Lead Funnel</div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-bold text-emerald-400 tabular-nums">+₹2,000</span>
+                    <div className="text-[10px] text-emerald-400/80 font-mono">Client Invoiced</div>
+                  </div>
+                </div>
+
+                <div className="px-4 py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-7 w-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 font-semibold">
+                      N
+                    </div>
+                    <div>
+                      <div className="font-medium text-white">Nexus Logistics Hub</div>
+                      <div className="text-slate-400 text-[11px]">Custom Warehouse ERP Portal</div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-bold text-blue-400 tabular-nums">+₹2,000</span>
+                    <div className="text-[10px] text-blue-400/80 font-mono">Contract Signed</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Why USolve */}
-      <section className="py-20 border-t border-border/60 bg-muted/20">
+      {/* ───────────────────────────────────────────────────────────
+          2. SIMPLE ENGLISH EQUATIONS SECTION (#commission-math)
+      ─────────────────────────────────────────────────────────── */}
+      <section id="commission-math" className="relative py-20 border-t border-white/[0.08] bg-[#09090d]">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <Badge variant="outline" className="text-xs uppercase tracking-wider text-primary mb-2">
-              The USolve Difference
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 mb-3">
+              TRANSPARENT REVENUE MATH
             </Badge>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Why Forward-Thinking Businesses Choose USolve
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+              The Math in Plain English.
             </h2>
+            <p className="mt-4 text-base text-slate-300">
+              No complicated points. No hidden deductions. No pyramid tiers.
+              Just direct, guaranteed cash transfers for every closed customer you introduce.
+            </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="p-6 rounded-2xl border border-border bg-card space-y-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Compass className="h-5 w-5" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            {/* Equation 1 */}
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-8 backdrop-blur-xl relative overflow-hidden group hover:border-blue-500/40 transition-all">
+              <div className="absolute top-0 right-0 h-32 w-32 bg-blue-500/5 rounded-full blur-2xl group-hover:bg-blue-500/10 transition-all" />
+              <div className="text-xs font-semibold tracking-wider uppercase text-blue-400 mb-2">
+                STEP 1: QUALIFYING BASE
               </div>
-              <h3 className="font-semibold text-base text-foreground">Outcome-Driven Focus</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                We design and build around business metrics: revenue, customer conversion, and technical uptime, not vanity metrics.
+              <div className="text-3xl sm:text-4xl font-black text-white font-mono mb-4 tracking-tight">
+                1 Client = <span className="text-blue-400">₹1,500</span>
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                As soon as your first referred client approves any USolve digital service (website, software, marketing, or Meta ads), ₹1,500 is locked to your account and paid on the next Friday.
               </p>
+              <div className="mt-6 flex items-center gap-2 text-xs text-slate-400 border-t border-white/[0.06] pt-4">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <span>Applies to your first 4 client approvals</span>
+              </div>
             </div>
 
-            <div className="p-6 rounded-2xl border border-border bg-card space-y-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Cpu className="h-5 w-5" />
+            {/* Equation 2 */}
+            <div className="rounded-2xl border border-indigo-500/40 bg-indigo-950/20 p-8 backdrop-blur-xl relative overflow-hidden group shadow-[0_0_30px_rgba(56,71,255,0.15)] hover:border-indigo-400 transition-all">
+              <div className="absolute top-0 right-0 h-32 w-32 bg-indigo-500/20 rounded-full blur-2xl group-hover:bg-indigo-500/30 transition-all" />
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-bold text-indigo-300 mb-2 border border-indigo-500/30">
+                <Sparkles className="h-3 w-3 text-indigo-300" />
+                THE MILESTONE UNLOCK
               </div>
-              <h3 className="font-semibold text-base text-foreground">Clean, Scalable Architecture</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Modern Next.js, React, and PostgreSQL foundations that don't crumble as transaction volume or traffic multiplies.
+              <div className="text-3xl sm:text-4xl font-black text-white font-mono mb-4 tracking-tight">
+                5 Clients = <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-purple-300">₹10,000</span>
+              </div>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                Close 5 clients, and your rate <strong>retroactively jumps from ₹1,500 to ₹2,000 across all 5 deals!</strong> You immediately receive the full ₹10,000 milestone payout, including a retroactive bonus unlock.
               </p>
+              <div className="mt-6 flex items-center gap-2 text-xs text-indigo-300 border-t border-indigo-500/20 pt-4">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <span>5 × ₹2,000 = ₹10,000 lump sum guaranteed</span>
+              </div>
             </div>
 
-            <div className="p-6 rounded-2xl border border-border bg-card space-y-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <ShieldCheck className="h-5 w-5" />
+            {/* Equation 3 */}
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-8 backdrop-blur-xl relative overflow-hidden group hover:border-purple-500/40 transition-all">
+              <div className="absolute top-0 right-0 h-32 w-32 bg-purple-500/5 rounded-full blur-2xl group-hover:bg-purple-500/10 transition-all" />
+              <div className="text-xs font-semibold tracking-wider uppercase text-purple-400 mb-2">
+                STEP 3: PERMANENT HIGH TIER
               </div>
-              <h3 className="font-semibold text-base text-foreground">Transparent Operations</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Clear scopes, verified milestones, and transparent commission accounting for both clients and growth associates.
+              <div className="text-3xl sm:text-4xl font-black text-white font-mono mb-4 tracking-tight">
+                Client #6+ = <span className="text-purple-400">₹2,000 / ea</span>
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Once unlocked, your rate never resets or expires. Every single client you refer from deal 6 onwards pays a flat, guaranteed ₹2,000. Refer 10 clients? That’s ₹20,000 straight to your bank account.
               </p>
+              <div className="mt-6 flex items-center gap-2 text-xs text-slate-400 border-t border-white/[0.06] pt-4">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <span>Zero cap on monthly referral volume</span>
+              </div>
+            </div>
+
+            {/* Equation 4 */}
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-8 backdrop-blur-xl relative overflow-hidden group hover:border-emerald-500/40 transition-all">
+              <div className="absolute top-0 right-0 h-32 w-32 bg-emerald-500/5 rounded-full blur-2xl group-hover:bg-emerald-500/10 transition-all" />
+              <div className="text-xs font-semibold tracking-wider uppercase text-emerald-400 mb-2">
+                ZERO BARRIERS
+              </div>
+              <div className="text-3xl sm:text-4xl font-black text-white font-mono mb-4 tracking-tight">
+                0 Quotas = <span className="text-emerald-400">100% Freedom</span>
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Zero registration fees, zero minimum monthly quotas, zero boss, zero cold calls. Submit leads in your free time, on weekends, or build this into a full-time recurring agency stream.
+              </p>
+              <div className="mt-6 flex items-center gap-2 text-xs text-slate-400 border-t border-white/[0.06] pt-4">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <span>Direct NEFT / UPI transfer every Friday</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Our Approach / How We Work */}
-      <section className="py-20 sm:py-28">
+      {/* ───────────────────────────────────────────────────────────
+          3. INTERACTIVE REAL-TIME EARNINGS CALCULATOR
+      ─────────────────────────────────────────────────────────── */}
+      <section id="calculator" className="relative py-20 border-t border-white/[0.08] bg-[#070709]">
+        <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-white/[0.1] bg-gradient-to-b from-[#0f111a] to-[#0a0a0f] p-6 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 h-40 w-full max-w-lg bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/30 mb-3">
+                COMMISSION SIMULATOR
+              </Badge>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                How Much Can You Earn?
+              </h2>
+              <p className="mt-2 text-sm text-slate-400">
+                Drag the slider to see your potential weekly and monthly payouts.
+              </p>
+            </div>
+
+            {/* Slider Control */}
+            <div className="max-w-2xl mx-auto mb-10">
+              <div className="flex items-center justify-between mb-3 text-sm">
+                <span className="text-slate-300 font-medium">Clients Closed This Month:</span>
+                <span className="text-2xl font-black text-blue-400 font-mono bg-blue-500/10 px-3 py-0.5 rounded-lg border border-blue-500/20">
+                  {calcClients} {calcClients === 1 ? 'Client' : 'Clients'}
+                </span>
+              </div>
+
+              <input
+                type="range"
+                min="1"
+                max="25"
+                step="1"
+                value={calcClients}
+                onChange={(e) => setCalcClients(Number(e.target.value))}
+                className="w-full h-3 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500 focus:outline-none"
+              />
+
+              <div className="flex justify-between text-[11px] text-slate-500 mt-2 font-mono">
+                <span>1 Client</span>
+                <span className="text-indigo-400 font-semibold">5 (Milestone Unlock)</span>
+                <span>15 Clients</span>
+                <span>25 Clients</span>
+              </div>
+
+              {/* Preset buttons */}
+              <div className="flex flex-wrap gap-2 justify-center mt-5">
+                {[
+                  { label: 'Casual (2 Deals)', val: 2 },
+                  { label: 'Target Milestone (5 Deals)', val: 5 },
+                  { label: 'Active (10 Deals)', val: 10 },
+                  { label: 'Power Partner (20 Deals)', val: 20 },
+                ].map((preset) => (
+                  <button
+                    key={preset.val}
+                    onClick={() => setCalcClients(preset.val)}
+                    className={`text-xs px-3 py-1.5 rounded-lg border transition-all ${
+                      calcClients === preset.val
+                        ? 'border-blue-500 bg-blue-500/20 text-blue-300 font-semibold shadow-[0_0_12px_rgba(56,71,255,0.3)]'
+                        : 'border-white/[0.08] bg-white/[0.02] text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Calculation Result Display */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-8">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 text-center">
+                <div className="text-xs text-slate-400 mb-1">Estimated Monthly Income</div>
+                <div className="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300 font-mono">
+                  ₹{totalEarnings.toLocaleString('en-IN')}
+                </div>
+                <div className="text-[11px] text-slate-400 mt-1">
+                  Rate: ₹{ratePerClient.toLocaleString('en-IN')} / deal
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 text-center">
+                <div className="text-xs text-slate-400 mb-1">Average Weekly Settlement</div>
+                <div className="text-3xl sm:text-4xl font-extrabold text-emerald-400 font-mono">
+                  ₹{weeklyEstimate.toLocaleString('en-IN')}
+                </div>
+                <div className="text-[11px] text-emerald-400/80 mt-1">Direct Bank Deposit Every Friday</div>
+              </div>
+
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 text-center">
+                <div className="text-xs text-slate-400 mb-1">Annual Projected Run-Rate</div>
+                <div className="text-3xl sm:text-4xl font-extrabold text-purple-400 font-mono">
+                  ₹{annualProjection.toLocaleString('en-IN')}
+                </div>
+                <div className="text-[11px] text-slate-400 mt-1">Based on steady monthly volume</div>
+              </div>
+            </div>
+
+            {/* Milestone Banner status */}
+            <div className="max-w-2xl mx-auto text-center">
+              {isMilestone ? (
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-300">
+                  <Sparkles className="h-4 w-4 text-emerald-300" />
+                  <span>₹10,000 Milestone Bonus Unlocked! All 5+ deals bumped to ₹2,000/deal.</span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-xs text-blue-300">
+                  <span>Refer {5 - calcClients} more {5 - calcClients === 1 ? 'client' : 'clients'} to unlock the ₹10,000 Milestone Bonus!</span>
+                </div>
+              )}
+
+              <div className="mt-8">
+                <Link href="/join-us">
+                  <Button
+                    size="lg"
+                    className="px-8 py-5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-[0_0_20px_rgba(56,71,255,0.4)]"
+                  >
+                    Start Earning With Zero Upfront Cost
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────────────────────────────────────────────────────
+          4. HOW IT WORKS — STEP-BY-STEP CONCEPT FLOW (#how-it-works)
+      ─────────────────────────────────────────────────────────── */}
+      <section id="how-it-works" className="relative py-20 border-t border-white/[0.08] bg-[#09090d]">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Delivery Methodology
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground mt-1">
-              How We Execute Client Solutions
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <Badge className="bg-purple-500/10 text-purple-400 border-purple-500/30 mb-3">
+              ZERO TECHNICAL WORK
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              How the Associate Model Works.
             </h2>
+            <p className="mt-4 text-base text-slate-300">
+              You never write code, pitch presentations, or manage clients. We take care of everything after you introduce the lead.
+            </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {approaches.map((app) => (
-              <div key={app.step} className="p-6 rounded-2xl border border-border bg-card space-y-3 relative group">
-                <div className="text-2xl font-mono font-bold text-primary/40 group-hover:text-primary transition-colors">
-                  {app.step}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 relative">
+            {[
+              {
+                step: '01',
+                title: 'Sign Up in 60s',
+                desc: 'Register free with your name and phone. Get your personal Associate Portal ID instantly.',
+                icon: Briefcase,
+              },
+              {
+                step: '02',
+                title: 'Spot a Need',
+                desc: 'Notice a clinic, retail store, gym, or startup that needs a website, custom software, or Meta ads.',
+                icon: Globe,
+              },
+              {
+                step: '03',
+                title: 'Drop the Lead',
+                desc: 'Submit their name and contact info via your portal in 30 seconds. No pitch decks required.',
+                icon: Zap,
+              },
+              {
+                step: '04',
+                title: 'USolve Closes',
+                desc: 'Our enterprise team conducts demos, handles contracts, collects payment, and executes the tech.',
+                icon: CheckCircle2,
+              },
+              {
+                step: '05',
+                title: 'Friday Payout',
+                desc: 'The commission locks to your ledger and is transferred straight to your bank account every Friday.',
+                icon: Wallet,
+              },
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 backdrop-blur-xl hover:border-blue-500/40 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-2xl font-black font-mono text-blue-500/40">{item.step}</span>
+                    <item.icon className="h-5 w-5 text-blue-400" />
+                  </div>
+                  <h3 className="text-base font-bold text-white mb-2">{item.title}</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
                 </div>
-                <h3 className="font-semibold text-base text-foreground">{app.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{app.description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 6. Verified Project Showcase Structure */}
-      <section className="py-20 border-t border-border/60 bg-card/40">
+      {/* ───────────────────────────────────────────────────────────
+          5. WHAT USOLVE DELIVERS — THE 5 CORE SERVICES (#associate-program)
+      ─────────────────────────────────────────────────────────── */}
+      <section id="associate-program" className="relative py-20 border-t border-white/[0.08] bg-[#070709]">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Engineered Solutions
-              </p>
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl text-foreground mt-1">
-                Selected Work & Systems
-              </h2>
-            </div>
-            <Button asChild variant="outline" size="sm" className="gap-1.5 self-start sm:self-auto text-xs">
-              <Link href="/work">
-                Explore Full Case Studies
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {/* Real project case studies from USolve portfolio directory */}
-            <div className="rounded-2xl border border-border overflow-hidden bg-card group hover:border-primary/40 transition-all flex flex-col justify-between">
-              <div className="aspect-video bg-muted/40 relative flex items-center justify-center p-6 border-b border-border/60">
-                <div className="text-center space-y-1">
-                  <span className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">Web & Logistics</span>
-                  <h4 className="text-base font-bold text-foreground">Surya School Bus Tracking System</h4>
-                </div>
-              </div>
-              <div className="p-6 space-y-2">
-                <Badge variant="outline" className="text-[10px]">Production System</Badge>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Real-time school bus GPS tracking management console with route administration and parent notification telemetries.
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-border overflow-hidden bg-card group hover:border-primary/40 transition-all flex flex-col justify-between">
-              <div className="aspect-video bg-muted/40 relative flex items-center justify-center p-6 border-b border-border/60">
-                <div className="text-center space-y-1">
-                  <span className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">E-Commerce & Branding</span>
-                  <h4 className="text-base font-bold text-foreground">Sn Olympia Fitness Brand Portal</h4>
-                </div>
-              </div>
-              <div className="p-6 space-y-2">
-                <Badge variant="outline" className="text-[10px]">High-Converting Web</Badge>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Modern fitness studio membership acquisition portal with dynamic schedule selectors, class booking, and brand identity.
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-border overflow-hidden bg-card group hover:border-primary/40 transition-all flex flex-col justify-between">
-              <div className="aspect-video bg-muted/40 relative flex items-center justify-center p-6 border-b border-border/60">
-                <div className="text-center space-y-1">
-                  <span className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">Commercial Branding</span>
-                  <h4 className="text-base font-bold text-foreground">Priyanka Jewelers Digital Showcase</h4>
-                </div>
-              </div>
-              <div className="p-6 space-y-2">
-                <Badge variant="outline" className="text-[10px]">Digital Catalog</Badge>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Luxury jewelry collection showcase with rich visual galleries, WhatsApp inquiry routing, and mobile-optimized layouts.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Join USolve Network & Associate Opportunity */}
-      <section className="py-20 sm:py-28 border-t border-border/60 bg-gradient-to-br from-primary/10 via-background to-background">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <Badge variant="outline" className="text-xs font-semibold uppercase tracking-wider border-primary/30 text-primary bg-primary/5">
-                Worldwide Referral Partnership
-              </Badge>
-              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
-                Become a USolve Growth Associate
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Connect your business network to USolve's engineering and marketing services. Participate part-time, full-time, or flexibly. Earn transparent commissions on qualifying paying clients with dedicated dashboard tracking.
-              </p>
-
-              <div className="space-y-3">
-                <div className="flex items-start gap-3 p-3 rounded-xl border bg-card/60">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="font-semibold text-xs text-foreground">Standard Commission: ₹1,500</h4>
-                    <p className="text-[11px] text-muted-foreground">Paid on qualifying client projects when 50% invoice value is cleared.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3 rounded-xl border bg-card/60">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="font-semibold text-xs text-foreground">5-Client Milestone: ₹10,000 Total</h4>
-                    <p className="text-[11px] text-muted-foreground">Commission increases to ₹2,000 for all first 5 clients retrospectively upon hitting 5 qualifying clients.</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3 rounded-xl border bg-card/60">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="font-semibold text-xs text-foreground">Weekly Friday Settlements</h4>
-                    <p className="text-[11px] text-muted-foreground">Direct bank transfer with transparent ledger accounting.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-2 flex flex-wrap gap-3">
-                <Button asChild size="lg" className="text-xs gap-2">
-                  <Link href="/join-us">
-                    Apply as Growth Associate
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="text-xs">
-                  <Link href="/how-it-works">Learn How It Works</Link>
-                </Button>
-              </div>
-            </div>
-
-            {/* Associate Visual Cards */}
-            <div className="lg:col-span-6 grid gap-4 sm:grid-cols-2">
-              {associateSteps.map((s) => (
-                <div key={s.num} className="p-5 rounded-2xl border border-border bg-card space-y-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs">
-                    {s.num}
-                  </div>
-                  <h4 className="font-semibold text-sm text-foreground">{s.title}</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Frequently Asked Questions */}
-      <section className="py-20 border-t border-border/60">
-        <div className="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center space-y-2">
-            <Badge variant="outline" className="text-xs uppercase tracking-wider text-primary">
-              Got Questions?
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/30 mb-3">
+              WHAT WE BUILD
             </Badge>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Frequently Asked Questions
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              High-Ticket Services You Can Refer.
             </h2>
+            <p className="mt-4 text-base text-slate-300">
+              Businesses pay thousands for these essential services. You earn predictable commissions by simply connecting them to USolve.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 hover:border-blue-500/40 transition-all">
+              <Globe className="h-8 w-8 text-blue-400 mb-4" />
+              <h3 className="text-lg font-bold text-white mb-2">Website Development</h3>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                High-performance Next.js corporate portals, e-commerce storefronts, and conversion-optimized landing pages.
+              </p>
+              <div className="text-xs text-blue-300 font-medium">Standard Commission: ₹1,500 – ₹2,000</div>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 hover:border-indigo-500/40 transition-all">
+              <Code2 className="h-8 w-8 text-indigo-400 mb-4" />
+              <h3 className="text-lg font-bold text-white mb-2">Software Development</h3>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Bespoke SaaS platforms, internal ERP dashboards, CRM automations, and scalable cloud application infrastructure.
+              </p>
+              <div className="text-xs text-indigo-300 font-medium">Standard Commission: ₹1,500 – ₹2,000</div>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 hover:border-purple-500/40 transition-all">
+              <Megaphone className="h-8 w-8 text-purple-400 mb-4" />
+              <h3 className="text-lg font-bold text-white mb-2">Digital Marketing</h3>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Search engine optimization (SEO), brand positioning, authority building, and full-funnel organic growth strategies.
+              </p>
+              <div className="text-xs text-purple-300 font-medium">Standard Commission: ₹1,500 – ₹2,000</div>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 hover:border-amber-500/40 transition-all">
+              <Video className="h-8 w-8 text-amber-400 mb-4" />
+              <h3 className="text-lg font-bold text-white mb-2">Content Creation</h3>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                High-converting commercial videography, Instagram Reels, ad creatives, product photography, and brand copywriting.
+              </p>
+              <div className="text-xs text-amber-300 font-medium">Standard Commission: ₹1,500 – ₹2,000</div>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 hover:border-emerald-500/40 transition-all md:col-span-2">
+              <BarChart2 className="h-8 w-8 text-emerald-400 mb-4" />
+              <h3 className="text-lg font-bold text-white mb-2">Meta Advertising Funnels</h3>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Targeted Instagram and Facebook ad campaigns that drive qualified inquiries, appointments, and sales directly to businesses.
+              </p>
+              <div className="text-xs text-emerald-300 font-medium">Standard Commission: ₹1,500 – ₹2,000</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────────────────────────────────────────────────────
+          6. FREQUENTLY ASKED QUESTIONS (#faq)
+      ─────────────────────────────────────────────────────────── */}
+      <section id="faq" className="relative py-20 border-t border-white/[0.08] bg-[#09090d]">
+        <div className="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <Badge className="bg-slate-800 text-slate-300 border-white/[0.1] mb-3">
+              CLEAR ANSWERS
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Frequently Asked Questions.
+            </h2>
+            <p className="mt-3 text-sm text-slate-400">
+              Everything you need to know about the associate program and payouts.
+            </p>
           </div>
 
           <div className="space-y-4">
-            {homeFaqs.map((faq, idx) => (
-              <div key={idx} className="p-6 rounded-2xl border border-border bg-card space-y-2">
-                <h3 className="font-semibold text-base text-foreground flex items-center gap-2">
-                  <HelpCircle className="h-4 w-4 text-primary shrink-0" />
-                  {faq.q}
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed pl-6">{faq.a}</p>
+            {[
+              {
+                q: 'Do I need any technical knowledge, coding skills, or sales experience?',
+                a: 'Not at all. Your sole role is identifying businesses that need digital growth and submitting their contact info through your portal. USolve’s dedicated senior sales and tech teams manage all discovery calls, demos, contract negotiations, and technical execution.',
+              },
+              {
+                q: 'How and when do I receive my commission payout?',
+                a: 'Payouts are executed every Friday via direct NEFT/UPI bank deposit. Once your referred client makes their project deposit, your commission is automatically verified and scheduled for the upcoming Friday settlement batch.',
+              },
+              {
+                q: 'How does the 5-Client Milestone bonus work?',
+                a: 'Clients 1 through 4 pay the base rate of ₹1,500 each. The moment your 5th client closes, your rate retroactively bumps to ₹2,000 for ALL 5 clients! That yields an immediate total lump-sum payout of ₹10,000. All subsequent clients pay ₹2,000 permanently.',
+              },
+              {
+                q: 'Is there any upfront fee, deposit, or software subscription required to join?',
+                a: 'Zero. Registering as a USolve Growth Associate is 100% free with no registration costs, subscription charges, or hidden fees. We believe in earning only when you earn.',
+              },
+              {
+                q: 'Can I do this alongside my full-time job, business, or college studies?',
+                a: 'Yes! Over 80% of our active associates work part-time or flexibly. There are no mandatory hours, call quotas, or check-ins. Whenever you encounter a business opportunity in your daily life, you simply drop the lead in your portal.',
+              },
+            ].map((faq, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-white/[0.08] bg-white/[0.02] backdrop-blur-md overflow-hidden transition-all"
+              >
+                <button
+                  onClick={() => toggleFaq(index)}
+                  className="w-full px-6 py-4 text-left flex items-center justify-between text-sm sm:text-base font-semibold text-white hover:text-blue-400 transition-colors"
+                >
+                  <span>{faq.q}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-400 transition-transform duration-200 shrink-0 ml-4 ${
+                      openFaq === index ? 'rotate-180 text-blue-400' : ''
+                    }`}
+                  />
+                </button>
+                {openFaq === index && (
+                  <div className="px-6 pb-4 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-white/[0.04]">
+                    {faq.a}
+                  </div>
+                )}
               </div>
             ))}
-          </div>
-
-          <div className="text-center pt-2">
-            <Button asChild variant="outline" size="sm" className="text-xs">
-              <Link href="/faq">View Full FAQ Directory</Link>
-            </Button>
           </div>
         </div>
       </section>
 
-      {/* 9. Strong Contact CTA */}
-      <section className="py-20 border-t border-border/60 bg-gradient-to-t from-card/80 to-background">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-border bg-gradient-to-r from-primary/10 via-card to-card p-8 sm:p-14 text-center space-y-6 max-w-4xl mx-auto shadow-elevated">
-            <Badge variant="outline" className="text-xs uppercase tracking-wider text-primary bg-background">
-              Start a Conversation
-            </Badge>
-            <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl text-foreground">
-              Ready to Accelerate Your Digital Growth?
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              Whether you need an enterprise web platform, custom SaaS architecture, or a high-converting advertising campaign, let's discuss your roadmap.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Button asChild size="lg" className="text-xs gap-2 shadow-sm">
-                <Link href="/contact">
-                  <MessageSquare className="h-4 w-4" />
-                  Discuss Your Project
-                </Link>
+      {/* ───────────────────────────────────────────────────────────
+          7. BOTTOM HIGH-IMPACT SAAS CTA BANNER
+      ─────────────────────────────────────────────────────────── */}
+      <section className="relative py-24 border-t border-white/[0.08] bg-[#070709] overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(56,71,255,0.2),transparent_70%)]" />
+
+        <div className="container relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
+          <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/30 mb-4">
+            START EARNING THIS FRIDAY
+          </Badge>
+          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-6">
+            Ready to Turn Business Introductions Into{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">
+              Predictable Income?
+            </span>
+          </h2>
+          <p className="max-w-xl mx-auto text-sm sm:text-base text-slate-300 mb-8">
+            Join 435+ active associates across India earning weekly direct deposits with zero upfront capital or technical experience.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link href="/join-us" className="w-full sm:w-auto">
+              <Button
+                size="lg"
+                className="w-full sm:w-auto px-8 py-6 text-sm font-semibold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-[0_0_30px_rgba(56,71,255,0.5)] border border-blue-400/30"
+              >
+                Claim Free Associate Access
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
-              <Button asChild variant="outline" size="lg" className="text-xs">
-                <Link href="/join-us">Apply as Growth Associate</Link>
+            </Link>
+            <Link href="/login" className="w-full sm:w-auto">
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto px-8 py-6 text-sm font-medium bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border-white/10 rounded-xl"
+              >
+                Existing Associate Sign In
               </Button>
-            </div>
+            </Link>
           </div>
         </div>
       </section>
