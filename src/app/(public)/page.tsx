@@ -118,14 +118,6 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
 
         <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
-          {/* Top Protocol Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-600 dark:text-blue-300 backdrop-blur-md mb-6 shadow-[0_0_15px_rgba(56,71,255,0.15)]">
-            <span className="flex h-2 w-2 rounded-full bg-blue-500 dark:bg-blue-400 animate-pulse" />
-            <span>COMMERCIAL ASSOCIATE REVENUE PROTOCOL</span>
-            <span className="text-blue-400">•</span>
-            <span className="text-slate-700 dark:text-white/80">100% FREE ACCESS</span>
-          </div>
-
           {/* On-Load Super Kinetic Text Revealing of Company Name: USOLVE */}
           <div className="mb-3 select-none flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
             {usolveLetters.map((char, i) => (
