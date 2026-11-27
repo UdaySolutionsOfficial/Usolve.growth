@@ -1,787 +1,454 @@
-'use client';
-
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import Link from 'next/link';
-import {
-  Globe,
-  Code2,
-  Megaphone,
-  Video,
-  BarChart2,
-  ArrowRight,
-  Sparkles,
-  ChevronRight,
-  TrendingUp,
-  ShieldCheck,
-  CheckCircle2,
-  ExternalLink,
-  Layers,
-  Zap,
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-
-export interface HallwayService {
-  id: string;
-  category: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  commission: string;
-  yieldBadge: string;
-  isHighTicket: boolean;
-  accentColor: {
-    primary: string;
-    border: string;
-    bg: string;
-    badge: string;
-    glow: string;
-  };
-  icon: React.ElementType;
-  keyPoints: string[];
-  mockupKind: 'web' | 'software' | 'seo' | 'video' | 'ads';
-}
-
-const SERVICES_DATA: HallwayService[] = [
+// @ts-nocheck
+"use client";
+// Hallway: a hero you walk through. Scrolling carries the camera down a quiet hallway lit only by the daylight in a
+// doorway at its end; the cards hang on both walls and come into focus one after the other. At the end the camera
+// passes through the doorway, which has the thickness of a real wall, into the picture outside, and the closing text
+// appears. Live it draws the room with WebGL 2 while something moves; on the server, in the static export and where
+// WebGL is missing it shows a calm still of the start. Made by KOJA Studios.
+function _define_property(obj,key,value){if(key in obj){Object.defineProperty(obj,key,{value:value,enumerable:true,configurable:true,writable:true});}else{obj[key]=value;}return obj;}import{jsx as _jsx,jsxs as _jsxs,Fragment as _Fragment}from"react/jsx-runtime";const RenderTarget={canvas:"canvas",preview:"preview",current:()=>"preview"};const useIsStaticRenderer=()=>false;const ControlType={};const addPropertyControls=()=>{};import{Children,useEffect,useId,useLayoutEffect,useMemo,useRef,useState}from"react";// ------------------------------------------------------------------ values
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));const lerp=(a,b,t)=>a+(b-a)*t;const sstep=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};const smoother=t=>t*t*t*(t*(t*6-15)+10);const round2=v=>Math.round(v*100)/100;/** The look of the room (night): plaster, stone floor, ceiling, haze and the daylight in the doorway (sRGB). */const ROOM={wall:"#5B544C",floor:"#3F3A34",ceil:"#4D4740",haze:"#0E0C0A",light:"#FFF0DA",amb:.007,rad:10,ex:1.8,lit:.58,density:16e-5,gloss:.45,refl:.3,ao:.3,flash:.22};/** The speed dips by this share at each card and rises by it between them. */const DIP=.15;/** The hallway is never shorter than three cards, so the doorway starts far away and soft. */const MIN_HALL=3;/** Heights of the cards in focus, as shares of the stage height (desktop) and around the middle (phone). */const ROW_D=[.02,-.07,.06,-.03,.08,-.05,0,.05,-.08,.03];const ROW_P=[0,.02,-.015,.025,-.01,.015];/** Cards are laid out at their largest size and only scaled down, so they stay sharp at the reading place. */const L=1.6;const MAX_CARDS=12;const LOAD_MS=8e3;/** A touch screen takes the outside picture at most this wide (device pixels): wider files stalled the arrival. */const TOUCH_MAX_PX=5760;const DEFAULT_SHADOW="0px 30px 60px -28px rgba(0,0,0,0.7)";const INK="#ECE8E1";const ENDING_INK="#F5F1EA";const ENDING_ON_LIGHT="#1A1815";// ------------------------------------------------------------------ demo
+/**
+ * What a new instance shows. The pictures live in Framer's storage; a card shows its demo picture only while it has
+ * no picture of its own and still carries the demo title at the same place (so editing a card never mixes content).
+ */const DEMO_CARDS = [
   {
-    id: 'web-dev',
-    category: 'HIGH-TICKET CORE SERVICE',
-    title: 'Website Development',
-    subtitle: 'Next.js 14 Corporate Portals & E-Commerce',
-    description:
-      'High-performance corporate platforms, headless e-commerce storefronts, and conversion-optimized landing architectures built for sub-second load times.',
-    commission: '₹1,500 – ₹2,000',
-    yieldBadge: 'HIGH REVENUE YIELD',
-    isHighTicket: true,
-    accentColor: {
-      primary: 'text-blue-500 dark:text-blue-400',
-      border: 'border-blue-500/30 dark:border-blue-400/30',
-      bg: 'bg-blue-500/10 dark:bg-blue-500/[0.08]',
-      badge: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30',
-      glow: 'rgba(59, 130, 246, 0.25)',
+    title: "Website Development",
+    meta: "Standard Commission: ₹1,500 – ₹2,000",
+    image: {
+      src: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80",
+      srcSet: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80 1600w",
+      alt: "Website Development"
     },
-    icon: Globe,
-    keyPoints: [
-      'Next.js 14 App Router & React Server Components',
-      'Core Web Vitals 99+ guaranteed page performance',
-      'Enterprise CMS, Stripe & Razorpay checkout funnels',
-    ],
-    mockupKind: 'web',
+    link: "/join-us"
   },
   {
-    id: 'software-dev',
-    category: 'HIGH-TICKET CORE SERVICE',
-    title: 'Software Development',
-    subtitle: 'Bespoke SaaS Platforms & Internal Cloud ERPs',
-    description:
-      'Full-stack tailored SaaS products, internal business automation engines, multi-tenant databases, and mission-critical API ecosystems.',
-    commission: '₹1,500 – ₹2,000',
-    yieldBadge: 'HIGH REVENUE YIELD',
-    isHighTicket: true,
-    accentColor: {
-      primary: 'text-indigo-500 dark:text-indigo-400',
-      border: 'border-indigo-500/30 dark:border-indigo-400/30',
-      bg: 'bg-indigo-500/10 dark:bg-indigo-500/[0.08]',
-      badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30',
-      glow: 'rgba(99, 102, 241, 0.25)',
+    title: "Software Development",
+    meta: "Standard Commission: ₹1,500 – ₹2,000",
+    image: {
+      src: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=80",
+      srcSet: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=80 1600w",
+      alt: "Software Development"
     },
-    icon: Code2,
-    keyPoints: [
-      'Multi-tenant cloud architecture with granular RBAC',
-      'PostgreSQL & Supabase real-time database clusters',
-      'Automated webhook pipelines, billing & ERP telemetry',
-    ],
-    mockupKind: 'software',
+    link: "/join-us"
   },
   {
-    id: 'digital-marketing',
-    category: 'GROWTH RETAINER',
-    title: 'Digital Marketing',
-    subtitle: 'Data-Driven Search Acquisition & Technical SEO',
-    description:
-      'Organic search ranking dominance, domain authority engineering, keyword positioning, and full-funnel organic customer acquisition.',
-    commission: 'Up to ₹1,000',
-    yieldBadge: 'FAST-TURNAROUND RETAINER',
-    isHighTicket: false,
-    accentColor: {
-      primary: 'text-purple-500 dark:text-purple-400',
-      border: 'border-purple-500/30 dark:border-purple-400/30',
-      bg: 'bg-purple-500/10 dark:bg-purple-500/[0.08]',
-      badge: 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border-purple-500/30',
-      glow: 'rgba(168, 85, 247, 0.25)',
+    title: "Digital Marketing",
+    meta: "Standard Commission: Up to ₹1,000",
+    image: {
+      src: "https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1600&q=80",
+      srcSet: "https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1600&q=80 1600w",
+      alt: "Digital Marketing"
     },
-    icon: Megaphone,
-    keyPoints: [
-      'Technical SEO audit & Core Web Vitals schema tuning',
-      'High-intent commercial keyword rankings on Google',
-      'Conversion Rate Optimization (CRO) heatmap funnels',
-    ],
-    mockupKind: 'seo',
+    link: "/join-us"
   },
   {
-    id: 'content-creation',
-    category: 'COMMERCIAL MEDIA',
-    title: 'Content Creation',
-    subtitle: 'Studio Video Reels, Brand Visuals & Copywriting',
-    description:
-      'High-impact visual brand assets, cinematic commercial video reels, product photo assets, and corporate copywriting that closes deals.',
-    commission: 'Up to ₹1,000',
-    yieldBadge: 'CREATIVE DELIVERABLE',
-    isHighTicket: false,
-    accentColor: {
-      primary: 'text-amber-500 dark:text-amber-400',
-      border: 'border-amber-500/30 dark:border-amber-400/30',
-      bg: 'bg-amber-500/10 dark:bg-amber-500/[0.08]',
-      badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
-      glow: 'rgba(245, 158, 11, 0.25)',
+    title: "Content Creation",
+    meta: "Standard Commission: Up to ₹1,000",
+    image: {
+      src: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1600&q=80",
+      srcSet: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1600&q=80 1600w",
+      alt: "Content Creation"
     },
-    icon: Video,
-    keyPoints: [
-      'Studio 4K commercial videos & viral Instagram Reels',
-      'Brand design guidelines, pitch decks & typography',
-      'Executive B2B copywriting & service one-pagers',
-    ],
-    mockupKind: 'video',
+    link: "/join-us"
   },
   {
-    id: 'meta-ads',
-    category: 'PAID PERFORMANCE ENGINE',
-    title: 'Meta Advertising Funnels',
-    subtitle: 'Precision Paid Social Acquisition via Meta CAPI',
-    description:
-      'Targeted Facebook and Instagram paid ad campaigns with server-side Conversions API (CAPI) telemetry, generating qualified appointments and customer purchases.',
-    commission: 'Up to ₹1,000',
-    yieldBadge: 'PERFORMANCE MARKETING',
-    isHighTicket: false,
-    accentColor: {
-      primary: 'text-emerald-500 dark:text-emerald-400',
-      border: 'border-emerald-500/30 dark:border-emerald-400/30',
-      bg: 'bg-emerald-500/10 dark:bg-emerald-500/[0.08]',
-      badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
-      glow: 'rgba(16, 185, 129, 0.25)',
+    title: "Meta Advertising Funnels",
+    meta: "Standard Commission: Up to ₹1,000",
+    image: {
+      src: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1600&q=80",
+      srcSet: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1600&q=80 1600w",
+      alt: "Meta Advertising Funnels"
     },
-    icon: BarChart2,
-    keyPoints: [
-      'Server-side Meta Conversions API (CAPI) pixel tracking',
-      'Hyper-segmented custom & lookalike audience models',
-      'Average 4.6x verified ROAS across client ad accounts',
-    ],
-    mockupKind: 'ads',
-  },
+    link: "/join-us"
+  }
 ];
-
-/** Mockup Visual Components for each service discipline */
-const ServiceMockup: React.FC<{ kind: HallwayService['mockupKind'] }> = ({ kind }) => {
-  if (kind === 'web') {
-    return (
-      <div className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/90 text-slate-100 p-3 font-mono text-[11px] shadow-inner select-none overflow-hidden">
-        {/* Browser header */}
-        <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2.5">
-          <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-            <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-            <span className="ml-2 text-[10px] text-slate-400 truncate">portal.clientbrand.com</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-            <span>● 99.8% Speed</span>
-          </div>
-        </div>
-        {/* Mini Layout representation */}
-        <div className="space-y-2">
-          <div className="h-14 rounded-lg bg-gradient-to-r from-blue-600/30 via-indigo-600/20 to-transparent p-2 border border-blue-500/20 flex flex-col justify-between">
-            <div className="h-2 w-28 bg-blue-400/60 rounded" />
-            <div className="flex justify-between items-end">
-              <div className="h-1.5 w-16 bg-slate-400/40 rounded" />
-              <div className="h-4 px-2 rounded bg-blue-500 text-[9px] text-white font-sans font-bold flex items-center">
-                Launch
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            <div className="rounded bg-white/[0.04] p-1.5 border border-white/5">
-              <div className="text-[9px] text-slate-400">Core Vitals</div>
-              <div className="text-xs font-bold text-emerald-400">99 / 100</div>
-            </div>
-            <div className="rounded bg-white/[0.04] p-1.5 border border-white/5">
-              <div className="text-[9px] text-slate-400">FCP Latency</div>
-              <div className="text-xs font-bold text-blue-400">0.38s</div>
-            </div>
-            <div className="rounded bg-white/[0.04] p-1.5 border border-white/5">
-              <div className="text-[9px] text-slate-400">Conversion</div>
-              <div className="text-xs font-bold text-purple-400">+42.8%</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+const DEMO_CARD_LIST = DEMO_CARDS.map(d => ({ title: d.title, meta: d.meta, link: d.link, image: d.image }));
+const DEMO_ENDING = {
+  title: "Your Official Pass to Commercial Freedom.",
+  text: "Register as an official USolve Growth Partner in 60 seconds. Zero quotas, zero fees, guaranteed weekly direct deposits.",
+  label: "Become an Associate →",
+  link: "/join-us",
+  shift: 0,
+  image: {
+    src: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=80",
+    srcSet: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2048&q=80 2048w",
+    alt: "USolve Commercial Horizon"
   }
-
-  if (kind === 'software') {
-    return (
-      <div className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-950/90 text-slate-100 p-3 font-mono text-[11px] shadow-inner select-none overflow-hidden">
-        {/* Terminal Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2.5">
-          <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-slate-600" />
-            <span className="text-[10px] text-indigo-400">usolve-core-daemon // v3.4.0</span>
-          </div>
-          <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full">
-            <span>● 99.99% Cloud Uptime</span>
-          </div>
-        </div>
-        {/* Terminal logs */}
-        <div className="space-y-1 text-[10px] text-slate-300 font-mono">
-          <div className="flex items-center gap-1 text-slate-400">
-            <span className="text-indigo-400 font-bold">$</span> docker compose up -d multi-tenant-db
-          </div>
-          <div className="text-emerald-400/90">[INFO] PostgreSQL cluster ready on port 5432</div>
-          <div className="text-indigo-300/80">[AUTH] RBAC JWT tokens provisioned (12ms)</div>
-          <div className="text-slate-400 flex items-center justify-between pt-1">
-            <span>REST API Latency: <strong className="text-emerald-400">14ms</strong></span>
-            <span className="text-indigo-400 font-bold">200 OK</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === 'seo') {
-    return (
-      <div className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/90 text-slate-100 p-3 font-mono text-[11px] shadow-inner select-none overflow-hidden">
-        {/* SEO Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-purple-400 font-bold">Google Search Console</span>
-          </div>
-          <span className="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-            +142% Traffic
-          </span>
-        </div>
-        {/* Growth visual sparkline */}
-        <div className="space-y-2">
-          <div className="h-10 rounded bg-purple-950/40 border border-purple-500/20 p-1.5 flex items-end gap-1">
-            <div className="w-1/6 h-[30%] bg-purple-500/40 rounded-t" />
-            <div className="w-1/6 h-[45%] bg-purple-500/50 rounded-t" />
-            <div className="w-1/6 h-[55%] bg-purple-500/60 rounded-t" />
-            <div className="w-1/6 h-[70%] bg-purple-500/70 rounded-t" />
-            <div className="w-1/6 h-[85%] bg-purple-500/80 rounded-t" />
-            <div className="w-1/6 h-[100%] bg-purple-400 rounded-t" />
-          </div>
-          <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-            <div className="rounded bg-white/[0.04] p-1 border border-white/5">
-              <span className="text-slate-400">Position #1:</span> <strong className="text-emerald-400">28 Keywords</strong>
-            </div>
-            <div className="rounded bg-white/[0.04] p-1 border border-white/5">
-              <span className="text-slate-400">Organic CTR:</span> <strong className="text-purple-400">8.4% (Top Tier)</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === 'video') {
-    return (
-      <div className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/90 text-slate-100 p-3 font-mono text-[11px] shadow-inner select-none overflow-hidden">
-        {/* Video Player Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2.5">
-          <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-[10px] text-amber-400 font-bold">4K Studio Cut • 60 FPS</span>
-          </div>
-          <span className="text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-            4.8M Viral Views
-          </span>
-        </div>
-        {/* Video audio timeline visualizer */}
-        <div className="space-y-2">
-          <div className="h-10 rounded bg-amber-950/30 border border-amber-500/20 p-2 flex items-center justify-between">
-            <div className="flex items-center gap-0.5 w-full">
-              {[4, 8, 14, 20, 12, 6, 18, 24, 16, 10, 14, 22, 18, 8, 12, 16, 24, 14, 6].map((h, idx) => (
-                <div
-                  key={idx}
-                  className="flex-1 bg-amber-400/80 rounded-full"
-                  style={{ height: `${h}px` }}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-[10px] text-slate-400">
-            <span>Format: 9:16 Vertical Reel</span>
-            <span className="text-amber-400 font-bold">Studio Mastered</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Meta Ads
-  return (
-    <div className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-900/90 text-slate-100 p-3 font-mono text-[11px] shadow-inner select-none overflow-hidden">
-      {/* Ads Telemetry Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-emerald-400 font-bold">Meta Ads Manager (CAPI)</span>
-        </div>
-        <span className="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-          ● Active Campaign
-        </span>
-      </div>
-      {/* Campaign Stats */}
-      <div className="grid grid-cols-3 gap-1.5 text-center">
-        <div className="rounded bg-white/[0.04] p-1.5 border border-white/5">
-          <div className="text-[9px] text-slate-400">ROAS</div>
-          <div className="text-xs font-bold text-emerald-400">4.62x</div>
-        </div>
-        <div className="rounded bg-white/[0.04] p-1.5 border border-white/5">
-          <div className="text-[9px] text-slate-400">CPL</div>
-          <div className="text-xs font-bold text-blue-400">₹340 / lead</div>
-        </div>
-        <div className="rounded bg-white/[0.04] p-1.5 border border-white/5">
-          <div className="text-[9px] text-slate-400">Conv. Rate</div>
-          <div className="text-xs font-bold text-emerald-400">14.2%</div>
-        </div>
-      </div>
-    </div>
-  );
 };
-
-export const ServicesHallway3D: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isClient, setIsClient] = useState(false);
-
-  // RAF smoothing state
-  const targetProgressRef = useRef(0);
-  const currentProgressRef = useRef(0);
-  const rafIdRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  // Compute smooth scroll progression through the hallway
-  useEffect(() => {
-    if (!isClient) return;
-
-    const onScroll = () => {
-      const el = containerRef.current;
-      if (!el) return;
-
-      const rect = el.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const totalScrollable = rect.height - viewportHeight;
-
-      if (totalScrollable <= 0) return;
-
-      // Progress 0 when container top hits viewport top, 1 when container bottom reaches viewport bottom
-      const scrolled = -rect.top;
-      const progress = Math.max(0, Math.min(1, scrolled / totalScrollable));
-      targetProgressRef.current = progress;
-    };
-
-    const updateSmooth = () => {
-      // Lerp smoothing (butter smooth deceleration)
-      const diff = targetProgressRef.current - currentProgressRef.current;
-      if (Math.abs(diff) > 0.0001) {
-        currentProgressRef.current += diff * 0.12;
-      } else {
-        currentProgressRef.current = targetProgressRef.current;
-      }
-
-      setScrollProgress(currentProgressRef.current);
-
-      // Determine currently focused card
-      const count = SERVICES_DATA.length;
-      // Map progress to card index with slight entrance & exit margins
-      const rawCardIndex = currentProgressRef.current * (count - 0.2);
-      const clampedIndex = Math.max(0, Math.min(count - 1, Math.round(rawCardIndex)));
-      setActiveIndex(clampedIndex);
-
-      rafIdRef.current = requestAnimationFrame(updateSmooth);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    onScroll();
-    rafIdRef.current = requestAnimationFrame(updateSmooth);
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
-    };
-  }, [isClient]);
-
-  // Jump to specific card in the hallway on click
-  const scrollToCard = useCallback((cardIndex: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const rect = el.getBoundingClientRect();
-    const scrollTop = window.scrollY;
-    const totalScrollable = rect.height - window.innerHeight;
-    const count = SERVICES_DATA.length;
-
-    // Progress target for this card
-    const targetP = cardIndex / (count - 0.2);
-    const targetScrollY = scrollTop + rect.top + targetP * totalScrollable;
-
-    window.scrollTo({
-      top: targetScrollY,
-      behavior: 'smooth',
-    });
-  }, []);
-
-  return (
-    <section
-      id="associate-program"
-      ref={containerRef}
-      className="relative w-full bg-[#07080e] text-slate-100 transition-colors duration-300"
-      style={{ height: '420vh' }}
-      aria-label="High-Ticket Services 3D Hallway Walkthrough"
-    >
-      {/* ───────────────────────────────────────────────────────────
-          STICKY VIEWPORT STAGE (Pinned while scrolling hallway)
-      ─────────────────────────────────────────────────────────── */}
-      <div
-        ref={stageRef}
-        className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between select-none"
-        style={{
-          perspective: '1000px',
-          perspectiveOrigin: '50% 50%',
-        }}
-      >
-        {/* ─────────────────────────────────────────────────────────
-            1. ARCHITECTURAL HALLWAY BACKGROUND & DEPTH LIGHTING
-        ───────────────────────────────────────────────────────── */}
-        {/* Deep ambient radial corridor light at the vanishing end */}
-        <div
-          className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden"
-          aria-hidden="true"
-        >
-          {/* Vanishing Portal Light */}
-          <div
-            className="w-[380px] h-[380px] sm:w-[500px] sm:h-[500px] rounded-full blur-[110px] transition-all duration-700 opacity-60"
-            style={{
-              background: `radial-gradient(circle, ${
-                SERVICES_DATA[activeIndex]?.accentColor.glow || 'rgba(59, 130, 246, 0.25)'
-              } 0%, rgba(99, 102, 241, 0.12) 50%, transparent 80%)`,
-              transform: `scale(${1 + scrollProgress * 0.4})`,
-            }}
-          />
-
-          {/* Perspective Floor Plane with metallic specular grid */}
-          <div
-            className="absolute bottom-0 w-full h-[45vh] pointer-events-none opacity-25"
-            style={{
-              background:
-                'linear-gradient(to top, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px)',
-              backgroundSize: '40px 40px',
-              transform: 'perspective(500px) rotateX(68deg) translateZ(-40px)',
-              transformOrigin: 'bottom center',
-              maskImage: 'linear-gradient(to top, black 20%, transparent 95%)',
-              WebkitMaskImage: 'linear-gradient(to top, black 20%, transparent 95%)',
-            }}
-          />
-
-          {/* Perspective Ceiling Rail */}
-          <div
-            className="absolute top-0 w-full h-[25vh] pointer-events-none opacity-15"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px)',
-              backgroundSize: '40px 40px',
-              transform: 'perspective(500px) rotateX(-68deg) translateZ(-40px)',
-              transformOrigin: 'top center',
-              maskImage: 'linear-gradient(to bottom, black 20%, transparent 95%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black 20%, transparent 95%)',
-            }}
-          />
-
-          {/* Converging Guide Laser Lines (Hallway Rails) */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 65% 55% at 50% 50%, transparent 60%, rgba(0,0,0,0.8) 100%)',
-            }}
-          />
-        </div>
-
-        {/* ─────────────────────────────────────────────────────────
-            2. TOP HEADER HUD / TITLE
-        ───────────────────────────────────────────────────────── */}
-        <div className="relative z-30 pt-8 sm:pt-10 px-4 sm:px-8 text-center max-w-4xl mx-auto transition-opacity duration-500">
-          <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/30 mb-2 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
-            3D Walkthrough • What We Build
-          </Badge>
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            High-Ticket Services You Can Refer.
-          </h2>
-          <p className="mt-2 text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto line-clamp-2">
-            Scroll down the hallway to explore each high-converting technical discipline and your verified commission payout.
-          </p>
-        </div>
-
-        {/* ─────────────────────────────────────────────────────────
-            3. THE 3D CARDS HALLWAY WALKTHROUGH
-        ───────────────────────────────────────────────────────── */}
-        <div
-          className="relative flex-1 w-full flex items-center justify-center overflow-visible"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          {SERVICES_DATA.map((service, index) => {
-            // Camera position along Z-axis
-            const count = SERVICES_DATA.length;
-            const focalGap = 650; // Distance between successive cards along Z
-            const focalP = 1000; // Perspective focal depth
-            const cameraZ = scrollProgress * (count - 0.2) * focalGap;
-
-            // Delta depth of this card relative to camera
-            const deltaZ = index * focalGap - cameraZ;
-
-            // Perspective scale factor: P / (P + dz)
-            const isAhead = deltaZ > 0;
-            const scale = Math.max(0.15, focalP / (focalP + deltaZ));
-
-            // Alternating wall side: -1 (left wall), 1 (right wall)
-            const side = index % 2 === 0 ? -1 : 1;
-
-            // Lateral spread on desktop vs mobile
-            // When card reaches focus (deltaZ ~ 0), it moves toward center viewing position
-            const focusT = Math.max(0, 1 - Math.abs(deltaZ) / (focalGap * 0.9));
-            // On desktop: hang on walls (spread ~ 26vw), subtle center shift when in focus
-            // On mobile: narrow spread so it remains perfectly legible on small screens
-            const isMobile = typeof window !== 'undefined' ? window.innerWidth < 640 : false;
-            const baseSpread = isMobile ? 12 : 240;
-            const xOffset = side * (baseSpread * (1 - focusT * 0.35)) * scale;
-
-            // Organic vertical offset along hallway
-            const verticalOffsets = [-15, 12, -10, 16, -8];
-            const yOffset = (verticalOffsets[index] || 0) * scale;
-
-            // Wall tilt angle (rotates inward towards center corridor)
-            // As card reaches active focus, it squares up (tilt diminishes to 3 deg) for optimal reading
-            const baseTilt = -side * (isMobile ? 8 : 16);
-            const tilt = baseTilt * (1 - focusT * 0.85);
-
-            // Opacity & Atmospheric Depth Fog
-            let opacity = 1;
-            let blurPx = 0;
-
-            if (deltaZ > 0) {
-              // Approaching from far hallway distance
-              const farCut = focalGap * 3.5;
-              if (deltaZ > farCut) {
-                opacity = 0;
-              } else {
-                const distRatio = deltaZ / farCut;
-                opacity = Math.max(0, Math.min(1, 1 - Math.pow(distRatio, 1.4)));
-                blurPx = distRatio * 7;
-              }
-            } else {
-              // Passed by the camera into the foreground
-              const nearCut = -focalP * 0.55;
-              if (deltaZ < nearCut) {
-                opacity = 0;
-              } else {
-                const passRatio = deltaZ / nearCut;
-                opacity = Math.max(0, Math.min(1, 1 - passRatio));
-                blurPx = passRatio * 4;
-              }
-            }
-
-            // Occlusion layer: closer cards stack in front of farther cards
-            const zIndex = 20000 - Math.round(deltaZ / 4);
-            const isCardActive = activeIndex === index;
-
-            return (
-              <div
-                key={service.id}
-                className="absolute pointer-events-auto transition-filter duration-200"
-                style={{
-                  zIndex,
-                  opacity: Math.max(0, Math.min(1, opacity)),
-                  filter: blurPx > 0.5 ? `blur(${blurPx.toFixed(1)}px)` : 'none',
-                  transform: `translate3d(${xOffset.toFixed(1)}px, ${yOffset.toFixed(
-                    1
-                  )}px, 0) scale(${scale.toFixed(3)}) perspective(1000px) rotateY(${tilt.toFixed(1)}deg)`,
-                  transformOrigin: 'center center',
-                  willChange: 'transform, opacity, filter',
-                  visibility: opacity < 0.02 ? 'hidden' : 'visible',
-                }}
-              >
-                {/* ───────────────────────────────────────────────────
-                    THE METALLIC SERVICE CARD CONTAINER
-                ─────────────────────────────────────────────────── */}
-                <div
-                  className={`relative w-[320px] sm:w-[390px] md:w-[420px] rounded-2xl border transition-all duration-300 p-5 sm:p-6 backdrop-blur-xl ${
-                    isCardActive
-                      ? 'border-white/30 bg-[#0d0e17]/95 shadow-[0_0_35px_rgba(0,0,0,0.8)]'
-                      : 'border-white/[0.08] bg-[#0c0d15]/85 shadow-2xl'
-                  }`}
-                  style={{
-                    boxShadow: isCardActive
-                      ? `0 10px 40px -10px ${service.accentColor.glow}, 0 0 1px 1px rgba(255,255,255,0.15)`
-                      : undefined,
-                  }}
-                >
-                  {/* Active Specular Light Glow Pass */}
-                  {isCardActive && (
-                    <div
-                      className="absolute inset-0 rounded-2xl pointer-events-none overflow-hidden"
-                      aria-hidden="true"
-                    >
-                      <div className="absolute -top-1/2 left-0 right-0 h-full bg-gradient-to-b from-white/10 to-transparent opacity-60" />
-                    </div>
-                  )}
-
-                  {/* Card Header: Icon, Category Badge & Deal Commission */}
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center border ${service.accentColor.bg} ${service.accentColor.border}`}
-                      >
-                        <service.icon className={`w-6 h-6 ${service.accentColor.primary}`} />
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-mono font-semibold tracking-wider text-slate-400 block uppercase">
-                          {service.category}
-                        </span>
-                        <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-tight">
-                          {service.title}
-                        </h3>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Rich UI Discipline Mockup */}
-                  <div className="mb-4">
-                    <ServiceMockup kind={service.mockupKind} />
-                  </div>
-
-                  {/* Description */}
-                  <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                    {service.description}
-                  </p>
-
-                  {/* Bullet Points */}
-                  <div className="space-y-1.5 mb-5 border-t border-white/[0.06] pt-3">
-                    {service.keyPoints.map((point, pIdx) => (
-                      <div key={pIdx} className="flex items-center gap-2 text-[11px] text-slate-300">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-                        <span className="truncate">{point}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Bottom Footer: Commission Yield & CTA */}
-                  <div className="flex items-center justify-between pt-3 border-t border-white/[0.08]">
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">
-                        Standard Commission
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className={`text-base sm:text-lg font-extrabold font-mono ${service.accentColor.primary}`}>
-                          {service.commission}
-                        </span>
-                        <span className="text-[10px] text-slate-400">/ closed deal</span>
-                      </div>
-                    </div>
-
-                    <Link href="/join-us">
-                      <Button
-                        size="sm"
-                        className={`text-xs font-semibold px-3.5 py-1.5 rounded-lg border transition-all ${
-                          isCardActive
-                            ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-md hover:scale-105'
-                            : 'bg-white/10 hover:bg-white/20 text-slate-200 border-white/10'
-                        }`}
-                      >
-                        Refer Client
-                        <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-
-                {/* ───────────────────────────────────────────────────
-                    METALLIC FLOOR REFLECTION (Mirrored with fade mask)
-                ─────────────────────────────────────────────────── */}
-                <div
-                  className="hidden md:block w-full rounded-2xl pointer-events-none mt-2 opacity-25"
-                  style={{
-                    transform: 'scaleY(-0.7) blur(1.5px)',
-                    transformOrigin: 'top center',
-                    maskImage: 'linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 60%)',
-                    WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 60%)',
-                    filter: 'grayscale(30%)',
-                  }}
-                  aria-hidden="true"
-                >
-                  <div className="w-full h-24 rounded-2xl bg-gradient-to-b from-white/10 via-white/5 to-transparent border border-white/5" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* ─────────────────────────────────────────────────────────
-            4. BOTTOM TELEMETRY DOCK / HALLWAY NAVIGATION CONTROLS
-        ───────────────────────────────────────────────────────── */}
-        <div className="relative z-30 pb-6 sm:pb-8 px-4 flex flex-col items-center gap-3">
-          {/* Active Service Telemetry Pill */}
-          <div className="flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-[#0c0d16]/90 backdrop-blur-md shadow-xl text-xs font-mono">
-            <span className="text-blue-400 font-bold">
-              0{activeIndex + 1} / 0{SERVICES_DATA.length}
-            </span>
-            <span className="text-white/20">|</span>
-            <span className="text-white font-medium truncate max-w-[180px] sm:max-w-xs">
-              {SERVICES_DATA[activeIndex]?.title}
-            </span>
-            <span className="text-white/20">|</span>
-            <span className="text-emerald-400 font-semibold font-mono">
-              {SERVICES_DATA[activeIndex]?.commission}
-            </span>
-          </div>
-
-          {/* Interactive Navigation Dots (Clickable to jump to any card in the corridor) */}
-          <div className="flex items-center gap-2">
-            {SERVICES_DATA.map((srv, idx) => {
-              const isSelected = activeIndex === idx;
-              return (
-                <button
-                  key={srv.id}
-                  onClick={() => scrollToCard(idx)}
-                  className={`group relative py-1.5 px-2 rounded-full transition-all flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-blue-400`}
-                  title={`Jump to ${srv.title}`}
-                  aria-label={`Jump to service ${idx + 1}: ${srv.title}`}
-                >
-                  <span
-                    className={`block rounded-full transition-all duration-300 ${
-                      isSelected
-                        ? 'w-8 h-2 bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]'
-                        : 'w-2 h-2 bg-white/20 group-hover:bg-white/50'
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Subtle scroll hint */}
-          <div className="text-[11px] text-slate-500 flex items-center gap-1.5 animate-pulse">
-            <span>Scroll down to walk the hallway</span>
-            <span className="text-xs">↓</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+const DEMO_INTRO = {
+  heading: "High-Ticket Services You Can Refer.",
+  text: "Businesses pay thousands for these essential services. You earn predictable commissions by simply connecting them to USolve.",
+  label1: "Become an Associate",
+  link1: "/join-us",
+  label2: "Commission Math",
+  link2: "#calculator"
 };
-
-export default ServicesHallway3D;
+/** useLayoutEffect in the browser (the engine is ready before the first paint), useEffect on the server, where it does nothing. */const useBrowserLayoutEffect=typeof window==="undefined"?useEffect:useLayoutEffect;/** Framer's storage and the page itself; nothing else is loaded. */function allowedUrl(url){if(!url)return false;return true;}/** Only candidates from allowed hosts stay in a srcset (FP-5: other addresses are never requested). */function allowedSrcSet(srcSet){return srcSet.split(",").map(s=>s.trim()).filter(s=>s&&allowedUrl(s.split(/\s+/)[0])).join(", ");}/** For the first render: the same answer on the server and in the browser (a path on the page or Framer's storage). */function allowedStatic(url){return Boolean(url);}/**
+ * How card i looks before the first frame is computed (server HTML, static export): depth i card distances, nothing
+ * moving, measured in card distances so it holds for desktop and phone. Light from the doorway for a 1440 x 844 stage.
+ */function startLook(i,focus,n){const sharp=focus<.01?1:1-sstep(.06,2.2-1.6*focus,i);const veil=Math.pow(clamp((i-.3)/(6-.3),0,1),.6)*.95;const cap=1-sstep(.1,.3,i);const W=1440,H=844,P=clamp(H*1.3,850,1350),gap=P*.58,chf=H*.62;const cw=Math.min(clamp(W*.2,230,330),Math.max(150,.5*(H-144)));const X=Math.min(W*.25,W/2-cw/2-28),Y=(ROW_D[i%ROW_D.length]+.01)*H;const dy=Y-(.4*H-chf/2),dz=Math.max(n,MIN_HALL)*gap-i*gap,A=chf*.8*chf;const lit=ROOM.lit+(1-ROOM.lit)*Math.pow(clamp(A/(Math.PI*(X*X+dy*dy+dz*dz)+A)*9,0,1),.8);return{sharp:round2(sharp),veil:round2(veil),cap:round2(cap),dim:round2(1-lit)};}/** The intro height on a phone (text column `w` wide), for the first render only: lines from the length of the texts. */function introHeightPhone(heading,text,links,r,t,w=350){const lines=(s,px,em)=>s?Math.min(4,Math.max(1,Math.ceil(s.length*px*em/w))):0;const hl=lines(heading,34*r,.45),tl=lines(text,15*t,.47);return Math.round(hl*34*r*1.02+(tl?(hl?12:0)+tl*15*t*1.45:0)+(links?(hl||tl?16:0)+15*t*1.45+4:0));}/** The smallest candidate of a srcset at least `min` wide (Framer's steps are 512, 1024, 2048, 4096 and the file). */function smallCandidate(srcSet,src,min){const list=srcSet.split(",").map(part=>part.trim().split(/\s+/)).map(([url,w])=>({url,w:w&&w.endsWith("w")?parseInt(w,10):NaN})).filter(c=>c.url&&Number.isFinite(c.w)).sort((a,b)=>a.w-b.w);const hit=list.find(c=>c.w>=min);return hit?hit.url:src;}/** The one wording of every load error (editor canvas only). */function loadReason(what,kind){if(kind==="blocked")return`The ${what} is not from Framer's image storage, so it is not loaded.`;if(kind==="timeout")return`The ${what} did not load in time.`;if(kind==="broken")return`The ${what} could not be opened.`;return`The ${what} stopped loading.`;}// ------------------------------------------------------------------ colours and style values
+/** True when the element has keyboard focus (browsers without :focus-visible count every focus). */function byKeyboard(el){try{return el.matches(":focus-visible");}catch(err){if(err instanceof SyntaxError)return true;throw err;}}/** A colour from Framer's Color control (also a colour style); anything else falls back. */function cssColor(v,fallback){if(typeof v!=="string")return fallback;const s=v.trim();return/^(#[0-9a-f]{3,8}|(rgba?|hsla?|oklch|oklab|lab|lch|color|var)\(.+\))$/i.test(s)?s:fallback;}/** Reads an rgb() string from the browser (colour styles and display-p3 included); null if unknown. */function parseRgb(s){const m=s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);if(m)return[+m[1]/255,+m[2]/255,+m[3]/255];const p=s.match(/color\(\s*(?:display-p3|srgb)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/i);if(p)return[+p[1],+p[2],+p[3]];return null;}const hexRgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);/** True when two colours (rgb(), a colour style with an rgb() fallback, or #RRGGBB) are the same, compared by numbers. */function sameRgb(a,b){const read=v=>/^#[0-9a-f]{6}$/i.test(v.trim())?hexRgb(v.trim()):parseRgb(v);const x=read(a),y=read(b);return!!x&&!!y&&x.every((v,i)=>Math.round(v*255)===Math.round(y[i]*255));}const toLinear=c=>c.map(v=>Math.pow(v,2.2));const mixRgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t)*255)).join(",")})`;/** The first value of a BorderRadius string, in visible px, 0 to 24. */function radiusPx(v){if(typeof v!=="string")return 3;const n=parseFloat(v);return Number.isFinite(n)?clamp(n,0,24):3;}/** A BoxShadow string with every length times the layout factor; an unknown format gives the default. */function shadowCss(v){const s=typeof v==="string"&&v.trim()?v.trim():DEFAULT_SHADOW;if(!/^[\w\s.,()#%+-]+$/.test(s)||!/px/.test(s))return shadowCss(DEFAULT_SHADOW);return s.replace(/(-?\d*\.?\d+)px/g,(_m,n)=>`${round2(parseFloat(n)*L)}px`);}const num=(v,d)=>typeof v==="number"&&Number.isFinite(v)?v:d;const str=v=>typeof v==="string"?v:"";/** Font values from Framer's Font control as inline style; sizes are set by the hallway. */function fontStyle(f,d){const o={fontWeight:d.weight,lineHeight:d.lineHeight,letterSpacing:d.letterSpacing};if(!f||typeof f!=="object")return o;if(typeof f.fontFamily==="string"&&f.fontFamily)o.fontFamily=f.fontFamily;if(f.fontWeight!==undefined)o.fontWeight=f.fontWeight;if(typeof f.fontStyle==="string")o.fontStyle=f.fontStyle;if(f.lineHeight!==undefined&&f.lineHeight!=="")o.lineHeight=f.lineHeight;if(f.letterSpacing!==undefined&&f.letterSpacing!=="")o.letterSpacing=f.letterSpacing;return o;}const fontSizePx=(f,d)=>{const n=f&&f.fontSize!==undefined?parseFloat(String(f.fontSize)):NaN;return Number.isFinite(n)&&n>0?n:d;};// ------------------------------------------------------------------ room shader (WebGL 2)
+const VERT=`#version 300 es
+void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;// The hallway seen from inside: walls at x = +-xw, ceiling and floor at y = yc and yf (y points down), an end wall at
+// zEnd with a doorway on the floor, the wall as thick as uDoor.w. The only light is the daylight in the doorway: every
+// point gets the share of the opening it can see (Lambert's polygon formula), plus light thrown back by the lit floor
+// (from the centre of the opening); corners darken the indirect light only. Lime plaster, stone slabs with joints, a
+// shadow gap at the wall base, a honed floor that softly mirrors the opening, haze, a filmic curve and dither.
+const FRAG=`#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uRes; uniform float uScale; uniform vec2 uVP; uniform float uP;
+uniform vec3 uCam; uniform vec3 uRoom; uniform vec4 uDoor;
+uniform vec3 uWall; uniform vec3 uFloor; uniform vec3 uCeil; uniform vec3 uHaze; uniform vec3 uLight;
+uniform vec4 uK; uniform vec4 uF; uniform float uExp;
+const float PI = 3.14159265;
+const float BIG = 1e9;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float box(vec2 p, vec2 lo, vec2 hi, float r) {
+  vec2 a = smoothstep(lo - r, lo + r, p) * (1.0 - smoothstep(hi - r, hi + r, p));
+  return a.x * a.y;
+}
+float joint(float x, float s, float w, float aa) {
+  float d = abs(fract(x / s + 0.5) - 0.5) * s;
+  return (1.0 - smoothstep(w, w + aa, d)) * (1.0 - smoothstep(0.06 * s, 0.2 * s, aa));
+}
+float edgeF(vec3 a, vec3 b, vec3 n) {
+  vec3 c = cross(a, b);
+  float l = length(c);
+  return l < 1e-6 ? 0.0 : acos(clamp(dot(a, b), -1.0, 1.0)) * dot(n, c) / l;
+}
+float doorF(vec3 p, vec3 n, float z) {
+  float hw = uDoor.y * 0.5, y0 = uRoom.z - uDoor.z, y1 = uRoom.z;
+  vec3 a = normalize(vec3(-hw, y0, z) - p), b = normalize(vec3(hw, y0, z) - p);
+  vec3 c = normalize(vec3(hw, y1, z) - p), d = normalize(vec3(-hw, y1, z) - p);
+  return abs(edgeF(a, b, n) + edgeF(b, c, n) + edgeF(c, d, n) + edgeF(d, a, n)) / (2.0 * PI);
+}
+float doorP(vec3 p, vec3 n, float z) {
+  vec3 d = vec3(0.0, uRoom.z - uDoor.z * 0.5, z) - p;
+  float r2 = dot(d, d);
+  vec3 dn = d * inversesqrt(r2);
+  float a = uDoor.y * uDoor.z;
+  return max(dot(n, dn), 0.0) * max(dn.z, 0.0) * a / (PI * r2 + a);
+}
+vec3 shade(vec2 q, float eyeZ) {
+  float ex = uCam.x, ey = uCam.y;
+  float xw = uRoom.x, yc = uRoom.y, yf = uRoom.z;
+  float zE = uDoor.x, hw = uDoor.y * 0.5, dh = uDoor.z, zF = zE + uDoor.w;
+  vec3 L = uLight * uK.y;
+  if (eyeZ >= zF) return L;
+  float D = 0.0; int s = 0; bool inDoor = eyeZ >= zE;
+  if (!inDoor) {
+    float tw = BIG, tf = BIG, tc = BIG;
+    if (q.x > 1e-6) tw = (xw - ex) / q.x; else if (q.x < -1e-6) tw = (-xw - ex) / q.x;
+    if (q.y > 1e-6) tf = (yf - ey) / q.y; else if (q.y < -1e-6) tc = (yc - ey) / q.y;
+    float te = zE - eyeZ;
+    D = min(min(tw, tf), min(tc, te));
+    if (D == te) {
+      vec2 h = vec2(ex + q.x * D, ey + q.y * D);
+      if (abs(h.x) < hw && h.y > yf - dh) inDoor = true; else s = 3;
+    } else s = D == tf ? 1 : (D == tc ? 2 : 0);
+  }
+  if (inDoor) {
+    float tj = BIG, tt = BIG, tl = BIG;
+    if (q.x > 1e-6) tj = (hw - ex) / q.x; else if (q.x < -1e-6) tj = (-hw - ex) / q.x;
+    if (q.y > 1e-6) tt = (yf - ey) / q.y; else if (q.y < -1e-6) tl = (yf - dh - ey) / q.y;
+    float tF = zF - eyeZ;
+    D = min(min(tj, tt), min(tl, tF));
+    s = D == tF ? 7 : (D == tj ? 4 : (D == tt ? 6 : 5));
+  }
+  if (s == 7) return L;
+  vec3 p = vec3(ex + q.x * D, ey + q.y * D, eyeZ + D);
+  float pix = D / (uP * uScale);
+  vec3 n; vec3 alb; float ao = 1.0; float trim = 1.0; vec2 st;
+  float h = yf - yc;
+  float side = p.x >= 0.0 ? 1.0 : -1.0;
+  if (s == 1 || s == 6) {
+    n = vec3(0.0, -1.0, 0.0); alb = uFloor; st = p.xz;
+    float tz = uF.y, tx = xw * 2.0 / 3.0;
+    alb *= 1.0 + (hash(floor(vec2(p.x / tx + 0.5, p.z / tz))) - 0.5) * 0.08;
+    float az = pix / max(abs(q.y), 1e-3);
+    trim *= 1.0 - 0.42 * max(joint(p.z, tz, 0.9, az), joint(p.x + tx * 0.5, tx, 0.9, pix));
+    if (s == 1) ao = smoothstep(0.0, 0.34 * xw, xw - abs(p.x));
+  } else if (s == 2) {
+    n = vec3(0.0, 1.0, 0.0); alb = uCeil; st = p.xz;
+    ao = smoothstep(0.0, 0.34 * xw, xw - abs(p.x));
+  } else if (s == 0) {
+    n = vec3(-side, 0.0, 0.0); alb = uWall; st = p.zy;
+    ao = smoothstep(0.0, 0.26 * h, p.y - yc) * smoothstep(0.0, 0.26 * h, yf - p.y);
+    trim *= 1.0 - 0.6 * (1.0 - smoothstep(4.0, 4.0 + pix, yf - p.y));
+  } else if (s == 3) {
+    n = vec3(0.0, 0.0, -1.0); alb = uWall; st = p.xy;
+    ao = smoothstep(0.0, 0.22 * h, min(xw - abs(p.x), min(p.y - yc, yf - p.y)));
+  } else {
+    n = s == 4 ? vec3(-side, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+    alb = uWall; st = s == 4 ? p.zy : p.xz;
+  }
+  alb *= 1.0 + (noise(st / 150.0) * 0.6 + noise(st / 40.0) * 0.4 - 0.5) * 0.08 + (noise(st / 5.0) - 0.5) * 0.03;
+  float zL = s >= 4 ? zF : zE;
+  float F = s == 3 ? 0.0 : doorF(p, n, zL);
+  bool fl = s == 1 || s == 6;
+  float Fb = fl ? doorP(vec3(side * xw * 0.98, yf - h * 0.4, p.z), vec3(-side, 0.0, 0.0), zL) * 0.5
+                : doorP(vec3(p.x, yf, min(p.z, zL - 0.35 * dh)), vec3(0.0, -1.0, 0.0), zL);
+  vec3 fill = (fl ? uWall : uFloor) * L * Fb * (s == 3 ? 1.8 : 0.55) + uK.x;
+  vec3 col = alb * (L * F * mix(0.8, 1.0, ao) + fill * mix(uF.z, 1.0, ao)) * trim;
+  // the doorway frame (round 11). The reveals are lime plaster close to neutral, so they take the colour of the
+  // daylight; brightest at the opening and softer inwards, the head darker than the sides (it faces the ground outside);
+  // fine shadows in the inner corners and along the threshold; the daylight overexposes a little at the edge of the
+  // opening; a fine plaster grain where it can be seen
+  if (s >= 4) {
+    float lw = dot(alb, vec3(0.2126, 0.7152, 0.0722));
+    col *= mix(vec3(1.0), vec3(lw) / max(alb, vec3(1e-4)), 0.75);
+    float t = clamp((p.z - zE) / max(zF - zE, 1e-3), 0.0, 1.0);
+    float grad = mix(0.46, 1.0, t * t * (3.0 - 2.0 * t));
+    float head = s == 5 ? 0.6 : 1.0;
+    float cw = 0.05 * dh;
+    float corner = s == 4 ? smoothstep(0.0, cw, p.y - (yf - dh)) * smoothstep(0.0, cw * 0.5, yf - p.y)
+                          : smoothstep(0.0, cw, hw - abs(p.x));
+    float sill = s == 6 ? smoothstep(0.0, 0.025 * dh, p.z - zE) : 1.0;
+    float grain = (noise(st * 0.9) - 0.5) * 0.07 * (1.0 - smoothstep(0.4, 1.6, pix));
+    col *= grad * head * mix(0.5, 1.0, corner) * mix(0.55, 1.0, sill) * (1.0 + grain);
+    col += mix(alb, vec3(lw), 0.75) * L * 0.32 * exp(-(zF - p.z) / (0.03 * dh)) * head * mix(0.6, 1.0, corner);
+  } else if (s == 1) {
+    // a field of daylight on the floor in the shape of the opening, running out softly into the hallway; a fine
+    // shadow line where the hallway floor meets the threshold
+    float u = zE - p.z;
+    float reach = dh * 1.25 - uDoor.w;
+    float sx = 0.03 * hw + 0.2 * u * hw / dh;
+    float lat = 1.0 - smoothstep(hw - sx, hw + sx, abs(p.x));
+    float run = 1.0 - smoothstep(0.0, reach, u);
+    col += alb * L * 0.42 * lat * run * run;
+    col *= mix(0.62, 1.0, smoothstep(0.0, 0.012 * dh, u));
+  }
+  if (s == 1) {
+    float t = zE - p.z;
+    vec2 hit = vec2(p.x + q.x * t, p.y - q.y * t);
+    float m = box(hit, vec2(-hw, yf - dh), vec2(hw, yf), 0.06 * dh + 0.1 * t);
+    float fres = 0.04 + 0.96 * pow(1.0 - q.y / length(vec3(q, 1.0)), 5.0);
+    col += L * m * uK.w * fres * 0.06;
+  }
+  float fog = 1.0 - exp(-D * length(vec3(q, 1.0)) * uK.z);
+  if (s >= 4) fog *= 0.25;
+  return mix(col, uHaze, fog);
+}
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale;
+  vec2 q = (px - uVP) / uP;
+  vec3 col = shade(q, uCam.z - uP) * uExp;
+  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+  vec2 v = px / (uRes / uScale) - 0.5;
+  col *= 1.0 - dot(v, v) * 0.42;
+  col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+  col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+  o = vec4(col, 1.0);
+}`;const UNIFORMS=["uRes","uScale","uVP","uP","uCam","uRoom","uDoor","uWall","uFloor","uCeil","uHaze","uLight","uK","uF","uExp"];/** Live instances on the page: from the second one on, a far instance gives its context back. */const live=new Set;/** One scroll listener for all instances on the page, only while one is in view (FP-16). */const scrollSubs=new Set;function onWindowScroll(){scrollSubs.forEach(f=>f());}function subscribeScroll(f){if(scrollSubs.size===0)window.addEventListener("scroll",onWindowScroll,{passive:true});scrollSubs.add(f);}function unsubscribeScroll(f){scrollSubs.delete(f);if(scrollSubs.size===0)window.removeEventListener("scroll",onWindowScroll);}/**
+ * One ride at a time for the whole page. Only while it runs, any wheel, touch, key or press hands the page back at once:
+ * read-only and passive, removed when the ride ends (FP-16).
+ */const RIDE_STOP=["wheel","touchstart","keydown","pointerdown"];let rideFrame=0;let rideOwner=null;function stopRide(){if(rideFrame)cancelAnimationFrame(rideFrame);if(rideOwner)for(const ev of RIDE_STOP)window.removeEventListener(ev,stopRide);rideFrame=0;rideOwner=null;}/**
+ * The hallway: geometry, the walk, the spring, the room, the cards and the doorway. Written once per frame through
+ * references; React only sets the first values.
+ */class Hall{update(opt){const relayout=opt.cards.length!==this.opt.cards.length||opt.spread!==this.opt.spread||opt.tilt!==this.opt.tilt||opt.hasIntro!==this.opt.hasIntro||opt.shift!==this.opt.shift||opt.parallax!==this.opt.parallax;const lightChanged=opt.light!==this.opt.light||opt.lightAuto!==this.opt.lightAuto;const endChanged=opt.endSrc!==this.opt.endSrc;this.opt=opt;this.collectCards();// the intro may have been switched off and on: watch the element that is there now
+const intro=this.root.querySelector(".hw-intro");if(intro!==this.intro){if(this.intro)this.ro?.unobserve(this.intro);this.intro=intro;if(intro)this.ro?.observe(intro);}if(lightChanged)this.readLight();if(endChanged){this.endBig=false;this.endSmall=false;this.endDecoded=false;this.endFailed=false;this.endGone=false;this.outsideReady=false;this.endSizes="";// the light goes back to the fixed colour until the new picture is there
+this.derivedLight=null;this.readLight();// the old picture leaves at once, also from the soft stages
+this.endSharp?.removeAttribute("srcset");this.endSharp?.removeAttribute("src");for(const cv of[this.endSoft,this.endMid])cv?.getContext("2d")?.clearRect(0,0,cv.width,cv.height);}this.endInk();if(relayout||endChanged)this.measure();else{this.render();if(this.canvasMode)this.scheduleFrozen();}}destroy(){this.destroyed=true;cancelAnimationFrame(this.raf);this.timers.forEach(t=>window.clearTimeout(t));this.timers.clear();window.clearTimeout(this.releaseTimer);window.clearTimeout(this.frozenTimer);if(rideOwner===this)stopRide();this.ro?.disconnect();this.io?.disconnect();this.mq?.removeEventListener("change",this.onMotion);this.mqScheme?.removeEventListener("change",this.onScheme);this.ioFar?.disconnect();this.root.removeEventListener("pointermove",this.onPointer);this.root.removeEventListener("pointerleave",this.onPointerLeave);unsubscribeScroll(this.onScroll);live.delete(this);this.dropContext(true);}// ---------------------------------------------------------- DOM
+collectCards(){const els=Array.from(this.root.querySelectorAll(".hw-card"));const rfs=Array.from(this.root.querySelectorAll(".hw-rf"));const old=this.cards;this.cards=els.map((el,i)=>{const prev=old[i]&&old[i].el===el?old[i]:null;const c=prev||{el,media:el.querySelector(".hw-media"),sharp:el.querySelector(".hw-sharp"),softImg:el.querySelector(".hw-soft-img"),soft:el.querySelector(".hw-soft"),veil:el.querySelector(".hw-veil"),dim:el.querySelector(".hw-dim"),cap:el.querySelector(".hw-ct"),rf:rfs.find(r=>r.dataset.i===String(i))||null,rfImg:null,i,side:i%2===0?1:-1,X:0,Y:0,lit:1,// unknown at first: the first frame writes visibility, pointer events and the layer either way
+shown:false,rfShown:true,softReady:false,requested:false,softImgOn:true,o:-1,so:-1,vo:-1,co:-1,ro:-1,do:-1,zi:0};if(c.rf)c.rfImg=c.rf.querySelector("img");return c;});// the first three come with the page (src in the server HTML); the others when they come near
+this.cards.forEach(c=>{if(!c.requested&&(this.canvasMode||c.sharp&&c.sharp.getAttribute("src")))this.request(c);});}/**
+     * Sets the addresses of a card that comes near (1.5 sight distances) and watches the load. Every card picture goes
+     * through this one path: allowed host before any request, time limit, one report (FP-4, FP-5, FP-12).
+     */request(c){if(c.requested)return;c.requested=true;const img=c.sharp;if(!img)return;const src=img.getAttribute("src")||img.getAttribute("data-src")||"";if(!src)return;const what=`card ${c.i+1} picture`;if(!allowedUrl(src)){this.report(what,"blocked");this.dropPicture(c);return;}for(const im of[c.softImg,c.sharp]){if(!im||im.getAttribute("src"))continue;const srcset=allowedSrcSet(im.getAttribute("data-srcset")||"");if(srcset)im.srcset=srcset;im.src=src;}this.track(img,what,()=>{// without the soft stage (picture not readable) the card keeps the blurred picture itself
+if(this.makeSoft(img,[c.soft,c.rfImg],96,120,4)){c.softReady=true;this.softImg(c,false);}this.render();},()=>this.dropPicture(c));}/** A picture that does not come: the card stays a calm surface with its caption, never a broken image. */dropPicture(c){for(const im of[c.sharp,c.softImg]){if(!im)continue;im.removeAttribute("srcset");im.removeAttribute("src");im.style.display="none";}c.softImgOn=false;c.softImg=null;}/** Waits for an image with a time limit; the first result counts (FP-4). */track(img,what,ok,failed){let done=false;const finish=kind=>{if(done)return;done=true;window.clearTimeout(timer);this.timers.delete(timer);img.removeEventListener("load",onLoad);img.removeEventListener("error",onError);if(this.destroyed)return;if(kind){this.report(what,kind);failed?.();return;}try{ok();}catch{// expected read-back errors are handled inside; anything else is reported, never thrown from a promise
+this.report(what,"unexpected");failed?.();}};const onLoad=()=>{const at=img.currentSrc;img.decode().then(()=>finish(null),e=>{// a newer candidate of the srcset took over while decoding (new size): its own load event follows
+if(!img.complete||img.currentSrc!==at)return;finish(e instanceof DOMException?"broken":"unexpected");});};const onError=()=>finish("broken");const timer=window.setTimeout(()=>finish("timeout"),LOAD_MS);this.timers.add(timer);img.addEventListener("load",onLoad);img.addEventListener("error",onError);if(img.complete&&img.naturalWidth>0)onLoad();else if(img.complete&&img.currentSrc)onError();}report(what,kind){this.hooks.note(loadReason(what,kind));}/** The soft version of a card picture as a small image (false if the picture cannot be read back). */makeSoft(img,outs,w,h,factor){const big=document.createElement("canvas");if(!this.softCanvas(img,big,w,h,factor))return false;// shown as a small picture, not as the canvas: a canvas becomes a layer of its own, and inside a rounded, masked
+// card that costs large offscreen surfaces (about 100 MB of graphics memory for the reflections alone)
+let url;try{url=big.toDataURL("image/jpeg",.9);}catch(err){// a picture without CORS cannot be read back; the caller keeps its fallback
+if(err instanceof DOMException)return false;throw err;}for(const o of outs)if(o)o.src=url;return true;}/**
+     * The soft version drawn into a canvas (scaled down and up again; no ctx.filter, which WebKit lacks). The outside
+     * picture keeps its soft stages as canvases: there the layer is the size of the whole picture, and a canvas layer
+     * holds only its own small pixels, a picture layer would be rastered at the full size.
+     */softCanvas(img,big,w,h,factor){if(!big)return false;const ctx=big.getContext("2d");const small=document.createElement("canvas");small.width=Math.max(1,Math.round(w/factor));small.height=Math.max(1,Math.round(h/factor));const sctx=small.getContext("2d");if(!ctx||!sctx)return false;// cover the frame like object-fit: cover
+const iw=img.naturalWidth,ih=img.naturalHeight;const s=Math.max(small.width/iw,small.height/ih);const dw=iw*s,dh=ih*s;sctx.imageSmoothingEnabled=true;sctx.imageSmoothingQuality="high";sctx.drawImage(img,(small.width-dw)/2,(small.height-dh)/2,dw,dh);big.width=w;big.height=h;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(small,0,0,w,h);return true;}readLight(){// without a Light colour in the panel: the colour taken from the picture outside, once it is there
+if(this.opt.lightAuto&&this.derivedLight){this.lightRgb=this.derivedLight;this.stage.style.setProperty("--hw-light",mixRgb(this.derivedLight,this.derivedLight,0));return;}const probe=document.createElement("span");probe.style.color=this.opt.light;probe.style.display="none";this.root.appendChild(probe);const rgb=parseRgb(getComputedStyle(probe).color);this.root.removeChild(probe);this.lightRgb=rgb||hexRgb(ROOM.light);this.stage.style.setProperty("--hw-light",this.opt.light);}/**
+     * The colour of the daylight from the picture outside: the mean of its brightest eighth (sky and light, not the
+     * colour of the land), as bright as the fixed light and a little of the way back to grey, so it tints and never
+     * paints. Needs a readable picture (CORS); otherwise the fixed light stays.
+     */deriveLight(img){const w=60,h=Math.max(1,Math.round(60*img.naturalHeight/Math.max(1,img.naturalWidth)));const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d");if(!cx)return;cx.drawImage(img,0,0,w,h);let d;try{d=cx.getImageData(0,0,w,h).data;}catch(err){if(err instanceof DOMException)return;throw err;}const lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];const px=[];for(let i=0;i<d.length;i+=4){const c=[d[i],d[i+1],d[i+2]].map(v=>Math.pow(v/255,2.2));px.push({l:lum(c),c});}px.sort((a,b)=>b.l-a.l);const top=px.slice(0,Math.max(1,Math.round(px.length/8)));const m=[0,1,2].map(k=>top.reduce((a,x)=>a+x.c[k],0)/top.length);const g=lum(toLinear(hexRgb(ROOM.light)));const k=g/Math.max(1e-4,lum(m));this.derivedLight=m.map(v=>Math.pow(clamp(v*k*.85+g*.15,0,1),1/2.2));this.readLight();this.render();if(this.canvasMode)this.scheduleFrozen();}// ---------------------------------------------------------- the walk
+/** The rest after the arrival: one stage height, less on very low instances. */rest(){return Math.min(this.g.H,Math.max(0,this.rootH-this.g.H)/3);}progress(){const r=this.root.getBoundingClientRect();this.rootH=r.height;const range=this.rootH-this.g.H-this.rest();if(range<=1)return 0;return clamp(-r.top/range,0,1);}units(){const n=this.cards.length,g=this.g,a=DIP;const dp=g.T+g.P+g.delta;const up=dp/(g.gap*(1-a))*1.35;const hall=n+(Math.max(n,MIN_HALL)-n)/(1-a);return{n,a,dp,up,hall,hold:.7,total:hall+up+.7};}camera(p){const U=this.units(),g=this.g,a=U.a;const u=p*U.total;let c;if(u<=U.n)c=g.gap*(u-a/(2*Math.PI)*Math.sin(2*Math.PI*u));else if(u<=U.hall)c=g.gap*(U.n+(1-a)*(u-U.n));else if(u<=U.hall+U.up){// a cubic that keeps the speed of the hallway and brakes softly to a stop
+const v=(u-U.hall)/U.up,m0=g.gap*(1-a)*U.up/U.dp;c=g.zEnd+U.dp*(m0*(v*v*v-2*v*v+v)+(3*v*v-2*v*v*v));}else c=g.zEnd+U.dp;return{c,u,U,after:clamp((u-U.hall-U.up)/U.hold,0,1)};}/** Where the camera looks: from beside the intro to the vanishing point, level on its way through the doorway. */aim(c,still){const g=this.g,U=this.units();const lev=still?0:smoother(clamp((c-(g.zEnd-.5*g.gap))/(U.dp+.5*g.gap),0,1));const away0=clamp(c/g.gap,0,1);const baseX=g.vp0?lerp(g.vp0.x,g.vp.x,smoother(away0)):g.vp.x;return{away0,cx:lerp(baseX,0,lev),cy:lerp(g.vp.y,0,lev)};}/** The part of the frame that sees through the doorway: both faces of the thick wall cut it. */doorClip(eyeZ,cx,cy,ex,ey){const g=this.g,zE=g.zEnd,zF=zE+g.T,hw=g.dw/2,y0=g.yf-g.dh,y1=g.yf;let l=0,r=g.W,t=0,b=g.H;for(const z of[zE,zF]){if(eyeZ>=z)continue;const sz=g.P/(z-eyeZ);l=Math.max(l,g.W/2+cx+(-hw-ex)*sz);r=Math.min(r,g.W/2+cx+(hw-ex)*sz);t=Math.max(t,g.H/2+cy+(y0-ey)*sz);b=Math.min(b,g.H/2+cy+(y1-ey)*sz);}return[l,r,t,b];}kick(){if(this.raf||this.destroyed||this.canvasMode)return;this.last=performance.now();this.raf=requestAnimationFrame(this.tick);}// ---------------------------------------------------------- layout
+measure(){if(this.destroyed)return;const W=this.stage.clientWidth,H=this.stage.clientHeight;if(W<=0||H<=0)return;this.rootH=this.root.getBoundingClientRect().height;const phone=W<640;const P=phone?clamp(H*1.05,680,1e3):clamp(H*1.3,850,1350);const vp=phone?{x:0,y:-.22*H}:{x:.02*W,y:-.03*H};const introH=this.intro?this.intro.offsetHeight:0;const top=72,bottom=H-introH-Math.max(28,H*.045)-44;let cw=phone?clamp(Math.min(W*.64,(bottom-top)*.86/1.25),120,W*.64):Math.min(clamp(W*.2,230,330),Math.max(150,.5*(H-144)));let yPhone=(top+bottom)/2+10-H/2;let capHide=false;if(phone&&introH>0){// the first caption keeps 24 px above the intro: the card moves up and gets smaller where the stage is low
+// (8 px more for the turned card, whose near edge stands a little taller)
+const capH=Math.max(0,...this.cards.map(c=>c.cap?c.cap.offsetHeight/L:0))||36;const maxBottom=H-introH-Math.max(28,H*.045)-32-capH-10;// two plain limits, so the stylesheet can draw the same start before the engine runs (CSS min())
+cw=clamp(Math.min(cw,(maxBottom-top)/1.25),120,cw);yPhone=Math.min(yPhone,maxBottom-cw*1.25/2-H/2);capHide=top+cw*1.25>maxBottom+.5;}const ch=cw*1.25;const gap=P*(phone?.62:.58);const spreadX=phone?W*.075*this.opt.spread:Math.min(W*.25*this.opt.spread,W/2-cw/2-28);// the first card stands beside the intro while the camera still looks past it: it keeps 24 px to the right edge
+const spread0=phone?spreadX:Math.min(spreadX,Math.max(0,W/2-cw/2-24-(this.opt.hasIntro?.135*W:vp.x)));const chf=phone?Math.min(H*.5,W*.78*1.25):H*.62;const n=this.cards.length;this.g={W,H,phone,P,cw,ch,gap,vp,vp0:phone||!this.opt.hasIntro?null:{x:.135*W,y:-.03*H},far:gap*6,chf,push:W*.05*this.opt.parallax,xw:phone?.56*W:Math.max(.42*W,spreadX+cw/2+.07*W),yf:.4*H,yc:phone?-.62*H:-.5*H,zEnd:Math.max(n,MIN_HALL)*gap,dw:chf*.8,dh:chf,T:chf*.8*.32,Dout:P*1.6,delta:chf*.8*.15,bw:W,bh:H,capHide};const g=this.g;this.stage.style.setProperty("--hw-lw",`${cw*L}px`);this.stage.style.setProperty("--hw-lh",`${ch*L}px`);for(const c of this.cards){c.X=c.side*(c.i===0?spread0:spreadX);const yFocus=phone?yPhone+ROW_P[c.i%ROW_P.length]*H*.5:ROW_D[c.i%ROW_D.length]*H-.02*H;c.Y=yFocus-vp.y;// daylight from the doorway at the card (share of the opening, from its centre)
+const dx=c.X,dy=c.Y-(g.yf-g.dh/2),dz=g.zEnd-c.i*gap,r2=dx*dx+dy*dy+dz*dz,A=g.dw*g.dh;c.lit=ROOM.lit+(1-ROOM.lit)*Math.pow(clamp(A/(Math.PI*r2+A)*9,0,1),.8);}this.fitPhoto();this.checkSticky();if(this.stageFixed)this.followStage();this.sizeRoom();this.target=this.canvasMode?this.opt.canvasEnd?1:0:this.progress();this.current=this.mid=this.target;this.vel=this.midVel=0;this.render();if(this.canvasMode){this.hooks.short(this.rootH<=H+1);this.scheduleFrozen();}}/**
+     * The point of the outside picture that stands in the middle at the end. Shift moves it only on upright stages, where
+     * a narrow strip of the picture is seen; wide stages keep it centred and need no extra enlargement for it.
+     */focusX(){return this.g.W<this.g.H?clamp(.5+this.opt.shift/100,.3,.7):.5;}fitPhoto(){const g=this.g,U=this.units(),cEnd=g.zEnd+U.dp,zP=g.zEnd+g.T+g.Dout;const ar=this.endAr;const bw0=Math.max(g.W,g.H*ar),bh0=bw0/ar;const fx=this.focusX(),fy=.5;const offs=this.fine?.matches?[-1,-.5,0,.5,1]:[0];const nearZ=Math.max(0,g.zEnd-3*g.gap);const cover=(l,r,t,b,x0,y0,k)=>Math.max((x0-l)/(k*bw0*fx),(r-x0)/(k*bw0*(1-fx)),(y0-t)/(k*bh0*fy),(b-y0)/(k*bh0*(1-fy)));let need=Math.max(1,cover(0,g.W,0,g.H,g.W/2,g.H/2,1));const at=c=>{const eyeZ=c-g.P,{cx,cy}=this.aim(c,false);const sP=g.P/Math.max(1,zP-eyeZ),k=g.Dout/g.P*sP;for(const px of offs)for(const py of offs){const ex=px*g.push,ey=py*g.push*.6;const[l,r,t,b]=this.doorClip(eyeZ,cx,cy,ex,ey);if(r<=l||b<=t)continue;need=Math.max(need,cover(l,r,t,b,g.W/2+cx-ex*sP,g.H/2+cy-ey*sP,k));}};for(let i=0;i<=120;i++)at(nearZ*i/120);for(let i=0;i<=480;i++)at(nearZ+(cEnd-nearZ)*i/480);g.bw=bw0*need*1.006;g.bh=g.bw/ar;if(this.photo){// centred by transform, not margins: a new size (the real proportions arrive with the file) moves nothing
+this.photo.style.width=`${g.bw}px`;this.photo.style.height=`${g.bh}px`;}// the sharp picture in the size it has at the end; a touch screen takes at most TOUCH_MAX_PX device pixels
+const endW=Math.ceil(g.bw*(g.Dout/(g.Dout-g.delta)));const dpr=window.devicePixelRatio||1;this.endSizes=`${this.fine?.matches?endW:Math.min(endW,Math.floor(TOUCH_MAX_PX/dpr))}px`;if(this.endSharp&&this.endBig&&this.endSharp.sizes!==this.endSizes){this.endSharp.sizes=this.endSizes;this.decodeEnd();}}/**
+     * The soft and middle stages of the outside picture come early, from a small file (the smallest candidate of the
+     * srcset that is at least 720 wide); the large file from half of the way on, or earlier once the doorway shows the
+     * middle stage larger than it holds (door()).
+     */loadEndSmall(){if(this.endSmall||!this.opt.endSrc)return;this.endSmall=true;const src=smallCandidate(allowedSrcSet(this.opt.endSrcSet),this.opt.endSrc,720);if(!allowedUrl(src)){this.report("outside picture","blocked");this.lostEnd();return;}const img=new Image;img.decoding="async";// read back for the soft stages: Framer's storage answers with CORS (*), the page itself needs none
+img.crossOrigin="anonymous";img.src=src;this.track(img,"outside picture",()=>{if(img.naturalWidth>0&&img.naturalHeight>0){const ar=img.naturalWidth/img.naturalHeight;if(Math.abs(ar-this.endAr)>.01){this.endAr=ar;this.fitPhoto();}}this.outsideReady=this.softCanvas(img,this.endSoft,240,Math.round(240/this.endAr),4.6);this.softCanvas(img,this.endMid,720,Math.round(720/this.endAr),4);if(this.opt.lightAuto)this.deriveLight(img);this.endGone=false;this.endInk();this.render();},()=>this.lostEnd());}/** No picture outside: with the default Ending colour the text turns dark, as on an ending without a picture. */lostEnd(){if(this.outsideReady)return;this.endGone=true;this.endInk();}endInk(){const dark=this.endGone&&this.opt.endInkDefault;if(dark){this.stage.style.setProperty("--hw-ending",ENDING_ON_LIGHT);this.stage.style.setProperty("--hw-ending-line",`color-mix(in srgb, ${ENDING_ON_LIGHT}, transparent 60%)`);}else for(const v of["--hw-ending","--hw-ending-line"])this.stage.style.removeProperty(v);}/** The large outside picture (see loadEndSmall); it shows only once it is decoded (no stall on arrival). */loadEnd(){const img=this.endSharp;if(!img||this.endBig||!this.opt.endSrc)return;this.endBig=true;if(!allowedUrl(this.opt.endSrc)){this.report("outside picture","blocked");this.endFailed=true;this.lostEnd();return;}img.sizes=this.endSizes;const endSet=allowedSrcSet(this.opt.endSrcSet);if(endSet)img.srcset=endSet;img.src=this.opt.endSrc;this.track(img,"outside picture",()=>{if(img.naturalWidth>0&&img.naturalHeight>0){const ar=img.naturalWidth/img.naturalHeight;if(Math.abs(ar-this.endAr)>.01){this.endAr=ar;this.fitPhoto();}}this.endDecoded=true;this.endGone=false;this.endInk();this.render();},()=>{this.endFailed=true;this.lostEnd();});}/** After a new size: the sharp picture shows again only once the new candidate is decoded. */decodeEnd(){const img=this.endSharp;if(!img||this.endFailed||!img.getAttribute("src"))return;this.endDecoded=false;const turn=++this.decodeTurn;const at=img.currentSrc;img.decode().then(()=>{if(this.destroyed||turn!==this.decodeTurn)return;this.endDecoded=true;this.render();},e=>{if(this.destroyed||turn!==this.decodeTurn)return;// the new size picked another file while decoding: decode that one once it is there
+if(!img.complete||img.currentSrc!==at){img.addEventListener("load",()=>this.decodeEnd(),{once:true});return;}if(e instanceof DOMException)this.report("outside picture","broken");else this.report("outside picture","unexpected");});}/** Does the stage stick? If an ancestor clips (Clip Content), it does not: then it follows by transform. */checkSticky(){if(this.canvasMode||this.stickyKnown)return;// decided once, on the first scroll into the section (at the top of the section both look the same)
+const r=this.root.getBoundingClientRect(),s=this.stage.getBoundingClientRect();if(r.top>=-1||r.bottom<=s.height+1)return;this.stickyKnown=true;if(Math.abs(s.top)<=1)return;this.stageFixed=true;this.root.classList.add("hw-follow");}followStage(){const r=this.root.getBoundingClientRect();this.stage.style.transform=`translateY(${clamp(-r.top,0,Math.max(0,r.height-this.stage.clientHeight))}px)`;}// ---------------------------------------------------------- room
+startRoom(){if(this.glState==="ready"||this.glState==="compiling"||!this.canvas)return;// a lost context has no extensions any more: the one from the start brings it back
+if(this.glState==="released"&&this.loseExt){// compiles again on webglcontextrestored; until then no second request
+this.glState="compiling";this.loseExt.restoreContext();return;}const gl=this.canvas.getContext("webgl2",{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:"high-performance"});if(!gl){this.root.classList.add("hw-nogl");this.hooks.note(this.canvasMode?"WebGL 2 is not available here. Visitors see the walk without the room.":null);return;}this.gl=gl;this.loseExt=gl.getExtension("WEBGL_lose_context");this.canvas.addEventListener("webglcontextlost",this.onLost);this.canvas.addEventListener("webglcontextrestored",this.onRestored);this.compile();}/** Compiles and links the room; null if the device refuses (the reason goes to the editor). */program(gl){const sh=(type,src)=>{const s=gl.createShader(type);if(!s)return null;gl.shaderSource(s,src);gl.compileShader(s);return s;};const vs=sh(gl.VERTEX_SHADER,VERT),fs=sh(gl.FRAGMENT_SHADER,FRAG);const pr=gl.createProgram();if(!vs||!fs||!pr){this.failRoom("no shader");return null;}gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);return{pr,fs};}/** After linking: the uniforms, an empty vertex array (the triangle comes from gl_VertexID), ready. */ready(gl,pr,fs){if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){this.failRoom(gl.getShaderInfoLog(fs)||gl.getProgramInfoLog(pr)||"link failed");return false;}gl.useProgram(pr);const u={};for(const k of UNIFORMS)u[k]=gl.getUniformLocation(pr,k);this.u=u;gl.bindVertexArray(gl.createVertexArray());this.glState="ready";return true;}compile(){const gl=this.gl;if(!gl)return;const made=this.program(gl);if(!made)return;const{pr,fs}=made;this.glState="compiling";const ext=gl.getExtension("KHR_parallel_shader_compile");const finish=()=>{if(this.destroyed||!this.gl)return;if(!this.ready(gl,pr,fs))return;this.root.classList.remove("hw-nogl");this.root.classList.add("hw-gl");this.sizeRoom();this.render();};// ask without waiting where the browser compiles in parallel; elsewhere the first question waits
+if(ext){const poll=()=>{if(this.destroyed)return;if(gl.getProgramParameter(pr,ext.COMPLETION_STATUS_KHR))finish();else{const t=window.setTimeout(poll,16);this.timers.add(t);}};poll();}else{const t=window.setTimeout(finish,0);this.timers.add(t);}}failRoom(reason){this.glState="off";this.root.classList.add("hw-nogl");this.hooks.note(`The room could not be drawn (${reason}). Visitors see the walk without the room.`);}dropContext(final){if(!this.gl)return;const ext=this.loseExt;if(final){this.canvas?.removeEventListener("webglcontextlost",this.onLost);this.canvas?.removeEventListener("webglcontextrestored",this.onRestored);if(!this.gl.isContextLost())ext?.loseContext();this.gl=null;this.loseExt=null;this.glState="off";return;}if(this.near||!ext||this.gl.isContextLost())return;this.glState="released";ext.loseContext();}/** In the editor a new picture of the room only after a short quiet (a slider dragged in the panel). */scheduleFrozen(){window.clearTimeout(this.frozenTimer);this.frozenTimer=window.setTimeout(()=>this.drawFrozen(),150);}/**
+     * In the editor: the room drawn once on a fresh canvas, read back right after drawing in the same task (otherwise
+     * the picture is empty), kept as the background of the stage, and the context given back: no live contexts there.
+     */drawFrozen(){if(this.destroyed||!this.g)return;const cv=document.createElement("canvas");const gl=cv.getContext("webgl2",{antialias:false,alpha:false,depth:false,stencil:false});if(!gl){this.root.classList.add("hw-nogl");this.hooks.note("WebGL 2 is not available here. Visitors see the walk without the room.");return;}const made=this.program(gl);if(made&&this.ready(gl,made.pr,made.fs)){this.gl=gl;this.surface=cv;this.sizeRoom();this.render();const url=cv.toDataURL("image/jpeg",.9);this.stage.style.setProperty("--hw-frozen",`url(${url})`);this.root.classList.remove("hw-nogl");this.root.classList.add("hw-frozen");}gl.getExtension("WEBGL_lose_context")?.loseContext();this.gl=null;this.u=null;this.glState="off";this.surface=this.canvas;}sizeRoom(){const cv=this.surface;if(!cv||!this.g)return;const{W,H}=this.g;// one pixel per CSS pixel, at most 2.4 megapixels
+const s=Math.min(1,Math.sqrt(24e5/(W*H)));const w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}this.roomScale=w/W;this.gl?.viewport(0,0,w,h);}drawRoom(vx,vy,ex,ey,c,near){const gl=this.gl,U=this.u,g=this.g,cv=this.surface;if(!gl||!U||this.glState!=="ready"||!cv)return;const lin=hex=>toLinear(hexRgb(hex));gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform1f(U.uScale,this.roomScale);gl.uniform2f(U.uVP,vx,vy);gl.uniform1f(U.uP,g.P);gl.uniform3f(U.uCam,ex,ey,c);gl.uniform3f(U.uRoom,g.xw,g.yc,g.yf);gl.uniform4f(U.uDoor,g.zEnd,g.dw,g.dh,g.T);gl.uniform3fv(U.uWall,lin(ROOM.wall));gl.uniform3fv(U.uFloor,lin(ROOM.floor));gl.uniform3fv(U.uCeil,lin(ROOM.ceil));gl.uniform3fv(U.uHaze,lin(ROOM.haze));gl.uniform3fv(U.uLight,toLinear(this.lightRgb));gl.uniform4f(U.uK,ROOM.amb,ROOM.rad,ROOM.density,ROOM.gloss);gl.uniform4f(U.uF,0,g.gap*.42,ROOM.ao,near);gl.uniform1f(U.uExp,ROOM.ex);gl.drawArrays(gl.TRIANGLES,0,3);}// ---------------------------------------------------------- frame
+setO(c,key,el,v){if(!el)return;const r=Math.round(v*100)/100;if(c[key]===r)return;c[key]=r;el.style.opacity=String(r);}softImg(c,on){if(!c.softImg||c.softImgOn===on)return;c.softImgOn=on;c.softImg.style.display=on?"":"none";}show(c,on){if(c.shown===on)return;c.shown=on;// out of sight: no media, no layer; link and caption stay in the tree for the tab order (FP-3). A frame card keeps
+// its content (the card is transparent and takes no pointer there), so links and buttons in it stay reachable
+if(c.media&&this.opt.cards[c.i]?.kind!=="frame")c.media.style.display=on?"":"none";c.el.style.willChange=on?"transform, opacity":"auto";c.el.style.pointerEvents=on?"auto":"none";if(!on){c.el.style.opacity="0";c.o=0;const g=this.g;c.el.style.transform=`translate3d(${g.vp.x}px, ${g.vp.y}px, 0) scale(${(1/(1+g.far/g.P)/L).toFixed(4)})`;}}render(){if(!this.g||this.destroyed)return;const g=this.g,still=this.calm;const p=this.canvasMode?this.opt.canvasEnd?1:0:this.current;const{c,u,U,after}=this.camera(p);const now=performance.now(),dt=(now-this.lastT)/1e3;this.speed=dt>.25||dt<=0?0:this.speed+(Math.abs(c-this.lastC)/dt-this.speed)*Math.min(1,dt/.08);this.lastC=c;this.lastT=now;const blurAmt=still?0:sstep(2.5*g.gap,9*g.gap,this.speed);const{away0,cx,cy}=this.aim(c,still);// how much of the intro is still there (0 to 1); a caption that does not fit above it waits for it
+const io=1-sstep(.04,.5,away0);const capWait=g.capHide&&this.intro?1-io:1;const ex=still?0:this.ptr.x*g.push,ey=still?0:this.ptr.y*g.push*.6;const near=sstep(.45,1,c/g.zEnd);const focusRange=g.gap*(2.2-1.6*this.opt.focus);const haze=mixRgb(hexRgb(ROOM.haze),this.lightRgb,Math.round(near*40)/40*.22);if(haze!==this.stage.style.getPropertyValue("--hw-haze"))this.stage.style.setProperty("--hw-haze",haze);// the camera stands: then a card without its soft canvas may show the CSS-blurred picture (never on moving layers)
+const camStill=still||Math.abs(this.vel)<1e-4&&Math.abs(this.midVel)<1e-4;for(const cd of this.cards){const dz=cd.i*g.gap-c;if(!cd.requested&&Math.abs(dz)<1.5*g.far)this.request(cd);const nearCut=g.phone?-.42*g.P:-.5*g.P;if(!still&&(dz>g.far||dz<nearCut)){this.show(cd,false);if(cd.rf&&cd.rfShown){cd.rfShown=false;cd.rf.style.display="none";}continue;}this.show(cd,true);let sc,x,y,o,veil,sharp,cap;let dim=still?0:1-cd.lit;if(still){// calm: every card waits at its reading place, one fades into the next
+sc=1;x=cx+cd.X;y=cy+cd.Y;o=1-sstep(.22*g.gap,.58*g.gap,Math.abs(dz));veil=0;sharp=1;cap=o;if(g.phone){// phones: the cards stand in front of the doorway, so they fade over an opaque plate in the colour of
+// the dark wall; the picture fades to dark, never to the light behind it
+const plate=1-sstep(.5*g.gap,.58*g.gap,Math.abs(dz));dim=plate>.001?1-o/plate:0;// the two captions never stand half on top of each other
+cap=plate>.001?sstep(.25,1,o/plate):0;o=plate;}}else{sc=g.P/(g.P+dz);x=cx+(cd.X-ex)*sc;y=cy+(cd.Y-ey)*sc;// on phones a passed card drops away below the frame, so the next one is never seen through it
+if(g.phone&&dz<0)y+=-dz/g.P*g.H*1.15;const farFade=1-sstep(g.far*.7,g.far,dz);const nearFade=g.phone?1-sstep(-.08*g.P,-.34*g.P,dz):1-sstep(-.2*g.P,-.46*g.P,dz);o=farFade*nearFade;veil=Math.pow(clamp((dz-.3*g.gap)/(g.far-.3*g.gap),0,1),.6)*.95;const focusShare=this.opt.focus<.01?1:1-sstep(.06*g.gap,focusRange,Math.abs(dz));// until the soft canvas stands: the blurred picture while the camera stands, sharp while it moves
+if(cd.softReady)sharp=focusShare*(1-.85*blurAmt);else{sharp=camStill?focusShare:1;this.softImg(cd,camStill);}cap=1-sstep(.1*g.gap,.3*g.gap,Math.abs(dz));}cap*=capWait;const tilt=still?0:-cd.side*this.opt.tilt;const turn=tilt?` perspective(${(g.P*L).toFixed(0)}px) rotateY(${tilt.toFixed(2)}deg)`:"";cd.el.style.transform=`translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(sc/L).toFixed(4)})${turn}`;this.setO(cd,"o",cd.el,o);this.setO(cd,"vo",cd.veil,veil);this.setO(cd,"so",cd.sharp,sharp);this.setO(cd,"co",cd.cap,cap);this.setO(cd,"do",cd.dim,dim);const zi=2e4-Math.round(dz/4);if(zi!==cd.zi){cd.zi=zi;cd.el.style.zIndex=String(zi);}// the mirror image in the floor: the card reflected at the floor plane, weaker in the haze
+if(cd.rf){const ro=still||!cd.softReady?0:o*(1-veil*.85)*ROOM.refl*cd.lit*(g.phone?1-.75*(1-clamp(c/g.gap,0,1)):1);if(ro<.004){if(cd.rfShown){cd.rfShown=false;cd.rf.style.display="none";}}else{if(!cd.rfShown){cd.rfShown=true;cd.rf.style.display="";}const yr=cy+(2*g.yf-cd.Y-ey)*sc+(g.phone&&dz<0?-dz/g.P*g.H*1.15:0);cd.rf.style.transform=`translate3d(${x.toFixed(2)}px, ${yr.toFixed(2)}px, 0) scale(${(sc/L).toFixed(4)}, ${(-sc/L).toFixed(4)})${turn}`;this.setO(cd,"ro",cd.rf,ro);cd.rf.style.zIndex=String(2e3-Math.round(dz/10));}}}// the intro stays for the first card, then the eye leaves it: it steps back and goes out of focus
+if(this.intro){const hb=still?0:sstep(.04,.5,away0);this.intro.style.opacity=io.toFixed(3);this.intro.style.transform=still?"":`translate3d(0, ${(-away0*28).toFixed(2)}px, 0)`;this.intro.style.filter=hb>.02&&io>=.05&&!this.canvasMode?`blur(${(hb*6).toFixed(2)}px)`:"";this.intro.style.pointerEvents=io<.05?"none":"";}this.loadEndSmall();if(!this.endBig&&u>U.total*.5-1e-4)this.loadEnd();if(!this.endBig&&(this.canvasMode||still))this.loadEnd();const covered=this.door(c,u,U,after,cx,cy,ex,ey,still,blurAmt);// while the picture outside covers the whole stage the room is neither drawn nor shown: its canvas gives its
+// buffers back (about 90 MB of graphics memory on a 5K screen); it comes back drawn in the same frame
+if(!this.canvasMode&&covered!==this.roomOff){this.roomOff=covered;if(this.canvas)this.canvas.style.display=covered?"none":"";}if(!covered)this.drawRoom(g.W/2+cx,g.H/2+cy,ex,ey,still?0:c,still?0:near);// On Arrive: once, when the way outside is half done going forward; again only after a return
+if(!this.canvasMode){if(!this.arrived&&after>.5){this.arrived=true;this.hooks.arrive();}else if(this.arrived&&u<U.hall)this.arrived=false;}}/** The doorway at the end: an opening in a thick wall with the world outside behind it. Places the outside; true when its picture covers the whole stage (then nothing of the room can be seen). */door(c,u,U,after,cx,cy,ex,ey,still,blurAmt){const g=this.g;const out=this.outside,photo=this.photo;if(!out||!photo)return false;const eyeZ=(still?0:c)-g.P;const zE=g.zEnd,zF=zE+g.T;const txt=sstep(.25,.9,after);// the dark scrim only under light text: on the light of a missing picture it would grey the dark text's ground
+if(this.scrim)this.scrim.style.opacity=(this.endGone&&this.opt.endInkDefault?0:txt).toFixed(3);if(this.endText){this.endText.style.opacity=txt.toFixed(3);this.endText.style.transform=still?"":`translate3d(0, ${((1-txt)*14).toFixed(2)}px, 0)`;this.endText.style.pointerEvents=txt<.05?"none":"auto";}const fx=(this.focusX()-.5)*g.bw;const sharpOk=this.endDecoded?1:0;if(still){// calm: the picture fades in over the hallway at the end
+const o=this.canvasMode?this.opt.canvasEnd?1:0:sstep(U.hall-.6,U.hall+.4,u);photo.style.transform=`translate(-50%, -50%) translate3d(${(-fx).toFixed(2)}px, 0, 0)`;out.style.clipPath="";out.style.opacity=o.toFixed(3);out.style.zIndex="30000";out.style.display=o>0?"block":"none";if(this.glare)this.glare.style.opacity="0";if(this.endSharp)this.endSharp.style.opacity=String(sharpOk);if(this.endMid)this.endMid.style.opacity="1";if(this.expo)this.expo.style.display="none";return this.outsideReady&&o>=.999;}// the picture is the world outside: a plane far behind the doorway that fills the frame once we are through
+const zP=zF+g.Dout;const sP=g.P/Math.max(1,zP-eyeZ);const k=g.Dout/g.P*sP;photo.style.transform=`translate(-50%, -50%) translate3d(${(cx-ex*sP-fx*k).toFixed(2)}px, ${(cy-ey*sP).toFixed(2)}px, 0) scale(${k.toFixed(4)})`;const[l,r,t,b]=this.doorClip(eyeZ,cx,cy,ex,ey);out.style.clipPath=eyeZ>=zF?"":`inset(${t.toFixed(2)}px ${Math.max(0,g.W-r).toFixed(2)}px ${Math.max(0,g.H-b).toFixed(2)}px ${l.toFixed(2)}px)`;const visible=r>l&&b>t;out.style.display=visible?"block":"none";out.style.opacity=visible?"1":"0";out.style.zIndex=String(2e4-Math.round((zE-c)/4));// dimmed from afar, the shapes outside can be made out; bright for a moment on the way out, then the eye settles
+const dzDoor=zE-c;const rise=sstep(zE,zF,eyeZ);const bump=Math.exp(-(((eyeZ-zF)/(g.T*.6))**2));const settle=smoother(clamp(after/.45,0,1));const approach=.14+.18*sstep(.6*g.gap,6*g.gap,dzDoor);if(this.glare)this.glare.style.opacity=(Math.max(approach*(1-rise),.32*bump)*(1-settle)).toFixed(3);const fo=bump*(1-settle)*ROOM.flash;if(this.expo){this.expo.style.display=fo>.004?"block":"none";this.expo.style.opacity=fo.toFixed(3);}// the eye focuses slowly on the way: from very soft far away over a middle blur to sharp
+const fb=this.opt.focus<.01?0:.9*Math.pow(sstep(.4*g.gap,(2+6*this.opt.focus)*g.gap,Math.max(0,dzDoor)),.85);// the middle stage (720 wide) grows large in the doorway sooner with few cards: then the large file comes early
+if(!this.endBig&&fb<.8&&g.bw*k*(window.devicePixelRatio||1)>900)this.loadEnd();if(this.endMid)this.endMid.style.opacity=(1-sstep(.45,1,fb)).toFixed(3);if(this.endSharp)this.endSharp.style.opacity=((1-sstep(0,.55,fb))*(1-.6*blurAmt)*sharpOk).toFixed(3);// through the doorway the picture fills the frame (fitPhoto), its soft stage underneath is opaque
+return this.outsideReady&&visible&&eyeZ>=zF;}// ---------------------------------------------------------- rides and focus
+/**
+     * A ride to a place on the page: it pulls away slowly, travels, brakes softly; any input takes over at once.
+     * It only runs after the visitor's own action (a pointer click on a link to a section of this page, or keyboard focus
+     * on a card in the sticky stage, which keyboard users could not see otherwise), like the browser's own anchor jump: it
+     * moves the page's scroll position and writes nothing outside the component (FP-16). A link opened from the keyboard
+     * keeps the browser's own jump, so the next Tab starts at the target.
+     */rideTo(toY,done){stopRide();const from=window.scrollY,dist=toY-from;if(Math.abs(dist)<2||this.calm){window.scrollTo({top:toY,behavior:"instant"});done?.();return;}const D=Math.abs(dist),sign=Math.sign(dist);const tr=1.1;let vc=1.3*window.innerHeight;if(D<vc*tr)vc=D/tr;const tc=D/vc-tr,dur=(2*tr+tc)*1e3;const ramp=t=>vc*(t/2-tr/(2*Math.PI)*Math.sin(Math.PI*t/tr));const pos=t=>t<tr?ramp(t):t<tr+tc?vc*(tr/2+(t-tr)):D-ramp(2*tr+tc-t);const t0=performance.now();rideOwner=this;for(const ev of RIDE_STOP)window.addEventListener(ev,stopRide,{passive:true});const step=now=>{const t=Math.min(1,(now-t0)/dur);window.scrollTo({top:from+sign*pos(t*(dur/1e3)),behavior:"instant"});if(t<1)rideFrame=requestAnimationFrame(step);else{stopRide();done?.();}};rideFrame=requestAnimationFrame(step);}/** The page position where card i stands at the reading place (or the start, or the arrival outside). */scrollFor(i){const r=this.root.getBoundingClientRect();const top=r.top+window.scrollY;const range=Math.max(1,r.height-this.g.H-this.rest());const U=this.units();const p=i==="start"?0:i==="end"?1:clamp(i/U.total,0,1);return top+p*range;}focusCard(i){if(this.canvasMode)return;this.rideTo(this.scrollFor(i));}constructor(root,opt,hooks,canvasMode){_define_property(this,"root",void 0);_define_property(this,"stage",void 0);_define_property(this,"hooks",void 0);_define_property(this,"opt",void 0);_define_property(this,"g",void 0);_define_property(this,"cards",[]);_define_property(this,"intro",void 0);_define_property(this,"photo",void 0);_define_property(this,"outside",void 0);_define_property(this,"endSharp",void 0);_define_property(this,"endSoft",void 0);_define_property(this,"endMid",void 0);_define_property(this,"glare",void 0);_define_property(this,"scrim",void 0);_define_property(this,"endText",void 0);_define_property(this,"expo",void 0);_define_property(this,"canvas",void 0);/** where the room is drawn: the canvas on the page, or in the editor a fresh one for each picture */_define_property(this,"surface",null);_define_property(this,"frozenTimer",0);_define_property(this,"loseExt",null);_define_property(this,"gl",null);_define_property(this,"u",null);_define_property(this,"roomScale",1);_define_property(this,"glState","off");_define_property(this,"endAr",1.5);_define_property(this,"endBig",false);_define_property(this,"endSmall",false);_define_property(this,"endDecoded",false);_define_property(this,"endFailed",false);/** the picture outside did not come (no soft stage either): the ending text sits on the light */_define_property(this,"endGone",false);/** the outside shows a picture (at least its soft stages): only then may it hide the room */_define_property(this,"outsideReady",false);_define_property(this,"roomOff",false);_define_property(this,"decodeTurn",0);_define_property(this,"endSizes","");// the walk
+_define_property(this,"target",0);_define_property(this,"current",0);_define_property(this,"vel",0);_define_property(this,"mid",0);_define_property(this,"midVel",0);_define_property(this,"ptr",{x:0,y:0,tx:0,ty:0});_define_property(this,"raf",0);_define_property(this,"last",0);_define_property(this,"lastC",0);_define_property(this,"lastT",0);_define_property(this,"speed",0);_define_property(this,"near",false);_define_property(this,"calm",false);_define_property(this,"arrived",false);_define_property(this,"destroyed",false);_define_property(this,"stageFixed",false);_define_property(this,"stickyKnown",false);_define_property(this,"rootH",0);_define_property(this,"ro",null);_define_property(this,"io",null);_define_property(this,"ioFar",null);_define_property(this,"mq",null);_define_property(this,"mqScheme",null);_define_property(this,"fine",null);_define_property(this,"releaseTimer",0);_define_property(this,"lightRgb",hexRgb(ROOM.light));_define_property(this,"derivedLight",null);_define_property(this,"timers",new Set);_define_property(this,"canvasMode",void 0);// ---------------------------------------------------------- events
+_define_property(this,"onMotion",()=>{this.calm=!!this.mq?.matches;this.render();});_define_property(this,"onScheme",()=>{this.readLight();this.render();});_define_property(this,"onIntersect",entries=>{const e=entries[entries.length-1];this.near=e.isIntersecting;if(this.near){subscribeScroll(this.onScroll);this.startRoom();this.target=this.progress();this.kick();window.clearTimeout(this.releaseTimer);}else unsubscribeScroll(this.onScroll);});_define_property(this,"onFar",entries=>{const e=entries[entries.length-1];window.clearTimeout(this.releaseTimer);// from the second live instance on, one more than three stage heights away gives its context back after 2 s
+if(!e.isIntersecting&&live.size>1)this.releaseTimer=window.setTimeout(()=>this.dropContext(false),2e3);});_define_property(this,"onScroll",()=>{this.checkSticky();if(this.stageFixed)this.followStage();this.target=this.progress();this.kick();});_define_property(this,"onPointer",e=>{if(this.calm||!this.fine?.matches)return;const r=this.stage.getBoundingClientRect();if(r.width<=0||r.height<=0)return;this.ptr.tx=clamp(((e.clientX-r.left)/r.width-.5)*2,-1,1);this.ptr.ty=clamp(((e.clientY-r.top)/r.height-.5)*2,-1,1);this.kick();});_define_property(this,"onPointerLeave",()=>{this.ptr.tx=0;this.ptr.ty=0;this.kick();});/** Two critically damped springs one after the other: the speed builds up and fades out without a jolt. */_define_property(this,"tick",now=>{this.raf=0;try{const dt=Math.min(.05,Math.max(.001,(now-this.last)/1e3));this.last=now;const steps=Math.ceil(dt/.008),h=dt/steps,w0=6.5;for(let i=0;i<steps;i++){const a1=w0*w0*(this.target-this.mid)-2*w0*this.midVel;this.midVel+=a1*h;this.mid+=this.midVel*h;const a2=w0*w0*(this.mid-this.current)-2*w0*this.vel;this.vel+=a2*h;this.current+=this.vel*h;}if(Math.abs(this.target-this.current)<2e-5&&Math.abs(this.vel)<2e-4&&Math.abs(this.target-this.mid)<2e-5&&Math.abs(this.midVel)<2e-4){this.current=this.mid=this.target;this.vel=this.midVel=0;}const pt=1-Math.exp(-dt/.28);this.ptr.x+=(this.ptr.tx-this.ptr.x)*pt;this.ptr.y+=(this.ptr.ty-this.ptr.y)*pt;const pDone=Math.abs(this.ptr.tx-this.ptr.x)<5e-4&&Math.abs(this.ptr.ty-this.ptr.y)<5e-4;this.render();if(this.current!==this.target||this.vel!==0||this.midVel!==0||!pDone)this.raf=requestAnimationFrame(this.tick);}catch(e){// an unexpected fault stops the walk; visitors keep the still, the editor names the reason (FP-8)
+this.hooks.note(`The hallway stopped (${e instanceof Error?e.message:"unknown error"}).`);}});_define_property(this,"onLost",e=>{e.preventDefault();this.glState=this.glState==="released"?"released":"lost";this.u=null;this.root.classList.remove("hw-gl");});_define_property(this,"onRestored",()=>{this.glState="off";this.compile();});this.root=root;this.stage=root.querySelector(".hw-stage");this.hooks=hooks;this.opt=opt;this.canvasMode=canvasMode;this.intro=root.querySelector(".hw-intro");this.photo=root.querySelector(".hw-photo");this.outside=root.querySelector(".hw-out");this.endSharp=root.querySelector(".hw-end-sharp");this.endSoft=root.querySelector(".hw-end-soft");this.endMid=root.querySelector(".hw-end-mid");this.glare=root.querySelector(".hw-glare");this.scrim=root.querySelector(".hw-scrim");this.endText=root.querySelector(".hw-end-text");this.expo=root.querySelector(".hw-expo");this.canvas=root.querySelector(".hw-room");this.surface=this.canvas;this.collectCards();this.readLight();this.fine=window.matchMedia("(hover: hover) and (pointer: fine)");this.ro=new ResizeObserver(()=>this.measure());this.ro.observe(root);this.ro.observe(this.stage);// the intro too: a web font that arrives later makes it taller, and the cards above it make room
+if(this.intro)this.ro.observe(this.intro);if(canvasMode){// the editor: no loop and no listeners besides the ResizeObserver; the start in perspective, not calm
+this.measure();return;}this.mq=window.matchMedia("(prefers-reduced-motion: reduce)");this.calm=this.mq.matches;this.mq.addEventListener("change",this.onMotion);this.mqScheme=window.matchMedia("(prefers-color-scheme: dark)");this.mqScheme.addEventListener("change",this.onScheme);live.add(this);// the room is made when the hallway comes within one stage height of the view
+this.io=new IntersectionObserver(this.onIntersect,{rootMargin:"100% 0px 100% 0px"});this.io.observe(root);// a second, wider watch only decides when a far instance may give its context back
+this.ioFar=new IntersectionObserver(this.onFar,{rootMargin:"300% 0px 300% 0px"});this.ioFar.observe(root);root.addEventListener("pointermove",this.onPointer,{passive:true});root.addEventListener("pointerleave",this.onPointerLeave,{passive:true});this.measure();}}// ------------------------------------------------------------------ stylesheet
+// One constant, no characters React escapes in text, every rule under the root class (hw-*). The calm surface where the
+// room cannot be drawn uses the mean colours of the first picture of the room (#060605 top, #0A0807 middle, #070605
+// walls, #050504 floor).
+const CSS=`
+.hw-root { position: relative; isolation: isolate; background: #050504; color: #ECE8E1; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.hw-root .hw-stage { position: sticky; top: 0; height: 100vh; max-height: 100%; overflow: hidden; contain: layout paint style; container-type: size; container-name: hw; background: radial-gradient(60% 70% at 52% 46%, #0A0807 0%, #070605 70%), linear-gradient(#060605, #050504); }
+@supports (height: 100svh) { .hw-root .hw-stage { height: 100svh; } }
+@supports (overflow: clip) { .hw-root .hw-stage { overflow: clip; } }
+.hw-root.hw-follow .hw-stage { position: absolute; left: 0; right: 0; top: 0; }
+.hw-root.hw-incanvas { background: #070605; container-type: inline-size; container-name: hwbox; }
+.hw-root.hw-incanvas .hw-stage { position: relative; width: 100%; height: auto; aspect-ratio: 1.6; max-height: 100%; }
+@container hwbox (max-width: 639.98px) { .hw-root.hw-incanvas .hw-stage { aspect-ratio: 390 / 844; } }
+.hw-root .hw-room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.hw-root.hw-gl .hw-room { opacity: 1; }
+.hw-root.hw-gl .hw-stage { background: #050504; }
+.hw-root.hw-frozen .hw-room { display: none; }
+.hw-root.hw-frozen .hw-stage { background-image: var(--hw-frozen); background-size: cover; }
+.hw-root .hw-refl { position: absolute; inset: 0; pointer-events: none; }
+.hw-root .hw-cards { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.hw-root .hw-cards { --hw-cw: min(clamp(230px, 20cqw, 330px), max(150px, calc((100cqh - 144px) * 0.5))); --hw-P: clamp(850px, 130cqh, 1350px); --hw-spx: min(calc(25cqw * var(--hw-spread, 1)), calc(50cqw - var(--hw-cw) / 2 - 28px)); }
+.hw-root .hw-card { position: absolute; left: 50%; top: 50%; width: var(--hw-lw, calc(var(--hw-cw, 330px) * 1.6)); height: var(--hw-lh, calc(var(--hw-cw, 330px) * 2)); margin: calc(var(--hw-lh, calc(var(--hw-cw, 330px) * 2)) / -2) 0 0 calc(var(--hw-lw, calc(var(--hw-cw, 330px) * 1.6)) / -2); transform-origin: 50% 50%; backface-visibility: hidden; }
+.hw-root .hw-card.hw-start { transform: translate3d(calc(var(--hw-cx0, 2cqw) + var(--i-side) * var(--hw-spx) * var(--i-s)), calc(-3cqh + var(--i-y) * 100cqh * var(--i-s)), 0) scale(calc(var(--i-s) / 1.6)) perspective(calc(var(--hw-P) * 1.6)) rotateY(calc(var(--i-side) * var(--hw-tilt, 12) * -1deg)); }
+.hw-root .hw-cards .hw-card:first-child { --hw-spx: min(calc(25cqw * var(--hw-spread, 1)), calc(50cqw - var(--hw-cw) / 2 - 28px), max(0px, calc(50cqw - var(--hw-cw) / 2 - 24px - var(--hw-cx0, 2cqw)))); }
+.hw-root .hw-card.hw-park { opacity: 0; pointer-events: none; transform: translate3d(2cqw, -3cqh, 0) scale(0.1); }
+.hw-root .hw-card a.hw-link, .hw-root .hw-card .hw-plain { position: absolute; inset: 0; display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.hw-root .hw-media { position: absolute; inset: 0; overflow: hidden; border-radius: var(--hw-r, 4.8px); background: #070605; box-shadow: var(--hw-shadow); }
+.hw-root img:not([src]) { visibility: hidden; }
+.hw-root .hw-media img, .hw-root .hw-media canvas, .hw-root .hw-rf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hw-root .hw-soft, .hw-root .hw-soft-img { transform: scale(1.04); }
+.hw-root .hw-soft-img { filter: blur(calc(var(--hw-lw, calc(var(--hw-cw, 330px) * 1.6)) * 0.023)); transform: scale(1.14); }
+.hw-root .hw-veil { position: absolute; inset: -1px; background: var(--hw-haze, #0E0C0A); opacity: 0; pointer-events: none; }
+.hw-root .hw-dim { position: absolute; inset: -1px; background: #000; opacity: 0; pointer-events: none; }
+.hw-root .hw-frame { position: absolute; left: 0; top: 0; width: calc(100% / 1.6); height: calc(100% / 1.6); transform: scale(1.6); transform-origin: 0 0; }
+.hw-root .hw-cap { position: absolute; left: 0; top: calc(100% + var(--hw-k, 1.6) * 10px); width: 100%; pointer-events: none; }
+.hw-root .hw-ct { opacity: 0; }
+.hw-root .hw-cap span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-root .hw-cap .hw-t { font-weight: 500; letter-spacing: -0.005em; line-height: 1.25; }
+.hw-root .hw-cap .hw-m { margin-top: calc(var(--hw-k, 1.6) * 3px); line-height: 1.25; }
+.hw-root .hw-card a.hw-link:focus { outline: none; }
+.hw-root .hw-card a.hw-link:focus-visible .hw-media { outline: 3.2px solid var(--hw-ink); outline-offset: 3.2px; box-shadow: 0 0 0 9.6px #050504; }
+.hw-root .hw-rf { position: absolute; left: 50%; top: 50%; width: var(--hw-lw, 528px); height: var(--hw-lh, 660px); margin: calc(var(--hw-lh, 660px) / -2) 0 0 calc(var(--hw-lw, 528px) / -2); overflow: hidden; border-radius: var(--hw-r, 4.8px); -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0) 64%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0) 64%); }
+.hw-root .hw-intro { position: absolute; z-index: 40000; left: max(48px, 5.5cqw); bottom: 13cqh; width: min(34cqw, 520px); color: var(--hw-intro); }
+.hw-root .hw-intro h2 { margin: 0; font-size: var(--hw-h1); overflow-wrap: break-word; }
+.hw-root .hw-intro .hw-p { font-size: var(--hw-p1); }
+.hw-root .hw-end-text .hw-eh { font-size: var(--hw-h2); }
+.hw-root .hw-end-text .hw-ep { font-size: var(--hw-p2); max-width: 44ch; }
+.hw-root .hw-intro p { margin: 22px 0 0; max-width: 36ch; color: var(--hw-intro-soft); }
+.hw-root .hw-go { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px 26px; }
+.hw-root .hw-go a, .hw-root .hw-end-text a { color: inherit; text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid var(--hw-line); }
+.hw-root .hw-go .hw-lab { padding-bottom: 3px; border-bottom: 1px solid transparent; }
+.hw-root .hw-go a:focus-visible, .hw-root .hw-end-text a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.hw-root .hw-out { position: absolute; inset: 0; display: none; }
+.hw-root .hw-photo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transform-origin: 50% 50%; will-change: transform; }
+.hw-root .hw-photo img, .hw-root .hw-photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hw-root .hw-end-soft { transform: scale(1.04); }
+.hw-root .hw-glare { position: absolute; inset: -1px; background: var(--hw-light); opacity: 0; }
+.hw-root .hw-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 9, 8, 0.62), rgba(10, 9, 8, 0.18) 38%, rgba(10, 9, 8, 0) 60%); opacity: 0; }
+.hw-root .hw-end-text { position: absolute; z-index: 30000; left: max(48px, 5.5cqw); right: max(48px, 5.5cqw); bottom: 10cqh; color: var(--hw-ending); opacity: 0; pointer-events: none; }
+.hw-root .hw-end-text h2 { margin: 0; overflow-wrap: break-word; }
+.hw-root .hw-end-text p { margin: 16px 0 0; }
+.hw-root .hw-end-text a { display: inline-block; margin-top: 22px; border-bottom-color: var(--hw-ending-line); }
+.hw-root .hw-end-text .hw-lab { display: inline-block; margin-top: 22px; }
+.hw-root .hw-expo { position: absolute; inset: 0; z-index: 45000; display: none; background: var(--hw-light); opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.hw-root .hw-veil, .hw-root .hw-sharp, .hw-root .hw-dim, .hw-root .hw-ct, .hw-root .hw-glare, .hw-root .hw-end-mid, .hw-root .hw-end-sharp { will-change: opacity; }
+.hw-root .hw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hw-root .hw-note { position: absolute; left: 8px; bottom: 8px; z-index: 50000; max-width: calc(100% - 16px); padding: 6px 10px; border-radius: 4px; background: rgba(255, 255, 255, 0.94); color: rgb(28, 27, 25); box-shadow: 0 0 0 1px rgba(28, 27, 25, 0.16); font: 13px/18px system-ui, sans-serif; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .hw-root .hw-card a.hw-link .hw-sharp { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); } .hw-root .hw-card a.hw-link:hover .hw-sharp { transform: scale(1.035); } }
+@container hw (max-width: 759px) {
+  .hw-root .hw-end-text .hw-ep { font-size: var(--hw-p-phone); }
+  .hw-root .hw-end-text .hw-eh { font-size: var(--hw-h2-phone); }
+  .hw-root .hw-end-text { left: 20px; right: 20px; bottom: 32px; }
+}
+@container hw (max-width: 639.98px) {
+  .hw-root .hw-intro { left: 20px; right: 20px; width: auto; bottom: max(28px, 4.5cqh); }
+  .hw-root .hw-intro h2 { font-size: var(--hw-h1-phone); line-height: var(--hw-h1-lh-phone) !important; letter-spacing: var(--hw-h1-ls-phone) !important; }
+  .hw-root .hw-intro .hw-p { font-size: var(--hw-p-phone); }
+  .hw-root .hw-intro p { margin-top: 12px; }
+  .hw-root .hw-go { margin-top: 16px; }
+  .hw-root .hw-intro h2 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .hw-root .hw-intro p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .hw-root .hw-cards { --hw-tmin: 24px; --hw-mmin: 22.4px; --hw-ih: var(--hw-introh, 0px); --hw-cw: clamp(120px, min(64cqw, calc((100cqh - var(--hw-ih) - max(28px, 4.5cqh) - 116px) * 0.688), calc((100cqh - var(--hw-ih) - max(28px, 4.5cqh) - 114px - var(--hw-caph, 36px)) * 0.8)), 64cqw); --hw-P: clamp(680px, 105cqh, 1000px); --hw-yp: min(calc((28px - var(--hw-ih) - max(28px, 4.5cqh)) / 2 + 10px), calc(50cqh - var(--hw-ih) - max(28px, 4.5cqh) - 42px - var(--hw-caph, 36px) - var(--hw-cw) * 0.625)); }
+  .hw-root .hw-card.hw-start { transform: translate3d(calc(var(--i-side) * 7.5cqw * var(--hw-spread, 1) * var(--i-sp)), calc(-22cqh + (var(--hw-yp) + var(--i-yp) * 50cqh + 22cqh) * var(--i-sp)), 0) scale(calc(var(--i-sp) / 1.6)) perspective(calc(var(--hw-P) * 1.6)) rotateY(calc(var(--i-side) * var(--hw-tilt, 12) * -1deg)); }
+}
+@container hw (max-width: 374.98px) { .hw-root .hw-cards { --hw-ih: var(--hw-introh-n, var(--hw-introh, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .hw-root .hw-card a.hw-link .hw-sharp { transition: none; } }
+`;// ------------------------------------------------------------------ component
+/**
+ * @framerSupportedLayoutWidth fixed
+ * @framerSupportedLayoutHeight fixed
+ * @framerIntrinsicWidth 1440
+ * @framerIntrinsicHeight 5400
+ * @framerDisableUnlink
+ */export default function Hallway(props){const{cards:cardsProp=DEMO_CARD_LIST,frames,onArrive,onCardClick,intro:introProp,ending:endingProp,motion,layout,fonts,colors,styling,style}=props;const isStatic=useIsStaticRenderer();const inCanvas=RenderTarget.current()===RenderTarget.canvas;const[mounted,setMounted]=useState(false);const[note,setNote]=useState(null);const[short,setShort]=useState(false);const rootRef=useRef(null);const hallRef=useRef(null);const hooksRef=useRef({onArrive,onCardClick});hooksRef.current={onArrive,onCardClick};const uid=`hw${useId().replace(/[^a-zA-Z0-9]/g,"")}`;// ---- the model from the panel
+const frameList=useMemo(()=>Children.toArray(frames),[frames]);const cards=useMemo(()=>{const list=Array.isArray(cardsProp)?cardsProp.slice(0,MAX_CARDS):[];return list.map((c,i)=>{const card=c&&typeof c==="object"?c:{};const title=str(card.title);const demo=DEMO_CARDS[i];const own=card.image&&typeof card.image.src==="string"&&card.image.src?card.image:null;// a demo picture only while the card has no picture of its own and still carries the demo title
+const image=own||(demo&&title===demo.title&&demo.image.src?demo.image:null);const frameNo=Math.round(num(card.frame,0));const frame=frameNo>0&&frameNo<=frameList.length?frameList[frameNo-1]:null;const link=frame?"":str(card.link);const noFrame=frameNo>0&&!frame?frameNo:0;return{i,title:title||`Card ${i+1}`,meta:str(card.meta),link,image,frame,noFrame,alt:frame?"":str(image?.alt)};});},[cardsProp,frameList]);const intro={...DEMO_INTRO,...introProp&&typeof introProp==="object"?introProp:{}};const hasIntro=!!(str(intro.heading)||str(intro.text)||str(intro.label1)||str(intro.label2));const ending=endingProp&&typeof endingProp==="object"?endingProp:{};const endTitle=str(ending.title??DEMO_ENDING.title);const ownEnd=ending.image&&typeof ending.image.src==="string"&&ending.image.src?ending.image:null;const endImage=ownEnd||(endTitle===DEMO_ENDING.title&&DEMO_ENDING.image.src?DEMO_ENDING.image:null);const endAlt=str(endImage?.alt);const shiftIn=clamp(num(ending.shift,0),-20,20);const shift=!ownEnd&&endImage?clamp(shiftIn+DEMO_ENDING.shift,-30,20):shiftIn;const mo=motion&&typeof motion==="object"?motion:{};const lay=layout&&typeof layout==="object"?layout:{};const col=colors&&typeof colors==="object"?colors:{};const sty=styling&&typeof styling==="object"?styling:{};const light=cssColor(col.light,ROOM.light);const introInk=cssColor(col.intro,INK);const capInk=cssColor(col.captions,INK);const endInk=cssColor(col.ending,ENDING_INK);const endOnLight=!endImage&&sameRgb(endInk,ENDING_INK);const radius=radiusPx(sty.radius);const options={cards:cards.map(c=>({kind:c.frame?"frame":c.image?"picture":"plain",src:c.image?.src||"",srcSet:c.image?.srcSet||"",alt:"",hasLink:!!c.link})),endSrc:endImage?.src||"",endSrcSet:endImage?.srcSet||"",shift,focus:clamp(num(mo.focus,70),0,100)/100,parallax:clamp(num(mo.parallax,35),0,100)/100,spread:clamp(num(lay.spread,100),50,150)/100,tilt:clamp(num(lay.tilt,12),0,30),light,lightAuto:cssColor(col.light,"")==="",canvasEnd:mo.canvas==="end",hasIntro,endInkDefault:sameRgb(endInk,ENDING_INK)};const optionsRef=useRef(options);optionsRef.current=options;const optionsKey=[options.cards.map(c=>`${c.kind}|${c.src}|${c.hasLink?1:0}`).join(","),options.endSrc,options.shift,options.focus,options.parallax,options.spread,options.tilt,options.light,options.lightAuto?1:0,options.canvasEnd?1:0,options.hasIntro?1:0,options.endInkDefault?1:0].join(";");useEffect(()=>setMounted(true),[]);// the engine lives while the instance does; it is made after the first paint, in the browser only
+const liveRun=mounted&&(!isStatic||inCanvas);useBrowserLayoutEffect(()=>{const root=rootRef.current;if(!liveRun||!root)return;const hall=new Hall(root,optionsRef.current,{note:r=>setNote(r),arrive:()=>hooksRef.current.onArrive?.(),short:on=>setShort(on)},inCanvas);hallRef.current=hall;return()=>{hall.destroy();hallRef.current=null;};},[liveRun,inCanvas]);useEffect(()=>{hallRef.current?.update(optionsRef.current);},[optionsKey]);// ---- links: a section on the same page is reached by a ride after a pointer click; from the keyboard (a click with
+// detail 0) the browser jumps itself and moves the Tab order there. Any other address navigates as usual. The target
+// is read by its id only (the address the buyer set), nothing outside the component is changed (FP-16)
+const go=(href,e)=>{if(!href||typeof location==="undefined"||e.detail===0)return;let url;try{url=new URL(href,location.href);}catch(err){if(err instanceof TypeError)return;throw err;}const id=url.hash?decodeURIComponent(url.hash.slice(1)):"";if(url.origin===location.origin&&url.pathname===location.pathname&&url.search===location.search&&id){const target=document.getElementById(id);const hall=hallRef.current;if(target&&hall){e.preventDefault();const r=target.getBoundingClientRect();hall.rideTo(window.scrollY+r.top-Math.max(0,(window.innerHeight-r.height)/2));}}};/** A label is a link only with a usable address; without one it stays text (no underline, no tab stop). */const hasHref=href=>!!href&&!/^\s*(javascript|vbscript):/i.test(href);const linkProps=href=>{let external=false;// known only in the browser: switched after the mount, so server and first render agree
+if(mounted&&href){try{external=new URL(href,location.href).origin!==location.origin;}catch(err){if(!(err instanceof TypeError))throw err;}}// without an address (or with a script address) the label stays text: no tab stop, no jump to the top
+if(!href||/^\s*(javascript|vbscript):/i.test(href))return{};return external?{href,target:"_blank",rel:"noopener"}:{href};};// a ride on keyboard focus only: a click focuses too, and the page must not move under the pointer
+const rideOnFocus=where=>e=>{if(e.target instanceof Element&&byKeyboard(e.target))hallRef.current?.focusCard(where);};// ---- type: sizes follow the stage (cqw), the control size is the upper limit
+const hf=fonts?.heading,tf=fonts?.text;const r=fontSizePx(hf,64)/64,t=fontSizePx(tf,17)/17;const headingFont=fontStyle(hf,{weight:500,lineHeight:.98,letterSpacing:"-0.038em"});const textFont=fontStyle(tf,{weight:400,lineHeight:1.45,letterSpacing:"0em"});// phones: the intro title a little tighter in leading and spacing (+0.04, +0.004em), like the reference
+const headLh=parseFloat(String(headingFont.lineHeight)),headLs=parseFloat(String(headingFont.letterSpacing));const headPhoneLh=Number.isFinite(headLh)?String(round2(headLh+.04)):"normal";const headPhoneLs=Number.isFinite(headLs)?`${Math.round((headLs+.004)*1e3)/1e3}em`:"normal";const size=(min,fluid,max)=>`max(11px, clamp(${round2(min)}px, ${round2(fluid)}cqw, ${round2(max)}px))`;const vars={"--hw-r":`${round2(radius*L)}px`,"--hw-spread":String(options.spread),"--hw-tilt":String(options.tilt),"--hw-cx0":hasIntro?"13.5cqw":"2cqw","--hw-introh":`${hasIntro?introHeightPhone(str(intro.heading),str(intro.text),!!(str(intro.label1)||str(intro.label2)),r,t):0}px`,// stages under 375 wide: a narrower text column, so more lines
+"--hw-introh-n":`${hasIntro?introHeightPhone(str(intro.heading),str(intro.text),!!(str(intro.label1)||str(intro.label2)),r,t,320):0}px`,// caption height for the start on phones, where titles stay at least 15 px and the second line 14 px (so about
+// 12 px at a hold, Jan and Konsti 29.10.2026); the engine measures it later; without an intro the limit is off
+"--hw-caph":hasIntro?`${round2(Math.max(15,14*t)*1.25+(cards.some(c=>c.meta)?3+Math.max(14,12.5*t)*1.25:0))}px`:"-9999px","--hw-h1":size(36*r,4.1*r,64*r),"--hw-h1-phone":`${round2(Math.max(11,34*r))}px`,"--hw-p1":size(15*t,1.1*t,17*t),"--hw-h2":size(40*r,5.6*r,88*r),"--hw-h2-phone":`${round2(Math.max(11,40*r))}px`,"--hw-p2":size(15*t,1.2*t,18*t),"--hw-p-phone":`${round2(Math.max(11,15*t))}px`,"--hw-h1-lh-phone":headPhoneLh,"--hw-h1-ls-phone":headPhoneLs,"--hw-k":String(L),"--hw-shadow":shadowCss(sty.shadow),"--hw-ink":capInk,"--hw-intro":introInk,"--hw-intro-soft":`color-mix(in srgb, ${introInk}, transparent 30%)`,"--hw-line":`color-mix(in srgb, ${introInk}, transparent 87%)`,"--hw-light":light,"--hw-ending":endOnLight?ENDING_ON_LIGHT:endInk,"--hw-ending-line":`color-mix(in srgb, ${endOnLight?ENDING_ON_LIGHT:endInk}, transparent 60%)`};const n=cards.length;// editor hints: a load error first, then what keeps the hallway from working
+// a card that asks for a frame Frames does not have falls back to its picture (or plain surface), named here
+const lost=cards.find(c=>c.noFrame>0);const hint=!inCanvas?null:note||(n===0?"No cards yet: add up to 12 under Cards.":lost?`Card ${lost.i+1}: Frames has no frame ${lost.noFrame}.`:short?`Set the height to about ${350+40*Math.max(MIN_HALL,n)}vh for the walk.`:null);return /*#__PURE__*/_jsxs("section",{ref:rootRef,id:"associate-program",className:`hw-root ${uid}${inCanvas?" hw-incanvas":""}`,"aria-label":str(intro.heading)||"Gallery",style:{...style,...vars},children:[/*#__PURE__*/_jsx("style",{dangerouslySetInnerHTML:{__html:CSS}}),/*#__PURE__*/_jsxs("div",{className:"hw-stage",children:[/*#__PURE__*/_jsx("canvas",{className:"hw-room","aria-hidden":"true"}),/*#__PURE__*/_jsx("div",{className:"hw-refl","aria-hidden":"true",children:cards.map(c=>c.image&&!c.frame?/*#__PURE__*/_jsx("div",{className:"hw-rf","data-i":c.i,style:{display:"none"},children:/*#__PURE__*/_jsx("img",{alt:"",decoding:"async",draggable:false})},c.i):null)}),/*#__PURE__*/_jsxs("div",{className:"hw-out",children:[/*#__PURE__*/_jsxs("div",{className:"hw-photo","aria-hidden":"true",children:[/*#__PURE__*/_jsx("canvas",{className:"hw-end-soft"}),/*#__PURE__*/_jsx("canvas",{className:"hw-end-mid"}),/*#__PURE__*/_jsx("img",{className:"hw-end-sharp",alt:endImage?.alt||"",decoding:"async",style:{opacity:0}}),/*#__PURE__*/_jsx("div",{className:"hw-glare"})]}),/*#__PURE__*/_jsx("div",{className:"hw-scrim","aria-hidden":"true"})]}),hasIntro?/*#__PURE__*/_jsxs("div",{className:"hw-intro",children:[str(intro.heading)?/*#__PURE__*/_jsx("h2",{className:"hw-h",style:headingFont,children:intro.heading}):null,str(intro.text)?/*#__PURE__*/_jsx("p",{className:"hw-p",style:textFont,children:intro.text}):null,str(intro.label1)||str(intro.label2)?/*#__PURE__*/_jsxs("div",{className:"hw-go",style:{...textFont,fontSize:15*t,fontWeight:500},children:[str(intro.label1)?hasHref(str(intro.link1))?/*#__PURE__*/_jsx("a",{...linkProps(str(intro.link1)),onFocus:rideOnFocus("start"),onClick:e=>go(str(intro.link1),e),children:intro.label1}):/*#__PURE__*/_jsx("span",{className:"hw-lab",children:intro.label1}):null,str(intro.label2)?hasHref(str(intro.link2))?/*#__PURE__*/_jsx("a",{...linkProps(str(intro.link2)),onFocus:rideOnFocus("start"),onClick:e=>go(str(intro.link2),e),children:intro.label2}):/*#__PURE__*/_jsx("span",{className:"hw-lab",children:intro.label2}):null]}):null]}):null,/*#__PURE__*/_jsx("ul",{className:"hw-cards","aria-label":"Gallery",children:cards.map(c=>{const pic=c.image&&!c.frame;const ok=pic&&c.image&&allowedStatic(c.image.src||"");const first=c.i<3;const look=startLook(c.i,options.focus,n);const later={"data-src":c.image?.src||"","data-srcset":c.image?.srcSet||""};const media=/*#__PURE__*/_jsxs("div",{className:"hw-media",children:[c.frame?/*#__PURE__*/_jsx("div",{className:"hw-frame",children:c.frame}):pic?/*#__PURE__*/_jsxs(_Fragment,{children:[/*#__PURE__*/_jsx("img",{className:"hw-soft-img",crossOrigin:"anonymous",sizes:"96px",...ok&&first&&!(c.i===0&&isStatic&&!inCanvas)?{srcSet:c.image?.srcSet||undefined,src:c.image?.src}:later,alt:"",decoding:"async",draggable:false}),/*#__PURE__*/_jsx("img",{className:"hw-soft",alt:"",decoding:"async",draggable:false}),/*#__PURE__*/_jsx("img",{className:"hw-sharp",crossOrigin:"anonymous",sizes:`${Math.round(330*L)}px`,...ok&&first?{srcSet:c.image?.srcSet||undefined,src:c.image?.src}:later,...first?{fetchpriority:c.i===0?"high":"auto"}:{},style:{opacity:first?look.sharp:0},alt:"",decoding:"async",draggable:false})]}):null,/*#__PURE__*/_jsx("div",{className:"hw-dim",style:{opacity:look.dim}}),/*#__PURE__*/_jsx("div",{className:"hw-veil",style:{opacity:look.veil}})]});const caption=/*#__PURE__*/_jsx("div",{className:"hw-cap",children:/*#__PURE__*/_jsxs("div",{className:"hw-ct",style:{color:"var(--hw-ink)",opacity:first?look.cap:0},children:[/*#__PURE__*/_jsx("span",{className:"hw-t",style:{...textFont,fontWeight:500,letterSpacing:"-0.005em",lineHeight:1.25,fontSize:`max(${round2(Math.max(11,14*t)*L)}px, var(--hw-tmin, 0px))`},children:c.title}),c.alt?/*#__PURE__*/_jsx("span",{className:"hw-sr",id:`${uid}-a${c.i}`,children:c.alt}):null,c.meta?/*#__PURE__*/_jsx("span",{className:"hw-m",style:{...textFont,lineHeight:1.25,fontSize:`max(${round2(Math.max(11,12.5*t)*L)}px, var(--hw-mmin, 0px))`,color:`color-mix(in srgb, ${capInk}, transparent 30%)`},children:c.meta}):null]})});return /*#__PURE__*/_jsx("li",{className:`hw-card ${first?"hw-start":"hw-park"}`,style:{zIndex:2e4-c.i*100,...{"--i-side":c.i%2===0?1:-1,"--i-y":round2(ROW_D[c.i%ROW_D.length]+.01),"--i-yp":ROW_P[c.i%ROW_P.length],"--i-s":round2(1/(1+.58*c.i)*1e4)/1e4,"--i-sp":round2(1/(1+.62*c.i)*1e4)/1e4}},children:c.link?/*#__PURE__*/_jsxs("a",{className:"hw-link",...linkProps(c.link),"aria-label":c.meta?`${c.title}, ${c.meta}`:c.title,"aria-describedby":c.alt?`${uid}-a${c.i}`:undefined,onFocus:rideOnFocus(c.i),onClick:e=>{hooksRef.current.onCardClick?.();go(c.link,e);},children:[media,caption]}):/*#__PURE__*/_jsxs("div",{className:"hw-plain",onFocus:c.frame?rideOnFocus(c.i):undefined,children:[media,caption]})},c.i);})}),endTitle||str(ending.text??DEMO_ENDING.text)||str(ending.label??DEMO_ENDING.label)||endAlt?/*#__PURE__*/_jsxs("div",{className:"hw-end-text",children:[endAlt?/*#__PURE__*/_jsx("span",{className:"hw-sr",children:endAlt}):null,endTitle?/*#__PURE__*/_jsx("h2",{className:"hw-eh",style:headingFont,children:endTitle}):null,str(ending.text??DEMO_ENDING.text)?/*#__PURE__*/_jsx("p",{className:"hw-ep",style:textFont,children:str(ending.text??DEMO_ENDING.text)}):null,str(ending.label??DEMO_ENDING.label)?hasHref(str(ending.link))?/*#__PURE__*/_jsx("a",{...linkProps(str(ending.link)),onFocus:rideOnFocus("end"),onClick:e=>go(str(ending.link),e),style:{...textFont,fontSize:15*t,fontWeight:500},children:str(ending.label??DEMO_ENDING.label)}):/*#__PURE__*/_jsx("span",{className:"hw-lab",style:{...textFont,fontSize:15*t,fontWeight:500},children:str(ending.label??DEMO_ENDING.label)}):null]}):null,/*#__PURE__*/_jsx("div",{className:"hw-expo","aria-hidden":"true"}),inCanvas&&hint?/*#__PURE__*/_jsx("div",{className:"hw-note","aria-hidden":"true",children:hint}):null]})]});}// ------------------------------------------------------------------ panel (Framer)
+const noFrame=c=>num(c.frame,0)>0;
