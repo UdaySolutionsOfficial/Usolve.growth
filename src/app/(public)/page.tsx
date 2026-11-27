@@ -52,6 +52,15 @@ const Lanyard = dynamic(() => import('@/components/ui/lanyard'), {
   ),
 });
 
+const ReviewArc = dynamic(() => import('@/components/ui/review-arc'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-80 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex items-center justify-center animate-pulse">
+      <div className="text-slate-500 text-sm">Loading verified associate reviews...</div>
+    </div>
+  ),
+});
+
 export default function HomePage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -793,6 +802,31 @@ export default function HomePage() {
           5. WHAT USOLVE DELIVERS — 3D HALLWAY WALKTHROUGH (#associate-program)
       ─────────────────────────────────────────────────────────── */}
       <ServicesHallway3D />
+
+      {/* ───────────────────────────────────────────────────────────
+          5.5 ASSOCIATE VERIFIED REVIEWS CAROUSEL ARC (#reviews)
+      ─────────────────────────────────────────────────────────── */}
+      <section id="reviews" className="relative py-20 md:py-28 border-t border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#07070a] transition-colors duration-300">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <ScrollReveal blurAmount={8} yOffset={20}>
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 mb-3">
+                ASSOCIATE SUCCESS LEDGER
+              </Badge>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Real Reviews from Real Partners.
+              </h2>
+              <p className="mt-4 text-base text-slate-600 dark:text-slate-400">
+                Independent professionals, college students, and agency founders across India sharing their genuine experience with USolve.
+              </p>
+            </div>
+          </ScrollReveal>
+
+          <div className="max-w-5xl mx-auto">
+            <ReviewArc />
+          </div>
+        </div>
+      </section>
 
       {/* ───────────────────────────────────────────────────────────
           6. FREQUENTLY ASKED QUESTIONS (#faq)

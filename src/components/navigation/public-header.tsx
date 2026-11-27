@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ArrowRight, Sparkles, LogIn, UserCheck } from 'lucide-react';
+import { ArrowRight, Sparkles, LogIn, UserCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { Button } from '@/components/ui/button';
+import MotionHamburger from '@/components/ui/motion-hamburger';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
 import { cn } from '@/lib/utils/cn';
 
@@ -29,6 +30,7 @@ export function PublicHeader() {
     { href: '#timeline', label: 'Journey Timeline' },
     { href: '#commission-math', label: 'Commission Math' },
     { href: '#associate-program', label: 'Services' },
+    { href: '#reviews', label: 'Reviews' },
     { href: '#faq', label: 'FAQ' },
   ];
 
@@ -102,18 +104,18 @@ export function PublicHeader() {
           )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Animated Framer Mobile Hamburger Menu */}
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle mobile menu"
-            className="h-9 w-9 text-muted-foreground hover:text-white"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
+          <MotionHamburger
+            isOpen={mobileMenuOpen}
+            onToggle={(open) => setMobileMenuOpen(open)}
+            size={36}
+            strokeWidth={2.2}
+            strokeColor="currentColor"
+            showRing={false}
+            className="text-slate-300 hover:text-white transition-colors p-0.5 rounded-lg focus:outline-none"
+          />
         </div>
       </div>
 
