@@ -143,7 +143,7 @@ export function PublicHeader() {
       subtitle: 'Instant Partner Credentials & Verification',
       href: '#credential',
       icon: ShieldCheck,
-      color: 'from-blue-500/20 to-cyan-500/20 text-blue-400 border-blue-500/30',
+      color: 'from-blue-500/20 to-cyan-500/20 text-blue-500 dark:text-blue-400 border-blue-500/30',
     },
     {
       id: 'timeline',
@@ -151,7 +151,7 @@ export function PublicHeader() {
       subtitle: '5-Step Growth Partner Roadmap',
       href: '#timeline',
       icon: GitCommit,
-      color: 'from-indigo-500/20 to-purple-500/20 text-indigo-400 border-indigo-500/30',
+      color: 'from-indigo-500/20 to-purple-500/20 text-indigo-500 dark:text-indigo-400 border-indigo-500/30',
     },
     {
       id: 'commission-math',
@@ -159,7 +159,7 @@ export function PublicHeader() {
       subtitle: 'Earn up to ₹2,000 / Closed Client',
       href: '#commission-math',
       icon: Calculator,
-      color: 'from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/30',
+      color: 'from-emerald-500/20 to-teal-500/20 text-emerald-500 dark:text-emerald-400 border-emerald-500/30',
     },
     {
       id: 'associate-program',
@@ -167,7 +167,7 @@ export function PublicHeader() {
       subtitle: 'Web, Apps, ERPs, Marketing & Ads',
       href: '#associate-program',
       icon: LayoutGrid,
-      color: 'from-cyan-500/20 to-blue-500/20 text-cyan-400 border-cyan-500/30',
+      color: 'from-cyan-500/20 to-blue-500/20 text-cyan-500 dark:text-cyan-400 border-cyan-500/30',
     },
     {
       id: 'reviews',
@@ -175,7 +175,7 @@ export function PublicHeader() {
       subtitle: 'Real Proof, Earnings & Partner Ratings',
       href: '#reviews',
       icon: Star,
-      color: 'from-amber-500/20 to-orange-500/20 text-amber-400 border-amber-500/30',
+      color: 'from-amber-500/20 to-orange-500/20 text-amber-500 dark:text-amber-400 border-amber-500/30',
     },
     {
       id: 'faq',
@@ -183,11 +183,11 @@ export function PublicHeader() {
       subtitle: 'Clear, transparent answers to top queries',
       href: '#faq',
       icon: HelpCircle,
-      color: 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30',
+      color: 'from-sky-500/20 to-indigo-500/20 text-sky-500 dark:text-sky-400 border-sky-500/30',
     },
   ];
 
-  // Desktop Brand
+  // Desktop Brand: Clean USolve without PARTNER pill
   const desktopBrand = (
     <Link href="/" className="atd-modern__brand group shrink-0">
       <span className="atd-modern__mark flex items-center justify-center overflow-hidden rounded-full p-0.5 bg-gradient-to-br from-blue-500/20 to-cyan-500/10 border border-blue-500/30 shadow-[0_0_12px_rgba(56,71,255,0.25)]">
@@ -199,39 +199,39 @@ export function PublicHeader() {
           className="object-contain transition-transform group-hover:scale-110"
         />
       </span>
-      <div className="flex items-center gap-1.5">
-        <span className="atd-modern__word font-extrabold tracking-tight text-white text-[14px]">
-          USolve
-        </span>
-        <span className="hidden xl:inline-flex items-center text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
-          Partner
-        </span>
-      </div>
+      <span className="atd-modern__word font-extrabold tracking-tight text-slate-900 dark:text-white text-[15px]">
+        USolve
+      </span>
     </Link>
   );
 
-  // Desktop Actions
+  // Desktop Actions: Professional normal buttons adaptable to themes
   const desktopActions = (
     <div className="atd-modern__actions flex items-center gap-2 shrink-0">
       <ThemeToggle />
-      <div className="h-4 w-[1px] bg-white/10 mx-0.5" />
+      <div className="h-4 w-[1px] bg-slate-300 dark:bg-white/10 mx-0.5" />
       {user ? (
-        <Link href={portalLink.href} className="atd-modern__cta">
+        <Link
+          href={portalLink.href}
+          className="inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-md transition-all hover:scale-[1.02]"
+        >
           <span>{portalLink.label}</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M3.2 8h9.1M8.6 4.3 12.4 8l-3.8 3.7" />
-          </svg>
+          <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       ) : (
         <>
-          <Link href="/login" className="atd-modern__ghost">
+          <Link
+            href="/login"
+            className="inline-flex items-center justify-center h-[34px] px-3.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/[0.06] hover:bg-slate-100 dark:hover:bg-white/[0.12] hover:text-slate-900 dark:hover:text-white shadow-sm transition-all"
+          >
             Sign In
           </Link>
-          <Link href="/join-us" className="atd-modern__cta">
+          <Link
+            href="/join-us"
+            className="inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 shadow-[0_0_20px_rgba(99,102,241,0.35)] border border-blue-400/30 transition-all hover:scale-[1.02]"
+          >
             <span>Become an Associate</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3.2 8h9.1M8.6 4.3 12.4 8l-3.8 3.7" />
-            </svg>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </>
       )}
@@ -246,12 +246,22 @@ export function PublicHeader() {
       <header
         className={`fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${
           scrolled
-            ? 'bg-[#07080c]/90 backdrop-blur-2xl border-b border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
-            : 'bg-[#07080c]/50 backdrop-blur-xl border-b border-white/[0.04]'
+            ? 'bg-white/85 dark:bg-[#07080c]/90 backdrop-blur-2xl border-b border-slate-200/80 dark:border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
+            : 'bg-white/60 dark:bg-[#07080c]/50 backdrop-blur-xl border-b border-slate-200/50 dark:border-white/[0.04]'
         }`}
       >
+        {/* Animated Aurora blue glow on top header wrapper */}
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-8 h-20 opacity-50 dark:opacity-75 blur-2xl transition-opacity"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 80% at 50% 0%, rgba(56, 110, 255, 0.4), rgba(6, 182, 212, 0.25), transparent 75%)',
+          }}
+          aria-hidden="true"
+        />
+
         {/* DESKTOP (lg and above): ThreeUI AnimatedTopDock (Command Bar) */}
-        <div className="hidden lg:flex w-full justify-center px-4">
+        <div className="hidden lg:flex w-full justify-center px-4 relative z-10">
           <AnimatedTopDock
             variant="modern"
             proximity={122}
@@ -269,25 +279,20 @@ export function PublicHeader() {
         </div>
 
         {/* MOBILE & TABLET (< lg): Clean Top Bar without clutter */}
-        <div className="lg:hidden flex h-16 w-full items-center justify-between px-4 sm:px-6">
+        <div className="lg:hidden flex h-16 w-full items-center justify-between px-4 sm:px-6 relative z-10">
           <BrandLogo variant="public" size="sm" />
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex items-center justify-center p-1 rounded-xl bg-white/[0.06] border border-white/10 text-white hover:bg-white/[0.12] transition-colors focus:outline-none"
+            <FramerHamburgerMenu
+              isOpen={mobileMenuOpen}
+              onToggle={(open) => setMobileMenuOpen(open)}
+              size={32}
+              strokeWidth={2.4}
+              strokeColor="currentColor"
+              className="p-1 rounded-xl bg-slate-200/60 dark:bg-white/[0.06] border border-slate-300 dark:border-white/10 text-slate-800 dark:text-white hover:bg-slate-300/60 dark:hover:bg-white/[0.12] transition-colors"
               aria-label="Toggle navigation drawer"
-            >
-              <FramerHamburgerMenu
-                isOpen={mobileMenuOpen}
-                onToggle={(open) => setMobileMenuOpen(open)}
-                size={30}
-                strokeWidth={2.4}
-                strokeColor="#FFFFFF"
-              />
-            </button>
+            />
           </div>
         </div>
       </header>
@@ -297,38 +302,33 @@ export function PublicHeader() {
       ───────────────────────────────────────────────────────────── */}
       {mobileMenuOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-[100] flex flex-col bg-[#07080c]/98 backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
+          className="lg:hidden fixed inset-0 z-[100] flex flex-col bg-white/95 dark:bg-[#07080c]/98 backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200 text-slate-900 dark:text-white"
           style={{ minHeight: '100dvh' }}
         >
           {/* Top Header inside Drawer */}
-          <div className="flex h-16 shrink-0 w-full items-center justify-between px-4 sm:px-6 border-b border-white/[0.08] bg-[#07080c]/90">
+          <div className="flex h-16 shrink-0 w-full items-center justify-between px-4 sm:px-6 border-b border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-[#07080c]/90">
             <BrandLogo variant="public" size="sm" />
             <div className="flex items-center gap-3">
               <ThemeToggle />
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center p-1 rounded-xl bg-white/[0.08] border border-white/15 text-white hover:bg-white/[0.15] transition-colors focus:outline-none"
+              <FramerHamburgerMenu
+                isOpen={true}
+                onToggle={() => setMobileMenuOpen(false)}
+                size={32}
+                strokeWidth={2.4}
+                strokeColor="currentColor"
+                className="p-1 rounded-xl bg-slate-200/60 dark:bg-white/[0.08] border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white hover:bg-slate-300/60 dark:hover:bg-white/[0.15] transition-colors"
                 aria-label="Close menu"
-              >
-                <FramerHamburgerMenu
-                  isOpen={true}
-                  onToggle={() => setMobileMenuOpen(false)}
-                  size={30}
-                  strokeWidth={2.4}
-                  strokeColor="#FFFFFF"
-                />
-              </button>
+              />
             </div>
           </div>
 
           {/* Scrollable Drawer Body */}
           <div className="flex-1 overflow-y-auto px-4 py-5 overscroll-contain">
             {/* Ambient Aurora glow inside drawer */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(56,71,255,0.22),transparent_70%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(56,71,255,0.18),transparent_70%)]" />
 
             <div className="relative z-10 flex flex-col gap-4 max-w-md mx-auto pb-10">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-400 px-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 px-1">
                 Platform Navigation
               </span>
 
@@ -341,24 +341,24 @@ export function PublicHeader() {
                       key={item.id}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="group flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] hover:border-blue-500/40 transition-all duration-200 active:scale-[0.98]"
+                      className="group flex items-center justify-between p-3.5 rounded-2xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/80 dark:hover:bg-white/[0.09] border border-slate-200 dark:border-white/[0.08] hover:border-blue-500/40 transition-all duration-200 active:scale-[0.98]"
                     >
                       <div className="flex items-center gap-3.5">
                         <div
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${item.color} border shadow-[0_0_12px_rgba(56,71,255,0.18)]`}
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${item.color} border shadow-sm dark:shadow-[0_0_12px_rgba(56,71,255,0.18)]`}
                         >
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="flex flex-col text-left">
-                          <span className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">
+                          <span className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                             {item.title}
                           </span>
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="text-[11px] text-slate-500 dark:text-muted-foreground">
                             {item.subtitle}
                           </span>
                         </div>
                       </div>
-                      <ArrowRight className="h-4 w-4 text-muted-foreground/60 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="h-4 w-4 text-slate-400 dark:text-muted-foreground/60 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
                     </a>
                   );
                 })}
@@ -383,10 +383,10 @@ export function PublicHeader() {
                       asChild
                       variant="outline"
                       size="lg"
-                      className="w-full text-sm font-medium border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] rounded-xl py-6"
+                      className="w-full text-sm font-medium border-slate-300 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-white/[0.08] rounded-xl py-6"
                     >
                       <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                        <LogIn className="mr-2 h-4 w-4 text-blue-400" />
+                        <LogIn className="mr-2 h-4 w-4 text-blue-500 dark:text-blue-400" />
                         Sign In to Associate Portal
                       </Link>
                     </Button>
@@ -405,7 +405,7 @@ export function PublicHeader() {
               </div>
 
               <div className="text-center pt-2">
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[10px] text-slate-500 dark:text-muted-foreground">
                   USolve Growth Platform • Guaranteed Friday Direct Deposits
                 </p>
               </div>

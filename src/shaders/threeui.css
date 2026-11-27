@@ -1775,6 +1775,20 @@ img.sunset-valley-fallback {
 }
 
 /* ── USolve Application Integration — Header Bar Mode ─────────────────────── */
+@keyframes atd-aurora-breathe {
+  0% {
+    transform: translateX(-3%) scale(0.98);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(3%) scale(1.05);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(-3%) scale(0.98);
+  }
+}
+
 .animated-top-dock-component.atd-modern.atd-header-bar {
   --atd-top: 6px;
   --atd-bar-height: 50px;
@@ -1786,7 +1800,7 @@ img.sunset-valley-fallback {
   --atd-label: 12px;
   --atd-icon: 13.5px;
   --atd-gap: 5px;
-  --atd-brand: 13px;
+  --atd-brand: 14px;
   --atd-mark: 24px;
   position: relative;
   width: 100%;
@@ -1803,10 +1817,16 @@ img.sunset-valley-fallback {
 
 .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__aurora {
   position: absolute;
-  inset: -120% -10% auto -10%;
-  height: 280%;
+  inset: -150% -15% auto -15%;
+  height: 340%;
   pointer-events: none;
-  opacity: 0.55;
+  background:
+    radial-gradient(55% 65% at 20% 35%, rgba(56, 110, 255, 0.45), transparent 70%),
+    radial-gradient(50% 60% at 80% 30%, rgba(99, 102, 241, 0.4), transparent 70%),
+    radial-gradient(40% 50% at 50% 12%, rgba(6, 182, 212, 0.35), transparent 72%),
+    radial-gradient(35% 45% at 50% 25%, rgba(147, 197, 253, 0.2), transparent 75%);
+  filter: blur(28px);
+  animation: atd-aurora-breathe 7s ease-in-out infinite alternate;
 }
 
 .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__bar {
@@ -1821,6 +1841,41 @@ img.sunset-valley-fallback {
   gap: clamp(8px, 1.5vw, 24px);
   box-sizing: border-box;
   z-index: 20;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Light Theme Adaptations for Header Command Bar */
+html:not(.dark) .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(240, 244, 250, 0.85));
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 16px 36px -16px rgba(0, 50, 150, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+}
+
+html:not(.dark) .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__word {
+  color: #0f172a;
+}
+
+html:not(.dark) .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__item {
+  color: #475569;
+}
+
+html:not(.dark) .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__item[data-dock-near="true"],
+html:not(.dark) .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__item:hover,
+html:not(.dark) .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__item:focus-visible {
+  color: #0f172a;
+  border-color: rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
+}
+
+html:not(.dark) .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__item[aria-pressed="true"] {
+  color: #ffffff;
+  border-color: transparent;
+  background: #0f172a;
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.4);
 }
 
 .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__dock {
@@ -1834,19 +1889,7 @@ img.sunset-valley-fallback {
 }
 
 .animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__actions {
-  gap: 5px;
+  gap: 6px;
   flex-shrink: 0;
-}
-
-.animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__ghost {
-  height: 34px;
-  padding: 0 10px;
-  font-size: 12px;
-}
-
-.animated-top-dock-component.atd-modern.atd-header-bar .atd-modern__cta {
-  height: 34px;
-  padding: 0 6px 0 12px;
-  font-size: 12px;
 }
 

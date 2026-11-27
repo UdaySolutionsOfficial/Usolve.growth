@@ -95,7 +95,7 @@ export default function HomePage() {
       {/* ───────────────────────────────────────────────────────────
           1. HERO SECTION WITH LASERFLOW & KINETIC TEXT REVEAL
       ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-12 pb-24 md:pt-16 md:pb-32">
+      <section className="relative overflow-hidden pt-0 md:pt-16 pb-20 md:pb-32">
         {/* LaserFlow WebGL2 Light Canvas */}
         <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
           <LaserFlow
@@ -119,71 +119,74 @@ export default function HomePage() {
 
         <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
           {/* ───────────────────────────────────────────────────────────
-              SCREEN 1 ON MOBILE: Centered Hero Title, Subtitle & 2 CTAs
+              SCREEN 1 ON MOBILE: Optically Centered Hero Title & 2 CTAs
           ─────────────────────────────────────────────────────────── */}
-          <div className="min-h-[calc(100svh-4.5rem)] md:min-h-0 flex flex-col justify-center items-center text-center w-full max-w-4xl py-6 md:py-0">
-            {/* On-Load Super Kinetic Text Revealing of Company Name: USOLVE */}
-            <div className="mb-3 select-none flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
-              {usolveLetters.map((char, i) => (
-                <span
-                  key={i}
-                  className={`text-6xl sm:text-8xl md:text-9xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-b from-slate-900 via-slate-700 to-slate-500 dark:from-white dark:via-slate-200 dark:to-slate-400 drop-shadow-[0_12px_24px_rgba(56,71,255,0.25)] transition-all duration-700 ${
-                    mounted ? 'opacity-100 translate-y-0 scale-100 blur-0' : 'opacity-0 translate-y-8 scale-90 blur-md'
-                  }`}
-                  style={{
-                    transitionDelay: `${i * 90}ms`,
-                    display: 'inline-block',
-                  }}
-                >
-                  {char}
+          <div className="min-h-[calc(100svh-4rem)] md:min-h-0 flex flex-col justify-between items-center text-center w-full max-w-4xl py-4 md:py-0">
+            {/* Center Content Group */}
+            <div className="my-auto flex flex-col items-center w-full">
+              {/* On-Load Super Kinetic Text Revealing of Company Name: USOLVE */}
+              <div className="mb-2 sm:mb-3 select-none flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
+                {usolveLetters.map((char, i) => (
+                  <span
+                    key={i}
+                    className={`text-6xl sm:text-8xl md:text-9xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-b from-slate-900 via-slate-700 to-slate-500 dark:from-white dark:via-slate-200 dark:to-slate-400 drop-shadow-[0_12px_24px_rgba(56,71,255,0.25)] transition-all duration-700 ${
+                      mounted ? 'opacity-100 translate-y-0 scale-100 blur-0' : 'opacity-0 translate-y-8 scale-90 blur-md'
+                    }`}
+                    style={{
+                      transitionDelay: `${i * 90}ms`,
+                      display: 'inline-block',
+                    }}
+                  >
+                    {char}
+                  </span>
+                ))}
+              </div>
+
+              <div className="text-[11px] sm:text-sm font-semibold tracking-[0.3em] uppercase text-blue-600 dark:text-blue-400 mb-4 sm:mb-6">
+                GROWTH PARTNER OPERATING SYSTEM
+              </div>
+
+              {/* SaaS Headline */}
+              <h1 className="max-w-4xl text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-4 sm:mb-6">
+                Turn Real Business Referrals Into{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400">
+                  Guaranteed Weekly Direct Deposits.
                 </span>
-              ))}
+              </h1>
+
+              {/* SaaS Sub-headline in simple plain English */}
+              <p className="max-w-2xl text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6 sm:mb-8">
+                You introduce businesses that need websites, software, digital marketing, or Meta ads.
+                USolve pitches, closes, and delivers the work. You collect up to <strong className="text-slate-900 dark:text-white font-semibold">₹2,000 per closed client</strong> every single Friday.
+              </p>
+
+              {/* Action CTAs */}
+              <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 w-full sm:w-auto mb-2 md:mb-12">
+                <Link href="/join-us" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    className="w-full sm:w-auto px-8 py-6 text-sm font-semibold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-[0_0_30px_rgba(56,71,255,0.35)] border border-blue-400/30 transition-all hover:scale-[1.02] group"
+                  >
+                    Become a Growth Associate
+                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                </Link>
+                <Link href="#commission-math" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="w-full sm:w-auto px-6 py-6 text-sm font-medium border-slate-300 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] text-slate-800 dark:text-slate-200 rounded-xl backdrop-blur-md transition-all"
+                  >
+                    See Commission Math
+                  </Button>
+                </Link>
+              </div>
             </div>
 
-            <div className="text-xs sm:text-sm font-semibold tracking-[0.3em] uppercase text-blue-600 dark:text-blue-400 mb-6">
-              GROWTH PARTNER OPERATING SYSTEM
-            </div>
-
-            {/* SaaS Headline */}
-            <h1 className="max-w-4xl text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-6">
-              Turn Real Business Referrals Into{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400">
-                Guaranteed Weekly Direct Deposits.
-              </span>
-            </h1>
-
-            {/* SaaS Sub-headline in simple plain English */}
-            <p className="max-w-2xl text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
-              You introduce businesses that need websites, software, digital marketing, or Meta ads.
-              USolve pitches, closes, and delivers the work. You collect up to <strong className="text-slate-900 dark:text-white font-semibold">₹2,000 per closed client</strong> every single Friday.
-            </p>
-
-            {/* Action CTAs */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-6 md:mb-12">
-              <Link href="/join-us" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  className="w-full sm:w-auto px-8 py-6 text-sm font-semibold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-[0_0_30px_rgba(56,71,255,0.35)] border border-blue-400/30 transition-all hover:scale-[1.02] group"
-                >
-                  Become a Growth Associate
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Button>
-              </Link>
-              <Link href="#commission-math" className="w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="w-full sm:w-auto px-6 py-6 text-sm font-medium border-slate-300 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] text-slate-800 dark:text-slate-200 rounded-xl backdrop-blur-md transition-all"
-                >
-                  See Commission Math
-                </Button>
-              </Link>
-            </div>
-
-            {/* Mobile-only scroll prompt to guide users */}
-            <div className="md:hidden mt-auto pt-4 flex flex-col items-center gap-1.5 text-slate-400 dark:text-slate-500 select-none pointer-events-none">
-              <span className="text-[10px] font-semibold tracking-widest uppercase text-blue-500/80">Scroll to Explore Live Proof</span>
-              <span className="inline-block animate-bounce text-blue-400 text-sm">↓</span>
+            {/* Mobile-only scroll prompt cleanly anchored at the bottom */}
+            <div className="md:hidden mt-auto pt-2 pb-3 flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 select-none pointer-events-none">
+              <span className="text-[10px] font-bold tracking-widest uppercase text-blue-500 dark:text-blue-400">Scroll to Explore Live Proof</span>
+              <span className="inline-block animate-bounce text-blue-500 dark:text-blue-400 text-xs">↓</span>
             </div>
           </div>
 

@@ -13,6 +13,7 @@ export interface FramerHamburgerMenuProps {
   defaultChecked?: boolean;
   isOpen?: boolean;
   onToggle?: (isOpen: boolean) => void;
+  onClick?: () => void;
   className?: string;
   'aria-label'?: string;
 }
@@ -24,6 +25,7 @@ export function FramerHamburgerMenu({
   defaultChecked = false,
   isOpen,
   onToggle,
+  onClick,
   className = '',
   'aria-label': ariaLabel = 'Toggle navigation menu',
 }: FramerHamburgerMenuProps) {
@@ -37,7 +39,8 @@ export function FramerHamburgerMenu({
     }
   }, [isOpen]);
 
-  const handleChange = () => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const nextState = !isChecked;
     if (isOpen === undefined) {
       startTransition(() => {
@@ -47,24 +50,23 @@ export function FramerHamburgerMenu({
     if (onToggle) {
       onToggle(nextState);
     }
+    if (onClick) {
+      onClick();
+    }
   };
 
   return (
-    <label
-      className={`inline-flex items-center justify-center cursor-pointer select-none focus:outline-none ${className}`}
+    <button
+      type="button"
+      onClick={handleClick}
+      className={`inline-flex items-center justify-center cursor-pointer select-none focus:outline-none transition-transform active:scale-95 ${className}`}
       style={{
         width: size,
         height: size,
       }}
       aria-label={ariaLabel}
+      aria-expanded={isChecked}
     >
-      <input
-        type="checkbox"
-        checked={isChecked}
-        onChange={handleChange}
-        className="sr-only"
-        aria-label={ariaLabel}
-      />
       <svg
         viewBox="0 0 32 32"
         style={{
@@ -104,7 +106,7 @@ export function FramerHamburgerMenu({
           }}
         />
       </svg>
-    </label>
+    </button>
   );
 }
 
