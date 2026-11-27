@@ -34,13 +34,13 @@ export default function PublicLayout({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background w-full overflow-x-hidden relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PublicHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full overflow-x-hidden relative">{children}</main>
       <PublicFooter />
     </div>
   );

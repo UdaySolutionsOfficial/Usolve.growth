@@ -220,9 +220,9 @@ export function AssociateJourneyTimeline() {
         aria-hidden="true"
       />
 
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="container mx-auto max-w-7xl 2xl:max-w-[1500px] 3xl:max-w-[1700px] px-4 sm:px-6 lg:px-8 2xl:px-12 relative z-10">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
+        <div className="text-center max-w-3xl 2xl:max-w-4xl mx-auto mb-16 md:mb-20">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] px-4 py-1.5 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 backdrop-blur-md mb-4 shadow-sm">
             <Sparkles className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
             <span>INTERACTIVE ONBOARDING PROTOCOL</span>
@@ -268,7 +268,7 @@ export function AssociateJourneyTimeline() {
         {/* ============================================================ */}
         {/* THE ON-SCROLL LASER TIMELINE SPINE                          */}
         {/* ============================================================ */}
-        <div ref={containerRef} className="relative max-w-5xl mx-auto py-6">
+        <div ref={containerRef} className="relative max-w-5xl 2xl:max-w-6xl mx-auto py-6">
           {/* Base Unlit Track Line (Desktop Center) */}
           <div className="hidden md:block absolute left-1/2 top-4 bottom-4 -translate-x-1/2 w-1.5 bg-slate-200 dark:bg-white/[0.08] rounded-full z-0" />
 

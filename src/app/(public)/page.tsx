@@ -279,49 +279,49 @@ export default function HomePage() {
                 <span>Real-Time Payout Status</span>
               </div>
               <div className="divide-y divide-slate-200 dark:divide-white/[0.04] text-xs">
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="h-7 w-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 font-semibold">
+                <div className="px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-7 w-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 font-semibold shrink-0">
                       A
                     </div>
-                    <div>
-                      <div className="font-medium text-slate-900 dark:text-white">Apollo Healthcare Labs</div>
-                      <div className="text-slate-500 dark:text-slate-400 text-[11px]">Website & Booking Engine</div>
+                    <div className="min-w-0">
+                      <div className="font-medium text-slate-900 dark:text-white truncate">Apollo Healthcare Labs</div>
+                      <div className="text-slate-500 dark:text-slate-400 text-[11px] truncate">Website & Booking Engine</div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">+₹2,000</span>
                     <div className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-mono">Verified • Settling Fri</div>
                   </div>
                 </div>
 
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="h-7 w-7 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 font-semibold">
+                <div className="px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-7 w-7 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400 font-semibold shrink-0">
                       M
                     </div>
-                    <div>
-                      <div className="font-medium text-slate-900 dark:text-white">Metro Dental Clinics</div>
-                      <div className="text-slate-500 dark:text-slate-400 text-[11px]">Meta Advertising Lead Funnel</div>
+                    <div className="min-w-0">
+                      <div className="font-medium text-slate-900 dark:text-white truncate">Metro Dental Clinics</div>
+                      <div className="text-slate-500 dark:text-slate-400 text-[11px] truncate">Meta Advertising Lead Funnel</div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">+₹1,000</span>
                     <div className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-mono">Client Invoiced</div>
                   </div>
                 </div>
 
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="h-7 w-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-semibold">
+                <div className="px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-7 w-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">
                       N
                     </div>
-                    <div>
-                      <div className="font-medium text-slate-900 dark:text-white">Nexus Logistics Hub</div>
-                      <div className="text-slate-500 dark:text-slate-400 text-[11px]">Custom Warehouse ERP Portal</div>
+                    <div className="min-w-0">
+                      <div className="font-medium text-slate-900 dark:text-white truncate">Nexus Logistics Hub</div>
+                      <div className="text-slate-500 dark:text-slate-400 text-[11px] truncate">Custom Warehouse ERP Portal</div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span className="font-bold text-blue-600 dark:text-blue-400 tabular-nums">+₹2,000</span>
                     <div className="text-[10px] text-blue-600/80 dark:text-blue-400/80 font-mono">Contract Signed</div>
                   </div>
@@ -357,7 +357,7 @@ export default function HomePage() {
           aria-hidden="true"
         />
 
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="container mx-auto max-w-7xl 2xl:max-w-[1500px] 3xl:max-w-[1700px] px-4 sm:px-6 lg:px-8 2xl:px-12 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             
             {/* Left Column: Inviting Text & Value Proposition */}
@@ -445,8 +445,8 @@ export default function HomePage() {
             </div>
 
             {/* Right Column: Free-Floating 3D Physics Lanyard Card (Unboxed, strap originating directly from top of section) */}
-            <div className="lg:col-span-6 relative flex items-center justify-center min-h-[660px] sm:min-h-[720px] lg:min-h-[800px] -mt-10 sm:-mt-14 lg:-mt-24 pointer-events-auto">
-              <div className="relative w-full h-[680px] sm:h-[740px] lg:h-[820px]">
+            <div className="lg:col-span-6 relative flex items-center justify-center min-h-[500px] sm:min-h-[620px] lg:min-h-[780px] xl:min-h-[820px] 2xl:min-h-[900px] -mt-6 sm:-mt-10 lg:-mt-24 pointer-events-auto">
+              <div className="relative w-full h-[520px] sm:h-[640px] lg:h-[800px] xl:h-[840px] 2xl:h-[920px]">
                 <Lanyard
                   frontImage="/assets/lanyard/card-front.png"
                   backImage="/assets/lanyard/card-back.png"
@@ -490,7 +490,7 @@ export default function HomePage() {
           4. SIMPLE ENGLISH EQUATIONS SECTION (#commission-math)
       ─────────────────────────────────────────────────────────── */}
       <section id="commission-math" className="relative py-20 border-t border-slate-200 dark:border-white/[0.08] bg-slate-100/70 dark:bg-[#09090d] transition-colors duration-300">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto max-w-7xl 2xl:max-w-[1500px] 3xl:max-w-[1700px] px-4 sm:px-6 lg:px-8 2xl:px-12">
           <ScrollReveal blurAmount={8} yOffset={20}>
             <div className="text-center max-w-3xl mx-auto mb-16">
               <Badge className="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30 mb-3">
@@ -724,7 +724,7 @@ export default function HomePage() {
           4. HOW IT WORKS — STEP-BY-STEP CONCEPT FLOW (#how-it-works)
       ─────────────────────────────────────────────────────────── */}
       <section id="how-it-works" className="relative py-20 md:py-28 border-t border-slate-200 dark:border-white/[0.08] bg-white/70 dark:bg-[#09090d] transition-colors duration-300">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto max-w-7xl 2xl:max-w-[1500px] 3xl:max-w-[1700px] px-4 sm:px-6 lg:px-8 2xl:px-12">
           <ScrollReveal blurAmount={8} yOffset={20}>
             <div className="text-center max-w-3xl mx-auto mb-16">
               <Badge className="bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30 mb-3">
@@ -739,7 +739,7 @@ export default function HomePage() {
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 2xl:gap-6 relative">
             {[
               {
                 step: '01',
@@ -808,9 +808,9 @@ export default function HomePage() {
           5.5 ASSOCIATE VERIFIED REVIEWS CAROUSEL ARC (#reviews)
       ─────────────────────────────────────────────────────────── */}
       <section id="reviews" className="relative py-20 md:py-28 border-t border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#07070a] transition-colors duration-300">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto max-w-7xl 2xl:max-w-[1500px] 3xl:max-w-[1700px] px-4 sm:px-6 lg:px-8 2xl:px-12">
           <ScrollReveal blurAmount={8} yOffset={20}>
-            <div className="text-center max-w-3xl mx-auto mb-14">
+            <div className="text-center max-w-3xl 2xl:max-w-4xl mx-auto mb-14">
               <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 mb-3">
                 ASSOCIATE SUCCESS LEDGER
               </Badge>
@@ -823,7 +823,7 @@ export default function HomePage() {
             </div>
           </ScrollReveal>
 
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-5xl 2xl:max-w-6xl mx-auto">
             <ReviewArc />
           </div>
         </div>
@@ -833,7 +833,7 @@ export default function HomePage() {
           6. FREQUENTLY ASKED QUESTIONS (#faq)
       ─────────────────────────────────────────────────────────── */}
       <section id="faq" className="relative py-20 md:py-28 border-t border-slate-200 dark:border-white/[0.08] bg-white/80 dark:bg-[#09090d] transition-colors duration-300">
-        <div className="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto max-w-4xl 2xl:max-w-5xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal blurAmount={8} yOffset={20}>
             <div className="text-center max-w-2xl mx-auto mb-14">
               <Badge className="bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border-slate-300 dark:border-white/[0.1] mb-3">
@@ -942,7 +942,7 @@ export default function HomePage() {
       <section className="relative py-24 md:py-32 border-t border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-[#070709] overflow-hidden transition-colors duration-300">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(56,71,255,0.18),transparent_70%)]" />
 
-        <div className="container relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
+        <div className="container relative z-10 mx-auto max-w-4xl 2xl:max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
           <ScrollReveal blurAmount={10} yOffset={24}>
             <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 mb-4">
               START EARNING THIS FRIDAY

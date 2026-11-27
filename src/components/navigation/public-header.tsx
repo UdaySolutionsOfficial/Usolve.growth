@@ -36,7 +36,7 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#070709]/80 backdrop-blur-xl transition-all">
-      <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto flex h-16 max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1800px] items-center justify-between px-4 sm:px-6 lg:px-8 2xl:px-12">
         <div className="flex items-center gap-3">
           <BrandLogo variant="public" />
           <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-blue-400">
@@ -47,7 +47,7 @@ export function PublicHeader() {
 
         {/* Desktop SaaS Navigation */}
         <nav
-          className="hidden md:flex items-center gap-7 text-xs font-medium text-muted-foreground"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 2xl:gap-9 text-xs font-medium text-muted-foreground"
           aria-label="Main Navigation"
         >
           {navLinks.map((link) => (
@@ -62,7 +62,7 @@ export function PublicHeader() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           <ThemeToggle />
           <div className="h-4 w-[1px] bg-white/10" />
 
@@ -104,8 +104,8 @@ export function PublicHeader() {
           )}
         </div>
 
-        {/* Animated Framer Mobile Hamburger Menu */}
-        <div className="flex items-center gap-2 md:hidden">
+        {/* Animated Framer Mobile/Tablet Hamburger Menu */}
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <MotionHamburger
             isOpen={mobileMenuOpen}
@@ -119,9 +119,9 @@ export function PublicHeader() {
         </div>
       </div>
 
-      {/* Mobile menu drawer */}
+      {/* Mobile/Tablet menu drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-white/[0.08] bg-[#070709]/95 backdrop-blur-2xl px-5 py-4 space-y-3 animate-in fade-in-50">
+        <div className="lg:hidden border-b border-white/[0.08] bg-[#070709]/95 backdrop-blur-2xl px-5 py-4 space-y-3 animate-in fade-in-50">
           <div className="space-y-1">
             {navLinks.map((link) => (
               <a

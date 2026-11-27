@@ -52,7 +52,7 @@ export function KineticTextReveal({
       ref={containerRef}
       className="relative py-14 sm:py-20 my-4 overflow-hidden select-none transition-colors duration-300"
     >
-      <div className="container relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+      <div className="container relative z-10 mx-auto max-w-5xl 2xl:max-w-6xl px-4 sm:px-6 lg:px-8 text-center">
         {badge && (
           <div
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] px-3 py-1 text-[11px] font-mono font-medium text-slate-700 dark:text-slate-300 mb-4 transition-all duration-500"
@@ -83,7 +83,7 @@ export function KineticTextReveal({
             return (
               <span
                 key={index}
-                className={`text-3xl sm:text-5xl md:text-6xl font-black tracking-tight inline-block transition-transform duration-300 ${
+                className={`text-3xl sm:text-5xl md:text-6xl 2xl:text-7xl font-black tracking-tight inline-block transition-transform duration-300 ${
                   isRevealed
                     ? `bg-gradient-to-r ${gradientClass} bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(255,255,255,0.15)]`
                     : 'text-slate-400/30 dark:text-white/20'

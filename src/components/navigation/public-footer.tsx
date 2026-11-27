@@ -92,9 +92,9 @@ export function PublicFooter() {
 
   return (
     <footer className="relative border-t border-white/[0.08] bg-[#050608] text-slate-300 overflow-hidden mt-auto transition-colors duration-300">
-      <div className="container relative z-10 mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+      <div className="container relative z-10 mx-auto max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1800px] px-4 pt-16 sm:px-6 lg:px-8 2xl:px-12">
         {/* Main Content Grid: Integrated Putty Mascot living seamlessly beside the footer links */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 items-center pb-12 border-b border-white/[0.06]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 2xl:gap-12 items-center pb-12 border-b border-white/[0.06]">
           {/* Column 1: Brand, Overview & Social Links (lg:col-span-4) */}
           <div className="lg:col-span-4 space-y-4">
             <BrandLogo variant="public" size="lg" />
