@@ -36,6 +36,7 @@ import CorporateMarquee from '@/components/ui/corporate-marquee';
 import AssociateJourneyTimeline from '@/components/ui/associate-journey-timeline';
 import KineticTextReveal from '@/components/ui/kinetic-text-reveal';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
+import ServicesHallway3D from '@/components/ui/services-hallway-3d';
 
 // Blazing fast dynamic imports: Defer heavy Three.js & WebGL2 to client after instant initial paint
 const LaserFlow = dynamic(() => import('@/components/ui/laser-flow'), {
@@ -295,7 +296,7 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">+₹2,000</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">+₹1,000</span>
                     <div className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-mono">Client Invoiced</div>
                   </div>
                 </div>
@@ -789,82 +790,9 @@ export default function HomePage() {
       />
 
       {/* ───────────────────────────────────────────────────────────
-          5. WHAT USOLVE DELIVERS — THE 5 CORE SERVICES (#associate-program)
+          5. WHAT USOLVE DELIVERS — 3D HALLWAY WALKTHROUGH (#associate-program)
       ─────────────────────────────────────────────────────────── */}
-      <section id="associate-program" className="relative py-20 md:py-28 border-t border-slate-200 dark:border-white/[0.08] bg-slate-100/60 dark:bg-[#070709] transition-colors duration-300">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ScrollReveal blurAmount={8} yOffset={20}>
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <Badge className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30 mb-3">
-                WHAT WE BUILD
-              </Badge>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                High-Ticket Services You Can Refer.
-              </h2>
-              <p className="mt-4 text-base text-slate-600 dark:text-slate-300">
-                Businesses pay thousands for these essential services. You earn predictable commissions by simply connecting them to USolve.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <ScrollReveal delay={0} blurAmount={8} yOffset={24}>
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-white/[0.02] p-6 hover:border-blue-500/40 transition-all shadow-sm dark:shadow-none h-full">
-                <Globe className="h-8 w-8 text-blue-500 dark:text-blue-400 mb-4" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Website Development</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  High-performance Next.js corporate portals, e-commerce storefronts, and conversion-optimized landing pages.
-                </p>
-                <div className="text-xs text-blue-600 dark:text-blue-300 font-semibold font-mono">Standard Commission: ₹1,500 – ₹2,000</div>
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal delay={80} blurAmount={8} yOffset={24}>
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-white/[0.02] p-6 hover:border-indigo-500/40 transition-all shadow-sm dark:shadow-none h-full">
-                <Code2 className="h-8 w-8 text-indigo-500 dark:text-indigo-400 mb-4" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Software Development</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Bespoke SaaS platforms, internal ERP dashboards, CRM automations, and scalable cloud application infrastructure.
-                </p>
-                <div className="text-xs text-indigo-600 dark:text-indigo-300 font-semibold font-mono">Standard Commission: ₹1,500 – ₹2,000</div>
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal delay={160} blurAmount={8} yOffset={24}>
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-white/[0.02] p-6 hover:border-purple-500/40 transition-all shadow-sm dark:shadow-none h-full">
-                <Megaphone className="h-8 w-8 text-purple-500 dark:text-purple-400 mb-4" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Digital Marketing</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Search engine optimization (SEO), brand positioning, authority building, and full-funnel organic growth strategies.
-                </p>
-                <div className="text-xs text-purple-600 dark:text-purple-300 font-semibold font-mono">Standard Commission: ₹1,500 – ₹2,000</div>
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal delay={240} blurAmount={8} yOffset={24}>
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-white/[0.02] p-6 hover:border-amber-500/40 transition-all shadow-sm dark:shadow-none h-full">
-                <Video className="h-8 w-8 text-amber-500 dark:text-amber-400 mb-4" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Content Creation</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  High-converting commercial videography, Instagram Reels, ad creatives, product photography, and brand copywriting.
-                </p>
-                <div className="text-xs text-amber-600 dark:text-amber-300 font-semibold font-mono">Standard Commission: ₹1,500 – ₹2,000</div>
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal delay={320} blurAmount={8} yOffset={24} className="md:col-span-2">
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white/90 dark:bg-white/[0.02] p-6 hover:border-emerald-500/40 transition-all shadow-sm dark:shadow-none h-full">
-                <BarChart2 className="h-8 w-8 text-emerald-500 dark:text-emerald-400 mb-4" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Meta Advertising Funnels</h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Targeted Instagram and Facebook ad campaigns that drive qualified inquiries, appointments, and sales directly to businesses.
-                </p>
-                <div className="text-xs text-emerald-600 dark:text-emerald-300 font-semibold font-mono">Standard Commission: ₹1,500 – ₹2,000</div>
-              </div>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
+      <ServicesHallway3D />
 
       {/* ───────────────────────────────────────────────────────────
           6. FREQUENTLY ASKED QUESTIONS (#faq)
