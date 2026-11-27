@@ -15,9 +15,9 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));const lerp=(a,b,t)=>a+(b-a)*t;con
     title: "Website Development",
     meta: "Standard Commission: ₹1,500 – ₹2,000",
     image: {
-      src: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80",
-      srcSet: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80 1600w",
-      alt: "Website Development"
+      src: "/assets/services/service-web-development.jpg",
+      srcSet: "/assets/services/service-web-development.jpg 800w",
+      alt: "USolve Website Development"
     },
     link: "/join-us"
   },
@@ -25,9 +25,9 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));const lerp=(a,b,t)=>a+(b-a)*t;con
     title: "Software Development",
     meta: "Standard Commission: ₹1,500 – ₹2,000",
     image: {
-      src: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=80",
-      srcSet: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=80 1600w",
-      alt: "Software Development"
+      src: "/assets/services/service-software-development.jpg",
+      srcSet: "/assets/services/service-software-development.jpg 800w",
+      alt: "USolve Software Development"
     },
     link: "/join-us"
   },
@@ -35,9 +35,9 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));const lerp=(a,b,t)=>a+(b-a)*t;con
     title: "Digital Marketing",
     meta: "Standard Commission: Up to ₹1,000",
     image: {
-      src: "https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1600&q=80",
-      srcSet: "https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1600&q=80 1600w",
-      alt: "Digital Marketing"
+      src: "/assets/services/service-digital-marketing.jpg",
+      srcSet: "/assets/services/service-digital-marketing.jpg 800w",
+      alt: "USolve Digital Marketing"
     },
     link: "/join-us"
   },
@@ -45,9 +45,9 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));const lerp=(a,b,t)=>a+(b-a)*t;con
     title: "Content Creation",
     meta: "Standard Commission: Up to ₹1,000",
     image: {
-      src: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1600&q=80",
-      srcSet: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1600&q=80 1600w",
-      alt: "Content Creation"
+      src: "/assets/services/service-content-creation.jpg",
+      srcSet: "/assets/services/service-content-creation.jpg 800w",
+      alt: "USolve Content Creation"
     },
     link: "/join-us"
   },
@@ -55,9 +55,9 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));const lerp=(a,b,t)=>a+(b-a)*t;con
     title: "Meta Advertising Funnels",
     meta: "Standard Commission: Up to ₹1,000",
     image: {
-      src: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1600&q=80",
-      srcSet: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1600&q=80 1600w",
-      alt: "Meta Advertising Funnels"
+      src: "/assets/services/service-meta-advertising.jpg",
+      srcSet: "/assets/services/service-meta-advertising.jpg 800w",
+      alt: "USolve Meta Advertising Funnels"
     },
     link: "/join-us"
   }
@@ -70,9 +70,9 @@ const DEMO_ENDING = {
   link: "/join-us",
   shift: 0,
   image: {
-    src: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=80",
-    srcSet: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=512&q=80 512w, https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2048&q=80 2048w",
-    alt: "USolve Commercial Horizon"
+    src: "/assets/brand/usolve-banner.jpg",
+    srcSet: "/assets/brand/usolve-banner.jpg 1024w",
+    alt: "USolve Where Code Meets Creativity - You Imagine It. We Solve It."
   }
 };
 const DEMO_INTRO = {
@@ -87,7 +87,7 @@ const DEMO_INTRO = {
  * How card i looks before the first frame is computed (server HTML, static export): depth i card distances, nothing
  * moving, measured in card distances so it holds for desktop and phone. Light from the doorway for a 1440 x 844 stage.
  */function startLook(i,focus,n){const sharp=focus<.01?1:1-sstep(.06,2.2-1.6*focus,i);const veil=Math.pow(clamp((i-.3)/(6-.3),0,1),.6)*.95;const cap=1-sstep(.1,.3,i);const W=1440,H=844,P=clamp(H*1.3,850,1350),gap=P*.58,chf=H*.62;const cw=Math.min(clamp(W*.2,230,330),Math.max(150,.5*(H-144)));const X=Math.min(W*.25,W/2-cw/2-28),Y=(ROW_D[i%ROW_D.length]+.01)*H;const dy=Y-(.4*H-chf/2),dz=Math.max(n,MIN_HALL)*gap-i*gap,A=chf*.8*chf;const lit=ROOM.lit+(1-ROOM.lit)*Math.pow(clamp(A/(Math.PI*(X*X+dy*dy+dz*dz)+A)*9,0,1),.8);return{sharp:round2(sharp),veil:round2(veil),cap:round2(cap),dim:round2(1-lit)};}/** The intro height on a phone (text column `w` wide), for the first render only: lines from the length of the texts. */function introHeightPhone(heading,text,links,r,t,w=350){const lines=(s,px,em)=>s?Math.min(4,Math.max(1,Math.ceil(s.length*px*em/w))):0;const hl=lines(heading,34*r,.45),tl=lines(text,15*t,.47);return Math.round(hl*34*r*1.02+(tl?(hl?12:0)+tl*15*t*1.45:0)+(links?(hl||tl?16:0)+15*t*1.45+4:0));}/** The smallest candidate of a srcset at least `min` wide (Framer's steps are 512, 1024, 2048, 4096 and the file). */function smallCandidate(srcSet,src,min){const list=srcSet.split(",").map(part=>part.trim().split(/\s+/)).map(([url,w])=>({url,w:w&&w.endsWith("w")?parseInt(w,10):NaN})).filter(c=>c.url&&Number.isFinite(c.w)).sort((a,b)=>a.w-b.w);const hit=list.find(c=>c.w>=min);return hit?hit.url:src;}/** The one wording of every load error (editor canvas only). */function loadReason(what,kind){if(kind==="blocked")return`The ${what} is not from Framer's image storage, so it is not loaded.`;if(kind==="timeout")return`The ${what} did not load in time.`;if(kind==="broken")return`The ${what} could not be opened.`;return`The ${what} stopped loading.`;}// ------------------------------------------------------------------ colours and style values
-/** True when the element has keyboard focus (browsers without :focus-visible count every focus). */function byKeyboard(el){try{return el.matches(":focus-visible");}catch(err){if(err instanceof SyntaxError)return true;throw err;}}/** A colour from Framer's Color control (also a colour style); anything else falls back. */function cssColor(v,fallback){if(typeof v!=="string")return fallback;const s=v.trim();return/^(#[0-9a-f]{3,8}|(rgba?|hsla?|oklch|oklab|lab|lch|color|var)\(.+\))$/i.test(s)?s:fallback;}/** Reads an rgb() string from the browser (colour styles and display-p3 included); null if unknown. */function parseRgb(s){const m=s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);if(m)return[+m[1]/255,+m[2]/255,+m[3]/255];const p=s.match(/color\(\s*(?:display-p3|srgb)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/i);if(p)return[+p[1],+p[2],+p[3]];return null;}const hexRgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);/** True when two colours (rgb(), a colour style with an rgb() fallback, or #RRGGBB) are the same, compared by numbers. */function sameRgb(a,b){const read=v=>/^#[0-9a-f]{6}$/i.test(v.trim())?hexRgb(v.trim()):parseRgb(v);const x=read(a),y=read(b);return!!x&&!!y&&x.every((v,i)=>Math.round(v*255)===Math.round(y[i]*255));}const toLinear=c=>c.map(v=>Math.pow(v,2.2));const mixRgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t)*255)).join(",")})`;/** The first value of a BorderRadius string, in visible px, 0 to 24. */function radiusPx(v){if(typeof v!=="string")return 3;const n=parseFloat(v);return Number.isFinite(n)?clamp(n,0,24):3;}/** A BoxShadow string with every length times the layout factor; an unknown format gives the default. */function shadowCss(v){const s=typeof v==="string"&&v.trim()?v.trim():DEFAULT_SHADOW;if(!/^[\w\s.,()#%+-]+$/.test(s)||!/px/.test(s))return shadowCss(DEFAULT_SHADOW);return s.replace(/(-?\d*\.?\d+)px/g,(_m,n)=>`${round2(parseFloat(n)*L)}px`);}const num=(v,d)=>typeof v==="number"&&Number.isFinite(v)?v:d;const str=v=>typeof v==="string"?v:"";/** Font values from Framer's Font control as inline style; sizes are set by the hallway. */function fontStyle(f,d){const o={fontWeight:d.weight,lineHeight:d.lineHeight,letterSpacing:d.letterSpacing};if(!f||typeof f!=="object")return o;if(typeof f.fontFamily==="string"&&f.fontFamily)o.fontFamily=f.fontFamily;if(f.fontWeight!==undefined)o.fontWeight=f.fontWeight;if(typeof f.fontStyle==="string")o.fontStyle=f.fontStyle;if(f.lineHeight!==undefined&&f.lineHeight!=="")o.lineHeight=f.lineHeight;if(f.letterSpacing!==undefined&&f.letterSpacing!=="")o.letterSpacing=f.letterSpacing;return o;}const fontSizePx=(f,d)=>{const n=f&&f.fontSize!==undefined?parseFloat(String(f.fontSize)):NaN;return Number.isFinite(n)&&n>0?n:d;};// ------------------------------------------------------------------ room shader (WebGL 2)
+/** True when the element has keyboard focus (browsers without :focus-visible count every focus). */function byKeyboard(el){try{return el.matches(":focus-visible");}catch(err){if(err instanceof SyntaxError)return true;throw err;}}/** A colour from Framer's Color control (also a colour style); anything else falls back. */function cssColor(v,fallback){if(typeof v!=="string")return fallback;const s=v.trim();return/^(#[0-9a-f]{3,8}|(rgba?|hsla?|oklch|oklab|lab|lch|color|var)\(.+\))$/i.test(s)?s:fallback;}/** Reads an rgb() string from the browser (colour styles and display-p3 included); null if unknown. */function parseRgb(s){const m=s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);if(m)return[+m[1]/255,+m[2]/255,+m[3]/255];const p=s.match(/color\(\s*(?:display-p3|srgb)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/i);if(p)return[+p[1],+p[2],+p[3]];return null;}const hexRgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);/** True when two colours (rgb(), a colour style with an rgb() fallback, or #RRGGBB) are the same, compared by numbers. */function sameRgb(a,b){const read=v=>/^#[0-9a-f]{6}$/i.test(v.trim())?hexRgb(v.trim()):parseRgb(v);const x=read(a),y=read(b);return!!x&&!!y&&x.every((v,i)=>Math.round(v*255)===Math.round(y[i]*255));}const toLinear=c=>c.map(v=>Math.pow(v,2.2));const mixRgb=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t)*255)).join(",")})`;/** The first value of a BorderRadius string, in visible px, 0 to 24. */function radiusPx(v){if(typeof v!=="string")return 9;const n=parseFloat(v);return Number.isFinite(n)?clamp(n,0,24):9;}/** A BoxShadow string with every length times the layout factor; an unknown format gives the default. */function shadowCss(v){const s=typeof v==="string"&&v.trim()?v.trim():DEFAULT_SHADOW;if(!/^[\w\s.,()#%+-]+$/.test(s)||!/px/.test(s))return shadowCss(DEFAULT_SHADOW);return s.replace(/(-?\d*\.?\d+)px/g,(_m,n)=>`${round2(parseFloat(n)*L)}px`);}const num=(v,d)=>typeof v==="number"&&Number.isFinite(v)?v:d;const str=v=>typeof v==="string"?v:"";/** Font values from Framer's Font control as inline style; sizes are set by the hallway. */function fontStyle(f,d){const o={fontWeight:d.weight,lineHeight:d.lineHeight,letterSpacing:d.letterSpacing};if(!f||typeof f!=="object")return o;if(typeof f.fontFamily==="string"&&f.fontFamily)o.fontFamily=f.fontFamily;if(f.fontWeight!==undefined)o.fontWeight=f.fontWeight;if(typeof f.fontStyle==="string")o.fontStyle=f.fontStyle;if(f.lineHeight!==undefined&&f.lineHeight!=="")o.lineHeight=f.lineHeight;if(f.letterSpacing!==undefined&&f.letterSpacing!=="")o.letterSpacing=f.letterSpacing;return o;}const fontSizePx=(f,d)=>{const n=f&&f.fontSize!==undefined?parseFloat(String(f.fontSize)):NaN;return Number.isFinite(n)&&n>0?n:d;};// ------------------------------------------------------------------ room shader (WebGL 2)
 const VERT=`#version 300 es
 void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;// The hallway seen from inside: walls at x = +-xw, ceiling and floor at y = yc and yf (y points down), an end wall at
 // zEnd with a doorway on the floor, the wall as thick as uDoor.w. The only light is the daylight in the doorway: every
@@ -367,7 +367,7 @@ const CSS=`
 .hw-root .hw-cards .hw-card:first-child { --hw-spx: min(calc(25cqw * var(--hw-spread, 1)), calc(50cqw - var(--hw-cw) / 2 - 28px), max(0px, calc(50cqw - var(--hw-cw) / 2 - 24px - var(--hw-cx0, 2cqw)))); }
 .hw-root .hw-card.hw-park { opacity: 0; pointer-events: none; transform: translate3d(2cqw, -3cqh, 0) scale(0.1); }
 .hw-root .hw-card a.hw-link, .hw-root .hw-card .hw-plain { position: absolute; inset: 0; display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.hw-root .hw-media { position: absolute; inset: 0; overflow: hidden; border-radius: var(--hw-r, 4.8px); background: #070605; box-shadow: var(--hw-shadow); }
+.hw-root .hw-media { position: absolute; inset: 0; overflow: hidden; border-radius: var(--hw-r, 14px); background: #070605; box-shadow: var(--hw-shadow); }
 .hw-root img:not([src]) { visibility: hidden; }
 .hw-root .hw-media img, .hw-root .hw-media canvas, .hw-root .hw-rf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hw-root .hw-soft, .hw-root .hw-soft-img { transform: scale(1.04); }
@@ -382,7 +382,7 @@ const CSS=`
 .hw-root .hw-cap .hw-m { margin-top: calc(var(--hw-k, 1.6) * 3px); line-height: 1.25; }
 .hw-root .hw-card a.hw-link:focus { outline: none; }
 .hw-root .hw-card a.hw-link:focus-visible .hw-media { outline: 3.2px solid var(--hw-ink); outline-offset: 3.2px; box-shadow: 0 0 0 9.6px #050504; }
-.hw-root .hw-rf { position: absolute; left: 50%; top: 50%; width: var(--hw-lw, 528px); height: var(--hw-lh, 660px); margin: calc(var(--hw-lh, 660px) / -2) 0 0 calc(var(--hw-lw, 528px) / -2); overflow: hidden; border-radius: var(--hw-r, 4.8px); -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0) 64%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0) 64%); }
+.hw-root .hw-rf { position: absolute; left: 50%; top: 50%; width: var(--hw-lw, 528px); height: var(--hw-lh, 660px); margin: calc(var(--hw-lh, 660px) / -2) 0 0 calc(var(--hw-lw, 528px) / -2); overflow: hidden; border-radius: var(--hw-r, 14px); -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0) 64%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0) 64%); }
 .hw-root .hw-intro { position: absolute; z-index: 40000; left: max(48px, 5.5cqw); bottom: 13cqh; width: min(34cqw, 520px); color: var(--hw-intro); }
 .hw-root .hw-intro h2 { margin: 0; font-size: var(--hw-h1); overflow-wrap: break-word; }
 .hw-root .hw-intro .hw-p { font-size: var(--hw-p1); }
