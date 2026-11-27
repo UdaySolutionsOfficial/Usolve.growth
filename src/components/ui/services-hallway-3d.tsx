@@ -70,8 +70,8 @@ const DEMO_ENDING = {
   link: "/join-us",
   shift: 0,
   image: {
-    src: "/assets/brand/usolve-banner.jpg",
-    srcSet: "/assets/brand/usolve-banner.jpg 1024w",
+    src: "/assets/brand/usolve-banner-opt.webp",
+    srcSet: "/assets/brand/usolve-banner-720.webp 720w, /assets/brand/usolve-banner-opt.webp 1920w",
     alt: "USolve Where Code Meets Creativity - You Imagine It. We Solve It."
   }
 };

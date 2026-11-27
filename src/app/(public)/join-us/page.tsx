@@ -80,70 +80,60 @@ export default function JoinUsPage() {
         <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             
-            {/* Left Column Text with Blur Reveal */}
+            {/* Left Column Text — Instant High-Performance Render */}
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <ScrollReveal delay={0} blurAmount={8} yOffset={20}>
-                <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400 backdrop-blur-md">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>Worldwide Referral Partner Network • 100% Free Forever</span>
-                </div>
-              </ScrollReveal>
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-600 dark:text-blue-400 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Worldwide Referral Partner Network • 100% Free Forever</span>
+              </div>
 
-              <ScrollReveal delay={100} blurAmount={10} yOffset={24}>
-                <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl text-foreground leading-[1.08]">
-                  Become a USolve <br />
-                  <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
-                    Growth Associate.
-                  </span>
-                </h1>
-              </ScrollReveal>
+              <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl text-foreground leading-[1.08]">
+                Become a USolve <br />
+                <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
+                  Growth Associate.
+                </span>
+              </h1>
 
-              <ScrollReveal delay={180} blurAmount={8} yOffset={20}>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                  Turn your everyday professional introductions into guaranteed weekly direct deposits. Connect businesses that need high-performance websites, custom software, digital marketing, or Meta advertising to USolve.
-                </p>
-              </ScrollReveal>
+              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                Turn your everyday professional introductions into guaranteed weekly direct deposits. Connect businesses that need high-performance websites, custom software, digital marketing, or Meta advertising to USolve.
+              </p>
 
-              <ScrollReveal delay={240} blurAmount={6} yOffset={16}>
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                  <Button
-                    size="lg"
-                    onClick={scrollToForm}
-                    className="gap-2 font-semibold shadow-lg bg-blue-600 hover:bg-blue-500 text-white px-8 py-6 text-base rounded-xl transition-all hover:scale-[1.02]"
-                  >
-                    I&apos;M READY — APPLY NOW
-                    <ArrowDown className="h-4 w-4" />
-                  </Button>
-                  <Button asChild variant="outline" size="lg" className="text-sm rounded-xl">
-                    <Link href="/how-it-works" className="flex items-center gap-2">
-                      <span>Review Step-by-Step Flow</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </Button>
-                </div>
-              </ScrollReveal>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                <Button
+                  size="lg"
+                  onClick={scrollToForm}
+                  className="gap-2 font-semibold shadow-lg bg-blue-600 hover:bg-blue-500 text-white px-8 py-6 text-base rounded-xl transition-all hover:scale-[1.02]"
+                >
+                  I&apos;M READY — APPLY NOW
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
+                <Button asChild variant="outline" size="lg" className="text-sm rounded-xl">
+                  <Link href="/how-it-works" className="flex items-center gap-2" prefetch={true}>
+                    <span>Review Step-by-Step Flow</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              </div>
 
-              <ScrollReveal delay={300} blurAmount={6} yOffset={14}>
-                <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs text-muted-foreground font-medium">
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-blue-500" />
-                    Flexible Schedule
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Wallet className="h-4 w-4 text-emerald-500" />
-                    Weekly Friday Settlements
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Globe className="h-4 w-4 text-indigo-500" />
-                    India & Worldwide Eligibility
-                  </span>
-                </div>
-              </ScrollReveal>
+              <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs text-muted-foreground font-medium">
+                <span className="flex items-center gap-1.5">
+                  <Clock className="h-4 w-4 text-blue-500" />
+                  Flexible Schedule
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Wallet className="h-4 w-4 text-emerald-500" />
+                  Weekly Friday Settlements
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Globe className="h-4 w-4 text-indigo-500" />
+                  India & Worldwide Eligibility
+                </span>
+              </div>
             </div>
 
-            {/* Right Column: Visual Commission Card with Staggered Blur Reveal */}
-            <div className="lg:col-span-5 flex justify-center">
-              <ScrollReveal delay={200} blurAmount={12} yOffset={28} className="w-full max-w-md">
+            {/* Right Column: Visual Commission Card */}
+            <div className="lg:col-span-5 flex justify-center w-full max-w-md mx-auto">
+              <div className="w-full">
                 <div className="relative rounded-3xl border border-border/80 bg-card/95 dark:bg-[#0c0d15]/95 backdrop-blur-xl p-6 sm:p-8 shadow-xl dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] space-y-6">
                   <div className="flex items-center justify-between pb-4 border-b border-border/60">
                     <div className="flex items-center gap-2.5">
@@ -190,7 +180,7 @@ export default function JoinUsPage() {
                     * A client becomes commission-eligible when at least 50% of agreed project value is verified as received by USolve.
                   </p>
                 </div>
-              </ScrollReveal>
+              </div>
             </div>
 
           </div>

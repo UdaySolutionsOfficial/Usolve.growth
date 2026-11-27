@@ -47,7 +47,7 @@ export default function PrivacyPolicyPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-foreground">3. Database Security & Row Level Security (RLS)</h2>
           <p>
-            All submitted records are encrypted in transit and stored in a managed PostgreSQL database located in the Mumbai region (ap-south-1). Access is guarded by strict PostgreSQL Row Level Security (RLS) policies, ensuring that unauthorized individuals cannot access private candidate information or other associates' earnings data.
+            All submitted records are encrypted in transit and stored in a managed PostgreSQL database located in the Mumbai region (ap-south-1). Access is guarded by strict PostgreSQL Row Level Security (RLS) policies, ensuring that unauthorized individuals cannot access private candidate information or other associates&apos; earnings data.
           </p>
         </section>
 

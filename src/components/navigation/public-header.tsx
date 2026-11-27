@@ -48,6 +48,9 @@ export function PublicHeader() {
 
   const portalLink = getPortalLink();
 
+  const isHomePage = pathname === '/' || pathname === '';
+  const sectionHref = (hash: string) => (isHomePage ? hash : `/${hash}`);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -57,8 +60,8 @@ export function PublicHeader() {
     {
       id: 'home',
       label: 'Home',
-      href: '#',
-      onClick: scrollToTop,
+      href: isHomePage ? '#' : '/',
+      onClick: isHomePage ? scrollToTop : undefined,
       icon: (
         <>
           <path d="M2.5 7.5L8 2.5l5.5 5V14a1 1 0 0 1-1 1h-3.5v-4h-2v4H3.5a1 1 0 0 1-1-1V7.5z" />
@@ -68,7 +71,7 @@ export function PublicHeader() {
     {
       id: 'timeline',
       label: 'Timeline',
-      href: '#timeline',
+      href: sectionHref('#timeline'),
       icon: (
         <>
           <circle cx="3.5" cy="8" r="1.5" />
@@ -80,7 +83,7 @@ export function PublicHeader() {
     {
       id: 'commission-math',
       label: 'Commissions',
-      href: '#commission-math',
+      href: sectionHref('#commission-math'),
       icon: (
         <>
           <rect x="2.5" y="2" width="11" height="12" rx="1.5" />
@@ -91,7 +94,7 @@ export function PublicHeader() {
     {
       id: 'associate-program',
       label: 'Services',
-      href: '#associate-program',
+      href: sectionHref('#associate-program'),
       icon: (
         <>
           <rect x="2" y="2" width="5" height="5" rx="1" />
@@ -104,7 +107,7 @@ export function PublicHeader() {
     {
       id: 'reviews',
       label: 'Reviews',
-      href: '#reviews',
+      href: sectionHref('#reviews'),
       icon: (
         <>
           <path d="M8 1.8l1.9 4 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z" />
@@ -114,7 +117,7 @@ export function PublicHeader() {
     {
       id: 'faq',
       label: 'FAQ',
-      href: '#faq',
+      href: sectionHref('#faq'),
       icon: (
         <>
           <circle cx="8" cy="8" r="6" />
@@ -129,38 +132,38 @@ export function PublicHeader() {
     {
       id: 'home',
       label: 'Home',
-      href: '#',
-      onClick: scrollToTop,
+      href: isHomePage ? '#' : '/',
+      onClick: isHomePage ? scrollToTop : undefined,
       icon: Home,
     },
     {
       id: 'timeline',
       label: 'Timeline',
-      href: '#timeline',
+      href: sectionHref('#timeline'),
       icon: GitCommit,
     },
     {
       id: 'commission-math',
       label: 'Commissions',
-      href: '#commission-math',
+      href: sectionHref('#commission-math'),
       icon: Calculator,
     },
     {
       id: 'associate-program',
       label: 'Services',
-      href: '#associate-program',
+      href: sectionHref('#associate-program'),
       icon: LayoutGrid,
     },
     {
       id: 'reviews',
       label: 'Reviews',
-      href: '#reviews',
+      href: sectionHref('#reviews'),
       icon: Star,
     },
     {
       id: 'faq',
       label: 'FAQ',
-      href: '#faq',
+      href: sectionHref('#faq'),
       icon: HelpCircle,
     },
   ];
@@ -200,12 +203,14 @@ export function PublicHeader() {
         <>
           <Link
             href="/login"
+            prefetch={true}
             className="inline-flex items-center justify-center h-[34px] px-3.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-white/15 bg-white/80 dark:bg-white/[0.06] hover:bg-slate-100 dark:hover:bg-white/[0.12] hover:text-slate-900 dark:hover:text-white shadow-sm transition-all"
           >
             Sign In
           </Link>
           <Link
             href="/join-us"
+            prefetch={true}
             className="inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 shadow-[0_0_20px_rgba(99,102,241,0.35)] border border-blue-400/30 transition-all hover:scale-[1.02]"
           >
             <span>Become an Associate</span>
@@ -344,7 +349,7 @@ export function PublicHeader() {
                     size="sm"
                     className="w-full text-xs font-medium border-slate-200 dark:border-white/10 bg-slate-100/70 dark:bg-white/[0.04] text-slate-800 dark:text-white hover:bg-slate-200/80 dark:hover:bg-white/[0.08] rounded-xl h-8"
                   >
-                    <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                    <Link href="/login" prefetch={true} onClick={() => setMobileMenuOpen(false)}>
                       Sign In
                     </Link>
                   </Button>
@@ -353,7 +358,7 @@ export function PublicHeader() {
                     size="sm"
                     className="w-full text-xs font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-xl shadow-md border border-blue-400/30 h-8.5"
                   >
-                    <Link href="/join-us" onClick={() => setMobileMenuOpen(false)}>
+                    <Link href="/join-us" prefetch={true} onClick={() => setMobileMenuOpen(false)}>
                       Become an Associate
                     </Link>
                   </Button>

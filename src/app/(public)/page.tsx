@@ -38,6 +38,7 @@ import AssociateJourneyTimeline from '@/components/ui/associate-journey-timeline
 import KineticTextReveal from '@/components/ui/kinetic-text-reveal';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import ServicesHallway3D from '@/components/ui/services-hallway-3d';
+import { PageLoader } from '@/components/ui/page-loader';
 
 // Blazing fast dynamic imports: Defer heavy Three.js & WebGL2 to client after instant initial paint
 const LaserFlow = dynamic(() => import('@/components/ui/laser-flow'), {
@@ -64,6 +65,9 @@ const ReviewArc = dynamic(() => import('@/components/ui/review-arc'), {
 
 export default function HomePage() {
   const cardRef = useRef<HTMLDivElement>(null);
+
+  // Preloader & page loaded state for smooth hero reveal
+  const [isPageLoaded, setIsPageLoaded] = useState(false);
 
   // Kinetic typography state
   const [mounted, setMounted] = useState(false);
@@ -93,9 +97,22 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen bg-slate-50 dark:bg-[#070709] text-slate-900 dark:text-white transition-colors duration-300 selection:bg-blue-600/30 selection:text-blue-200">
       {/* ───────────────────────────────────────────────────────────
+          PRE-LOADER: Exact Framer Component Customized for USolve
+      ─────────────────────────────────────────────────────────── */}
+      <PageLoader onComplete={() => setIsPageLoaded(true)} />
+
+      {/* ───────────────────────────────────────────────────────────
           1. HERO SECTION WITH LASERFLOW & KINETIC TEXT REVEAL
       ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-0 md:pt-16 pb-20 md:pb-32">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        animate={{
+          opacity: isPageLoaded ? 1 : 0,
+          y: isPageLoaded ? 0 : 16,
+        }}
+        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+        className="relative overflow-hidden pt-0 md:pt-16 pb-20 md:pb-32"
+      >
         {/* LaserFlow WebGL2 Light Canvas */}
         <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
           <LaserFlow
@@ -162,7 +179,7 @@ export default function HomePage() {
 
               {/* Action CTAs */}
               <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 w-full sm:w-auto mb-2 md:mb-12">
-                <Link href="/join-us" className="w-full sm:w-auto">
+                <Link href="/join-us" prefetch={true} className="w-full sm:w-auto">
                   <Button
                     size="lg"
                     className="w-full sm:w-auto px-8 py-6 text-sm font-semibold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-[0_0_30px_rgba(56,71,255,0.35)] border border-blue-400/30 transition-all hover:scale-[1.02] group"
@@ -341,7 +358,7 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-    </section>
+    </motion.section>
 
       {/* ───────────────────────────────────────────────────────────
           1.5 HIGH-VALUE CORPORATE TRUST & SETTLEMENT MARQUEE
@@ -387,7 +404,7 @@ export default function HomePage() {
 
               <div className="space-y-4 text-base sm:text-lg text-slate-300 font-normal leading-relaxed">
                 <p>
-                  When you register with USolve, you don't just get access to a CRM dashboard — you become an officially credentialed <strong className="text-white font-semibold">Growth Partner</strong>. Represent USolve's commercial technology services with pride and total confidence whenever speaking to local founders, business owners, doctors, and agency directors.
+                  When you register with USolve, you don&apos;t just get access to a CRM dashboard — you become an officially credentialed <strong className="text-white font-semibold">Growth Partner</strong>. Represent USolve&apos;s commercial technology services with pride and total confidence whenever speaking to local founders, business owners, doctors, and agency directors.
                 </p>
                 <p className="text-sm sm:text-base text-slate-400">
                   No cold calling. No technical requirements. Simply share your verified Associate ID, introduce businesses that need modern websites, software, digital marketing, or Meta ads, and collect up to <strong className="text-emerald-400 font-medium">₹2,000 per closed client</strong> every single Friday.
@@ -439,7 +456,7 @@ export default function HomePage() {
 
               {/* Call-to-action & Trust Note */}
               <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <Link href="/join-us">
+                <Link href="/join-us" prefetch={true}>
                   <Button
                     size="lg"
                     className="h-12 px-8 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-[0_0_25px_rgba(37,99,235,0.4)] transition-all hover:scale-[1.02] flex items-center gap-2"
@@ -715,7 +732,7 @@ export default function HomePage() {
                 )}
 
                 <div className="mt-8">
-                  <Link href="/join-us">
+                  <Link href="/join-us" prefetch={true}>
                     <Button
                       size="lg"
                       className="px-8 py-5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-[0_0_20px_rgba(56,71,255,0.4)] transition-all hover:scale-[1.02]"
@@ -969,7 +986,7 @@ export default function HomePage() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/join-us" className="w-full sm:w-auto">
+              <Link href="/join-us" prefetch={true} className="w-full sm:w-auto">
                 <Button
                   size="lg"
                   className="w-full sm:w-auto px-8 py-6 text-sm font-semibold bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl shadow-[0_0_30px_rgba(56,71,255,0.4)] border border-blue-400/30 transition-all hover:scale-[1.02]"

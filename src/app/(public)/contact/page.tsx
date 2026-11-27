@@ -21,7 +21,7 @@ export default function ContactPage() {
             Get in Touch
           </Badge>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-foreground">
-            Let's Engineer Your Digital Growth
+            Let&apos;s Engineer Your Digital Growth
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
             Have a project in mind, an existing system to re-architect, or a marketing question? Reach out to our solutions team.

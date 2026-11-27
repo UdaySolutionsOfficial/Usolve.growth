@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { Mail, ShieldCheck, ArrowUpRight, Sparkles } from 'lucide-react';
 
@@ -66,6 +67,10 @@ function GitHubIcon({ className = 'h-4 w-4' }: { className?: string }) {
 }
 
 export function PublicFooter() {
+  const pathname = usePathname();
+  const isHomePage = pathname === '/' || pathname === '';
+  const sectionHref = (hash: string) => (isHomePage ? hash : `/${hash}`);
+
   const socialLinks = [
     {
       name: 'Instagram',
@@ -145,32 +150,32 @@ export function PublicFooter() {
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <a href="#credential" className="hover:text-white transition-colors">
+                <a href={sectionHref('#credential')} className="hover:text-white transition-colors">
                   Associate ID Pass
                 </a>
               </li>
               <li>
-                <a href="#timeline" className="hover:text-white transition-colors">
+                <a href={sectionHref('#timeline')} className="hover:text-white transition-colors">
                   Journey Timeline
                 </a>
               </li>
               <li>
-                <a href="#commission-math" className="hover:text-white transition-colors">
+                <a href={sectionHref('#commission-math')} className="hover:text-white transition-colors">
                   Commission Math
                 </a>
               </li>
               <li>
-                <a href="#associate-program" className="hover:text-white transition-colors">
+                <a href={sectionHref('#associate-program')} className="hover:text-white transition-colors">
                   Services
                 </a>
               </li>
               <li>
-                <a href="#reviews" className="hover:text-white transition-colors">
+                <a href={sectionHref('#reviews')} className="hover:text-white transition-colors">
                   Reviews
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-white transition-colors">
+                <a href={sectionHref('#faq')} className="hover:text-white transition-colors">
                   FAQ
                 </a>
               </li>
@@ -202,6 +207,7 @@ export function PublicFooter() {
               <li>
                 <Link
                   href="/join-us"
+                  prefetch={true}
                   className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 transition-colors"
                 >
                   Become an Associate
