@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
   ArrowRight,
-  Sparkles,
   LogIn,
   UserCheck,
   ShieldCheck,
@@ -38,6 +37,18 @@ export function PublicHeader() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
   // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -51,11 +62,11 @@ export function PublicHeader() {
 
   const portalLink = getPortalLink();
 
-  // Navigation Items for Desktop Dock and Mobile Drawer
-  const navItems: readonly DockItem[] = [
+  // Desktop Dock Items (Compact & Elegant to ensure perfect fit without overflow)
+  const desktopDockItems: readonly DockItem[] = [
     {
       id: 'credential',
-      label: 'Associate ID Pass',
+      label: 'ID Pass',
       href: '#credential',
       icon: (
         <>
@@ -67,7 +78,7 @@ export function PublicHeader() {
     },
     {
       id: 'timeline',
-      label: 'Journey Timeline',
+      label: 'Timeline',
       href: '#timeline',
       icon: (
         <>
@@ -79,7 +90,7 @@ export function PublicHeader() {
     },
     {
       id: 'commission-math',
-      label: 'Commission Math',
+      label: 'Commissions',
       href: '#commission-math',
       icon: (
         <>
@@ -124,12 +135,12 @@ export function PublicHeader() {
     },
   ];
 
-  // Rich metadata for mobile cards
+  // Mobile Drawer Cards
   const mobileNavCards = [
     {
       id: 'credential',
       title: 'Associate ID Pass',
-      subtitle: 'Instant Partner Credentials',
+      subtitle: 'Instant Partner Credentials & Verification',
       href: '#credential',
       icon: ShieldCheck,
       color: 'from-blue-500/20 to-cyan-500/20 text-blue-400 border-blue-500/30',
@@ -137,7 +148,7 @@ export function PublicHeader() {
     {
       id: 'timeline',
       title: 'Journey Timeline',
-      subtitle: '5-Step Milestone Roadmap',
+      subtitle: '5-Step Growth Partner Roadmap',
       href: '#timeline',
       icon: GitCommit,
       color: 'from-indigo-500/20 to-purple-500/20 text-indigo-400 border-indigo-500/30',
@@ -145,65 +156,65 @@ export function PublicHeader() {
     {
       id: 'commission-math',
       title: 'Commission Math',
-      subtitle: 'Earn up to ₹2,000 / deal',
+      subtitle: 'Earn up to ₹2,000 / Closed Client',
       href: '#commission-math',
       icon: Calculator,
       color: 'from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/30',
     },
     {
       id: 'associate-program',
-      title: 'Services',
-      subtitle: 'High-Ticket Client Referrals',
+      title: 'High-Ticket Services',
+      subtitle: 'Web, Apps, ERPs, Marketing & Ads',
       href: '#associate-program',
       icon: LayoutGrid,
       color: 'from-cyan-500/20 to-blue-500/20 text-cyan-400 border-cyan-500/30',
     },
     {
       id: 'reviews',
-      title: 'Reviews',
-      subtitle: 'Verified Partner Proof & Ratings',
+      title: 'Associate Reviews',
+      subtitle: 'Real Proof, Earnings & Partner Ratings',
       href: '#reviews',
       icon: Star,
       color: 'from-amber-500/20 to-orange-500/20 text-amber-400 border-amber-500/30',
     },
     {
       id: 'faq',
-      title: 'FAQ',
-      subtitle: 'Answers & Fast Clear Guidance',
+      title: 'Frequently Asked Questions',
+      subtitle: 'Clear, transparent answers to top queries',
       href: '#faq',
       icon: HelpCircle,
       color: 'from-sky-500/20 to-indigo-500/20 text-sky-400 border-sky-500/30',
     },
   ];
 
-  // Custom brand for AnimatedTopDock
+  // Desktop Brand
   const desktopBrand = (
-    <Link href="/" className="atd-modern__brand group">
+    <Link href="/" className="atd-modern__brand group shrink-0">
       <span className="atd-modern__mark flex items-center justify-center overflow-hidden rounded-full p-0.5 bg-gradient-to-br from-blue-500/20 to-cyan-500/10 border border-blue-500/30 shadow-[0_0_12px_rgba(56,71,255,0.25)]">
         <Image
           src="/assets/brand/logo-usolve-transparent.png"
           alt="USolve"
-          width={28}
-          height={28}
+          width={24}
+          height={24}
           className="object-contain transition-transform group-hover:scale-110"
         />
       </span>
-      <div className="flex items-center gap-2">
-        <span className="atd-modern__word font-extrabold tracking-tight text-white">
+      <div className="flex items-center gap-1.5">
+        <span className="atd-modern__word font-extrabold tracking-tight text-white text-[14px]">
           USolve
         </span>
-        <span className="hidden xl:inline-flex items-center text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
+        <span className="hidden xl:inline-flex items-center text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
           Partner
         </span>
       </div>
     </Link>
   );
 
-  // Custom actions for AnimatedTopDock
+  // Desktop Actions
   const desktopActions = (
-    <div className="atd-modern__actions flex items-center gap-2">
+    <div className="atd-modern__actions flex items-center gap-2 shrink-0">
       <ThemeToggle />
-      <div className="h-4 w-[1px] bg-white/10 mx-1" />
+      <div className="h-4 w-[1px] bg-white/10 mx-0.5" />
       {user ? (
         <Link href={portalLink.href} className="atd-modern__cta">
           <span>{portalLink.label}</span>
@@ -230,17 +241,17 @@ export function PublicHeader() {
   return (
     <>
       {/* ─────────────────────────────────────────────────────────────
-          FIXED TOP NAVIGATION WRAPPER (Mobile, Tablet, Desktop)
+          1. FIXED TOP NAVIGATION BAR (Desktop & Mobile)
       ───────────────────────────────────────────────────────────── */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${
           scrolled
-            ? 'bg-[#07080c]/85 backdrop-blur-2xl border-b border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
+            ? 'bg-[#07080c]/90 backdrop-blur-2xl border-b border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
             : 'bg-[#07080c]/50 backdrop-blur-xl border-b border-white/[0.04]'
         }`}
       >
-        {/* DESKTOP VIEW (lg and above): AnimatedTopDock from ThreeUI (Command Bar modern variant) */}
-        <div className="hidden lg:block w-full">
+        {/* DESKTOP (lg and above): ThreeUI AnimatedTopDock (Command Bar) */}
+        <div className="hidden lg:flex w-full justify-center px-4">
           <AnimatedTopDock
             variant="modern"
             proximity={122}
@@ -249,7 +260,7 @@ export function PublicHeader() {
             widthGrowth={17}
             heightGrowth={16}
             drop={3.5}
-            items={navItems}
+            items={desktopDockItems}
             brand={desktopBrand}
             actions={desktopActions}
             hideStage={true}
@@ -257,43 +268,72 @@ export function PublicHeader() {
           />
         </div>
 
-        {/* MOBILE & TABLET VIEW (< lg): Fixed Bar with Framer Hamburger Menu */}
+        {/* MOBILE & TABLET (< lg): Clean Top Bar without clutter */}
         <div className="lg:hidden flex h-16 w-full items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo variant="public" size="sm" />
-            <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-400">
-              <Sparkles className="h-2.5 w-2.5" />
-              Growth
-            </span>
-          </div>
+          <BrandLogo variant="public" size="sm" />
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <div className="flex items-center justify-center p-1 rounded-xl bg-white/[0.04] border border-white/10 text-white hover:bg-white/[0.08] transition-colors">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="flex items-center justify-center p-1 rounded-xl bg-white/[0.06] border border-white/10 text-white hover:bg-white/[0.12] transition-colors focus:outline-none"
+              aria-label="Toggle navigation drawer"
+            >
               <FramerHamburgerMenu
                 isOpen={mobileMenuOpen}
                 onToggle={(open) => setMobileMenuOpen(open)}
                 size={30}
                 strokeWidth={2.4}
                 strokeColor="#FFFFFF"
-                aria-label="Toggle navigation drawer"
               />
-            </div>
+            </button>
           </div>
         </div>
+      </header>
 
-        {/* MOBILE DRAWER: Themed, attractive, and smooth */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-[#07080c]/98 backdrop-blur-3xl border-b border-blue-500/20 px-4 py-5 animate-in slide-in-from-top-4 duration-300">
+      {/* ─────────────────────────────────────────────────────────────
+          2. FULL-SCREEN MOBILE DRAWER OVERLAY (Rendered outside header)
+      ───────────────────────────────────────────────────────────── */}
+      {mobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-[100] flex flex-col bg-[#07080c]/98 backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
+          style={{ minHeight: '100dvh' }}
+        >
+          {/* Top Header inside Drawer */}
+          <div className="flex h-16 shrink-0 w-full items-center justify-between px-4 sm:px-6 border-b border-white/[0.08] bg-[#07080c]/90">
+            <BrandLogo variant="public" size="sm" />
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center p-1 rounded-xl bg-white/[0.08] border border-white/15 text-white hover:bg-white/[0.15] transition-colors focus:outline-none"
+                aria-label="Close menu"
+              >
+                <FramerHamburgerMenu
+                  isOpen={true}
+                  onToggle={() => setMobileMenuOpen(false)}
+                  size={30}
+                  strokeWidth={2.4}
+                  strokeColor="#FFFFFF"
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Drawer Body */}
+          <div className="flex-1 overflow-y-auto px-4 py-5 overscroll-contain">
             {/* Ambient Aurora glow inside drawer */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(56,71,255,0.2),transparent_70%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(56,71,255,0.22),transparent_70%)]" />
 
-            <div className="relative z-10 flex flex-col gap-4 max-w-md mx-auto pb-8">
-              {/* Card Navigation Grid */}
-              <div className="flex flex-col gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-2">
-                  Navigation
-                </span>
+            <div className="relative z-10 flex flex-col gap-4 max-w-md mx-auto pb-10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-400 px-1">
+                Platform Navigation
+              </span>
+
+              {/* Navigation Cards */}
+              <div className="flex flex-col gap-2.5">
                 {mobileNavCards.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -301,11 +341,11 @@ export function PublicHeader() {
                       key={item.id}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="group flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] hover:border-blue-500/40 transition-all duration-200 active:scale-[0.99]"
+                      className="group flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] hover:border-blue-500/40 transition-all duration-200 active:scale-[0.98]"
                     >
                       <div className="flex items-center gap-3.5">
                         <div
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${item.color} border shadow-[0_0_12px_rgba(56,71,255,0.15)]`}
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${item.color} border shadow-[0_0_12px_rgba(56,71,255,0.18)]`}
                         >
                           <Icon className="h-5 w-5" />
                         </div>
@@ -343,7 +383,7 @@ export function PublicHeader() {
                       asChild
                       variant="outline"
                       size="lg"
-                      className="w-full text-sm font-medium border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] rounded-xl"
+                      className="w-full text-sm font-medium border-white/10 bg-white/[0.04] text-white hover:bg-white/[0.08] rounded-xl py-6"
                     >
                       <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
                         <LogIn className="mr-2 h-4 w-4 text-blue-400" />
@@ -353,7 +393,7 @@ export function PublicHeader() {
                     <Button
                       asChild
                       size="lg"
-                      className="w-full text-sm font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-xl shadow-[0_0_25px_rgba(99,102,241,0.4)] border border-blue-400/30"
+                      className="w-full text-sm font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-xl shadow-[0_0_25px_rgba(99,102,241,0.4)] border border-blue-400/30 py-6"
                     >
                       <Link href="/join-us" onClick={() => setMobileMenuOpen(false)}>
                         <UserCheck className="mr-2 h-4 w-4" />
@@ -366,16 +406,16 @@ export function PublicHeader() {
 
               <div className="text-center pt-2">
                 <p className="text-[10px] text-muted-foreground">
-                  USolve Growth Platform • Guaranteed Friday Settlements
+                  USolve Growth Platform • Guaranteed Friday Direct Deposits
                 </p>
               </div>
             </div>
           </div>
-        )}
-      </header>
+        </div>
+      )}
 
       {/* Phantom spacer so content begins neatly below fixed navigation */}
-      <div className="h-16 lg:h-[72px] w-full flex-none pointer-events-none" aria-hidden="true" />
+      <div className="h-16 lg:h-[68px] w-full flex-none pointer-events-none" aria-hidden="true" />
     </>
   );
 }
