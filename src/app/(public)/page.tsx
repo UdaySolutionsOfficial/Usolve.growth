@@ -123,7 +123,7 @@ export default function HomePage() {
           ─────────────────────────────────────────────────────────── */}
           <div className="min-h-[calc(100svh-4rem)] md:min-h-0 flex flex-col justify-between items-center text-center w-full max-w-4xl py-4 md:py-0">
             {/* Center Content Group */}
-            <div className="my-auto flex flex-col items-center w-full">
+            <div className="my-auto flex flex-col items-center w-full -translate-y-2.5 md:translate-y-0">
               {/* On-Load Super Kinetic Text Revealing of Company Name: USOLVE */}
               <div className="mb-2 sm:mb-3 select-none flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
                 {usolveLetters.map((char, i) => (
