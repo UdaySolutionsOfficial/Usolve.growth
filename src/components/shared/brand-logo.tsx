@@ -56,7 +56,7 @@ export function BrandLogo({
         className
       )}
     >
-      <div className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 p-0.5', dimensions.img)}>
+      <div className={cn('relative flex shrink-0 items-center justify-center', dimensions.img)}>
         {!imgError ? (
           <img
             src="/assets/brand/logo-usolve-transparent.png"
