@@ -183,7 +183,7 @@ const CLAMP_BODY = 0.15;
 const FACE_WIDTH = 1024;
 
 const FINISHES: Record<string, FinishLook> = {
-  glossy: { roughness: 0.22, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, foil: 0, anisotropy: 0.1 },
+  glossy: { roughness: 0.12, metalness: 0.02, clearcoat: 1, clearcoatRoughness: 0.02, foil: 0, anisotropy: 0.2 },
   matte: { roughness: 0.75, metalness: 0, clearcoat: 0, clearcoatRoughness: 0.5, foil: 0, anisotropy: 0 },
   holographic: { roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, foil: 1, anisotropy: 0 },
   metallic: { roughness: 0.36, metalness: 0.75, clearcoat: 0.5, clearcoatRoughness: 0.18, foil: 0, anisotropy: 0.7 },
@@ -492,7 +492,10 @@ const buildEnvironment = (renderer: THREE.WebGLRenderer) => {
 const makeCanvasTexture = (canvas: HTMLCanvasElement, anisotropy: number) => {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = anisotropy;
+  texture.anisotropy = Math.max(8, anisotropy);
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
   return texture;
 };
 
@@ -984,12 +987,12 @@ const Lanyard = ({
     const frontMaterial = new THREE.MeshPhysicalMaterial({
       map: frontTexture,
       normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06),
+      normalScale: new THREE.Vector2(0.015, 0.015),
     });
     const backMaterial = new THREE.MeshPhysicalMaterial({
       map: backTexture,
       normalMap: grain,
-      normalScale: new THREE.Vector2(0.06, 0.06),
+      normalScale: new THREE.Vector2(0.015, 0.015),
     });
     frontMaterial.onBeforeCompile = injectFoil;
     backMaterial.onBeforeCompile = injectFoil;

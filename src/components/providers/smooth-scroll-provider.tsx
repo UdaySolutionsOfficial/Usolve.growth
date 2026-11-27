@@ -1,0 +1,100 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useRef } from 'react';
+import Lenis from 'lenis';
+
+interface SmoothScrollContextType {
+  lenis: Lenis | null;
+  scrollTo: (target: string | number | HTMLElement, options?: Record<string, unknown>) => void;
+}
+
+const SmoothScrollContext = createContext<SmoothScrollContextType>({
+  lenis: null,
+  scrollTo: () => {},
+});
+
+export const useSmoothScroll = () => useContext(SmoothScrollContext);
+
+export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
+  const lenisRef = useRef<Lenis | null>(null);
+
+  useEffect(() => {
+    // Respect user's reduced-motion preference
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    // Initialize butter-smooth momentum scrolling (Linear / Stripe / Apple style)
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential smooth decay
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
+      infinite: false,
+    });
+
+    lenisRef.current = lenis;
+
+    let rafId: number;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+
+    rafId = requestAnimationFrame(raf);
+
+    // Global anchor link smooth scroll interception (#timeline, #credential, #commission-math, etc.)
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('a');
+      if (!anchor) return;
+
+      const href = anchor.getAttribute('href');
+      if (href && href.startsWith('#') && href.length > 1) {
+        const targetElement = document.querySelector(href) as HTMLElement | null;
+        if (targetElement) {
+          e.preventDefault();
+          lenis.scrollTo(targetElement, {
+            offset: -75, // Compensate for fixed header height
+            duration: 1.2,
+          });
+        }
+      }
+    };
+
+    document.addEventListener('click', handleAnchorClick, { passive: false });
+
+    return () => {
+      document.removeEventListener('click', handleAnchorClick);
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const scrollTo = (
+    target: string | number | HTMLElement,
+    options?: Record<string, unknown>
+  ) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, options);
+    } else if (typeof target === 'string') {
+      const el = document.querySelector(target);
+      el?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <SmoothScrollContext.Provider value={{ lenis: lenisRef.current, scrollTo }}>
+      {children}
+    </SmoothScrollContext.Provider>
+  );
+}
+
+export default SmoothScrollProvider;

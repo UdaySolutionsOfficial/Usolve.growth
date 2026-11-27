@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from 'next';
+import dynamic from 'next/dynamic';
 import './globals.css';
 import { ThemeProvider } from '@/features/themes/theme-provider';
 import { AuthProvider } from '@/features/authentication/context/auth-context';
-import { StardustCursor } from '@/components/ui/stardust-cursor';
+import { SmoothScrollProvider } from '@/components/providers/smooth-scroll-provider';
 import { siteConfig } from '@/config/site';
+
+const StardustCursor = dynamic(() => import('@/components/ui/stardust-cursor'), {
+  ssr: false,
+});
 
 export const metadata: Metadata = {
   title: {
@@ -36,8 +41,10 @@ export default function RootLayout({
       <body className="min-h-screen bg-background font-sans antialiased text-foreground">
         <ThemeProvider>
           <AuthProvider>
-            <StardustCursor />
-            {children}
+            <SmoothScrollProvider>
+              <StardustCursor />
+              {children}
+            </SmoothScrollProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

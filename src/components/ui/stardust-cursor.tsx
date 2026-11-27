@@ -14,6 +14,8 @@ interface RainParticle {
   twinkleSpeed: number;
   rotation: number;
   rotSpeed: number;
+  swayPhase: number;
+  swaySpeed: number;
 }
 
 export function StardustCursor() {
@@ -38,37 +40,40 @@ export function StardustCursor() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    // Color palette: Diamond White, Soft Cyan, Cosmic Lavender, Indigo Shimmer
+    // Color palette: Diamond White, Soft Cyan, Cosmic Lavender, Mint Shimmer, Electric Indigo
     const palette = [
-      '255, 255, 255', // Pure diamond
+      '255, 255, 255', // Pure diamond white
       '186, 230, 253', // Sky-200 micro-sparkle
       '199, 210, 254', // Indigo-200 celestial glow
       '224, 231, 255', // Indigo-100 starlight
+      '167, 243, 208', // Mint-200 aurora tint
       '241, 245, 249', // Pearl white
     ];
 
-    // Compute particle count based on screen area for optimal density
+    // Compute optimal density so a rich shower of falling snow/stardust is always active
     const particleCount = Math.floor(
-      Math.min(160, Math.max(90, (width * height) / 9500))
+      Math.min(320, Math.max(160, (width * height) / 5500))
     );
 
     const particles: RainParticle[] = [];
 
     // Initialize downward-drifting rain particles
     for (let i = 0; i < particleCount; i++) {
-      const isStar = Math.random() < 0.35; // 35% 4-point micro-stars, 65% circular stardust specks
+      const isStar = Math.random() < 0.4; // 40% 4-pointed micro-stars, 60% circular stardust specks
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.12,
-        vy: Math.random() * 0.45 + 0.35, // Steady gentle downward snow-rain float
-        size: isStar ? Math.random() * 1.0 + 1.2 : Math.random() * 0.8 + 0.7,
+        vx: (Math.random() - 0.5) * 0.15,
+        vy: Math.random() * 0.6 + 0.4, // Steady, gentle downward snow-rain fall
+        size: isStar ? Math.random() * 1.2 + 1.2 : Math.random() * 0.9 + 0.8,
         colorRgb: palette[Math.floor(Math.random() * palette.length)],
         isStar: isStar,
         twinklePhase: Math.random() * Math.PI * 2,
-        twinkleSpeed: Math.random() * 0.05 + 0.03,
+        twinkleSpeed: Math.random() * 0.06 + 0.03,
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.04,
+        rotSpeed: (Math.random() - 0.5) * 0.05,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: Math.random() * 0.03 + 0.015,
       });
     }
 
@@ -82,9 +87,9 @@ export function StardustCursor() {
     let isRunning = false;
     let lastMoveTime = performance.now();
 
-    const AURORA_RADIUS = 190; // Illumination radius around cursor
+    const AURORA_RADIUS = 210; // Generous illumination radius around cursor
 
-    // Helper to draw a tiny 4-pointed shimmering star
+    // Helper to draw a tiny 4-pointed shimmering diamond star
     const drawStar = (
       context: CanvasRenderingContext2D,
       cx: number,
@@ -120,14 +125,14 @@ export function StardustCursor() {
     };
     window.addEventListener('resize', resize, { passive: true });
 
-    const render = (time: number) => {
+    const render = () => {
       // Smooth cursor follower interpolation
-      currentX += (targetX - currentX) * 0.16;
-      currentY += (targetY - currentY) * 0.16;
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
 
       // Smooth presence fade (in when mouse inside window, out when leaving)
       const targetPresence = isInside ? 1 : 0;
-      cursorPresence += (targetPresence - cursorPresence) * 0.1;
+      cursorPresence += (targetPresence - cursorPresence) * 0.12;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -142,9 +147,9 @@ export function StardustCursor() {
           currentY,
           AURORA_RADIUS
         );
-        auraGrad.addColorStop(0, `rgba(56, 71, 255, ${0.07 * cursorPresence})`);
-        auraGrad.addColorStop(0.4, `rgba(99, 102, 241, ${0.035 * cursorPresence})`);
-        auraGrad.addColorStop(0.75, `rgba(168, 85, 247, ${0.012 * cursorPresence})`);
+        auraGrad.addColorStop(0, `rgba(56, 71, 255, ${0.08 * cursorPresence})`);
+        auraGrad.addColorStop(0.35, `rgba(99, 102, 241, ${0.04 * cursorPresence})`);
+        auraGrad.addColorStop(0.7, `rgba(168, 85, 247, ${0.018 * cursorPresence})`);
         auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
         ctx.fillStyle = auraGrad;
@@ -156,19 +161,20 @@ export function StardustCursor() {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
 
-          // Advance particle physics (downward snow-rain drift)
+          // Advance particle physics (downward snow-rain drift with organic horizontal sway)
+          p.swayPhase += p.swaySpeed;
           p.y += p.vy;
-          p.x += p.vx;
+          p.x += p.vx + Math.sin(p.swayPhase) * 0.2;
           p.rotation += p.rotSpeed;
           p.twinklePhase += p.twinkleSpeed;
 
           // Wrap around viewport edges
-          if (p.y > height + 10) {
-            p.y = -10;
+          if (p.y > height + 15) {
+            p.y = -15;
             p.x = Math.random() * width;
           }
-          if (p.x < -10) p.x = width + 10;
-          if (p.x > width + 10) p.x = -10;
+          if (p.x < -15) p.x = width + 15;
+          if (p.x > width + 15) p.x = -15;
 
           // Proximity calculation: particles are revealed exclusively around cursor
           const dx = p.x - currentX;
@@ -183,7 +189,7 @@ export function StardustCursor() {
 
             // Shimmer / twinkle factor
             const twinkle = 0.75 + 0.25 * Math.sin(p.twinklePhase);
-            const alpha = ease * twinkle * 0.85 * cursorPresence;
+            const alpha = ease * twinkle * 0.9 * cursorPresence;
 
             if (alpha > 0.02) {
               ctx.save();
@@ -193,16 +199,16 @@ export function StardustCursor() {
               if (p.isStar) {
                 // Micro 4-pointed shimmering star
                 ctx.fillStyle = `rgba(${p.colorRgb}, ${alpha})`;
-                ctx.shadowColor = `rgba(${p.colorRgb}, ${alpha * 0.7})`;
-                ctx.shadowBlur = 2;
+                ctx.shadowColor = `rgba(${p.colorRgb}, ${alpha * 0.75})`;
+                ctx.shadowBlur = 3;
                 drawStar(ctx, 0, 0, 4, p.size, p.size * 0.25);
               } else {
                 // Circular diamond dust speck
                 ctx.beginPath();
                 ctx.arc(0, 0, p.size, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(${p.colorRgb}, ${alpha})`;
-                ctx.shadowColor = `rgba(${p.colorRgb}, ${alpha * 0.6})`;
-                ctx.shadowBlur = 1.5;
+                ctx.shadowColor = `rgba(${p.colorRgb}, ${alpha * 0.65})`;
+                ctx.shadowBlur = 2;
                 ctx.fill();
               }
 
@@ -216,8 +222,8 @@ export function StardustCursor() {
           const p = particles[i];
           p.y += p.vy;
           p.x += p.vx;
-          if (p.y > height + 10) {
-            p.y = -10;
+          if (p.y > height + 15) {
+            p.y = -15;
             p.x = Math.random() * width;
           }
         }
