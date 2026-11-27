@@ -34,6 +34,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import CorporateMarquee from '@/components/ui/corporate-marquee';
 import AssociateJourneyTimeline from '@/components/ui/associate-journey-timeline';
+import KineticTextReveal from '@/components/ui/kinetic-text-reveal';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 
 // Blazing fast dynamic imports: Defer heavy Three.js & WebGL2 to client after instant initial paint
@@ -455,6 +456,32 @@ export default function HomePage() {
       <AssociateJourneyTimeline />
 
       {/* ───────────────────────────────────────────────────────────
+          3.5 INSPIRATIONAL KINETIC STATEMENT — "JOIN USOLVE TODAY"
+      ─────────────────────────────────────────────────────────── */}
+      <KineticTextReveal
+        badge="JOIN USOLVE TODAY"
+        headlineWords={[
+          'Join',
+          'USolve',
+          'Today.',
+          'Turn',
+          'Everyday',
+          'Introductions',
+          'Into',
+          'Guaranteed',
+          'Friday',
+          'Deposits.',
+        ]}
+        quote="Every founder, doctor, retailer, and agency owner you know needs custom software, web apps, or Meta ad funnels. You don't need to code or pitch. You make the 30-second introduction — our enterprise engineering team closes and fulfills the contract — and guaranteed commissions land in your bank every single Friday."
+        authorOrMeta="Official USolve Associate Protocol • 100% Free Forever • Zero Upfront Cost"
+        ctaText="Claim Free Associate Pass"
+        ctaHref="/join-us"
+        secondaryCtaText="See Commission Math"
+        secondaryCtaHref="#commission-math"
+        theme="blue-indigo"
+      />
+
+      {/* ───────────────────────────────────────────────────────────
           4. SIMPLE ENGLISH EQUATIONS SECTION (#commission-math)
       ─────────────────────────────────────────────────────────── */}
       <section id="commission-math" className="relative py-20 border-t border-slate-200 dark:border-white/[0.08] bg-slate-100/70 dark:bg-[#09090d] transition-colors duration-300">
@@ -756,6 +783,35 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ───────────────────────────────────────────────────────────
+          4.5 INSPIRATIONAL KINETIC STATEMENT — "EARN ON YOUR OWN TERMS"
+      ─────────────────────────────────────────────────────────── */}
+      <KineticTextReveal
+        badge="EARN ON YOUR OWN TERMS"
+        headlineWords={[
+          'Earn',
+          'Without',
+          'Quitting',
+          'Your',
+          'Day',
+          'Job.',
+          'Zero',
+          'Quotas.',
+          'Zero',
+          'Red',
+          'Tape.',
+          'Pure',
+          'Freedom.',
+        ]}
+        quote="True financial freedom isn't about chasing risky overnight schemes. It's about turning your everyday professional relationships into reliable, predictable weekly direct deposits while working whenever and wherever you choose."
+        authorOrMeta="Direct Bank Deposit Every Friday • ₹10,000 Milestone Bonus • Instant Digital Partner ID"
+        ctaText="Start Earning This Friday"
+        ctaHref="/join-us"
+        secondaryCtaText="Explore Core Services"
+        secondaryCtaHref="#associate-program"
+        theme="emerald-cyan"
+      />
 
       {/* ───────────────────────────────────────────────────────────
           5. WHAT USOLVE DELIVERS — THE 5 CORE SERVICES (#associate-program)
