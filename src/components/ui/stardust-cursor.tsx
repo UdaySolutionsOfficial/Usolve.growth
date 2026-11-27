@@ -2,14 +2,11 @@
 
 import React, { useEffect, useRef } from 'react';
 
-interface LightingParticle {
+interface RainParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  speed: number;
-  angle: number;
-  angleSpeed: number;
   size: number;
   colorRgb: string;
   isStar: boolean;
@@ -23,7 +20,7 @@ export function StardustCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    // Honor reduced motion accessibility preference
+    // Honor reduced motion accessibility
     if (
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -41,44 +38,35 @@ export function StardustCursor() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    // Luxury palette: Diamond White, Electric Sky Cyan, Soft Indigo, Pearl Starlight
+    // Color palette: Diamond White, Soft Cyan, Cosmic Lavender, Indigo Shimmer
     const palette = [
       '255, 255, 255', // Pure diamond
       '186, 230, 253', // Sky-200 micro-sparkle
-      '199, 210, 254', // Indigo-200 celestial sheen
+      '199, 210, 254', // Indigo-200 celestial glow
       '224, 231, 255', // Indigo-100 starlight
       '241, 245, 249', // Pearl white
     ];
 
-    // Grid spacing for background micro-pores (matches hero section pore matrix)
-    const PORE_SPACING = 34;
-    const AURORA_RADIUS = 195; // Illumination radius around cursor
-
-    // Persistent lighting particles that smoothly glide between pores
+    // Compute particle count based on screen area for optimal density
     const particleCount = Math.floor(
-      Math.min(75, Math.max(45, (width * height) / 18000))
+      Math.min(160, Math.max(90, (width * height) / 9500))
     );
 
-    const particles: LightingParticle[] = [];
+    const particles: RainParticle[] = [];
 
+    // Initialize downward-drifting rain particles
     for (let i = 0; i < particleCount; i++) {
-      const isStar = Math.random() < 0.38; // 38% 4-pointed micro-stars, 62% diamond dust specks
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 0.45 + 0.35; // Calm, weightless floating velocity
-
+      const isStar = Math.random() < 0.35; // 35% 4-point micro-stars, 65% circular stardust specks
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        speed: speed,
-        angle: angle,
-        angleSpeed: (Math.random() - 0.5) * 0.025, // Gentle organic heading curvature
-        size: isStar ? Math.random() * 1.0 + 1.2 : Math.random() * 0.8 + 0.65,
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: Math.random() * 0.45 + 0.35, // Steady gentle downward snow-rain float
+        size: isStar ? Math.random() * 1.0 + 1.2 : Math.random() * 0.8 + 0.7,
         colorRgb: palette[Math.floor(Math.random() * palette.length)],
         isStar: isStar,
         twinklePhase: Math.random() * Math.PI * 2,
-        twinkleSpeed: Math.random() * 0.045 + 0.025,
+        twinkleSpeed: Math.random() * 0.05 + 0.03,
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.04,
       });
@@ -90,9 +78,11 @@ export function StardustCursor() {
     let currentX = width / 2;
     let currentY = height / 2;
     let isInside = false;
-    let cursorPresence = 0; // Smooth 0 -> 1 fade
+    let cursorPresence = 0; // Smooth 0 -> 1 fade in/out
     let isRunning = false;
     let lastMoveTime = performance.now();
+
+    const AURORA_RADIUS = 190; // Illumination radius around cursor
 
     // Helper to draw a tiny 4-pointed shimmering star
     const drawStar = (
@@ -130,20 +120,20 @@ export function StardustCursor() {
     };
     window.addEventListener('resize', resize, { passive: true });
 
-    const render = () => {
-      // Smooth cursor position lag for natural fluid motion
+    const render = (time: number) => {
+      // Smooth cursor follower interpolation
       currentX += (targetX - currentX) * 0.16;
       currentY += (targetY - currentY) * 0.16;
 
-      // Smooth presence fade (fade in when pointer enters, fade out when leaving)
+      // Smooth presence fade (in when mouse inside window, out when leaving)
       const targetPresence = isInside ? 1 : 0;
       cursorPresence += (targetPresence - cursorPresence) * 0.1;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Only draw when the cursor aura is active
+      // Only draw if cursor aura is at least slightly present
       if (cursorPresence > 0.01) {
-        // 1. Subtle radial Aurora glow surrounding cursor
+        // 1. Draw subtle ambient Aurora glow around the cursor
         const auraGrad = ctx.createRadialGradient(
           currentX,
           currentY,
@@ -152,7 +142,7 @@ export function StardustCursor() {
           currentY,
           AURORA_RADIUS
         );
-        auraGrad.addColorStop(0, `rgba(56, 71, 255, ${0.075 * cursorPresence})`);
+        auraGrad.addColorStop(0, `rgba(56, 71, 255, ${0.07 * cursorPresence})`);
         auraGrad.addColorStop(0.4, `rgba(99, 102, 241, ${0.035 * cursorPresence})`);
         auraGrad.addColorStop(0.75, `rgba(168, 85, 247, ${0.012 * cursorPresence})`);
         auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -162,68 +152,32 @@ export function StardustCursor() {
         ctx.arc(currentX, currentY, AURORA_RADIUS, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Render Micro-Pore Matrix within the cursor radius
-        // Calculate the bounding grid range around cursor for optimal performance
-        const minCol = Math.max(0, Math.floor((currentX - AURORA_RADIUS) / PORE_SPACING));
-        const maxCol = Math.min(
-          Math.floor(width / PORE_SPACING),
-          Math.ceil((currentX + AURORA_RADIUS) / PORE_SPACING)
-        );
-        const minRow = Math.max(0, Math.floor((currentY - AURORA_RADIUS) / PORE_SPACING));
-        const maxRow = Math.min(
-          Math.floor(height / PORE_SPACING),
-          Math.ceil((currentY + AURORA_RADIUS) / PORE_SPACING)
-        );
-
-        ctx.fillStyle = `rgba(186, 230, 253, ${0.45 * cursorPresence})`;
-
-        for (let col = minCol; col <= maxCol; col++) {
-          const px = col * PORE_SPACING;
-          for (let row = minRow; row <= maxRow; row++) {
-            const py = row * PORE_SPACING;
-            const dist = Math.hypot(px - currentX, py - currentY);
-
-            if (dist < AURORA_RADIUS) {
-              const dNorm = dist / AURORA_RADIUS;
-              // Smooth cubic falloff for pore illumination
-              const falloff = 1 - dNorm;
-              const poreAlpha = falloff * falloff * (3 - 2 * falloff) * 0.35 * cursorPresence;
-
-              if (poreAlpha > 0.015) {
-                ctx.beginPath();
-                ctx.arc(px, py, 0.75, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(186, 230, 253, ${poreAlpha})`;
-                ctx.fill();
-              }
-            }
-          }
-        }
-
-        // 3. Update & render lighting particles passing smoothly between pores
+        // 2. Update and render downward-drifting snow-rain particles
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
 
-          // Smooth curved organic wandering trajectory
-          p.angle += p.angleSpeed;
-          p.vx = Math.cos(p.angle) * p.speed;
-          p.vy = Math.sin(p.angle) * p.speed;
-
-          p.x += p.vx;
+          // Advance particle physics (downward snow-rain drift)
           p.y += p.vy;
+          p.x += p.vx;
           p.rotation += p.rotSpeed;
           p.twinklePhase += p.twinkleSpeed;
 
-          // Wrap edges smoothly
-          if (p.x < -15) p.x = width + 15;
-          if (p.x > width + 15) p.x = -15;
-          if (p.y < -15) p.y = height + 15;
-          if (p.y > height + 15) p.y = -15;
+          // Wrap around viewport edges
+          if (p.y > height + 10) {
+            p.y = -10;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
 
-          // Check proximity to cursor
-          const dist = Math.hypot(p.x - currentX, p.y - currentY);
+          // Proximity calculation: particles are revealed exclusively around cursor
+          const dx = p.x - currentX;
+          const dy = p.y - currentY;
+          const dist = Math.hypot(dx, dy);
 
           if (dist < AURORA_RADIUS) {
             const dNorm = dist / AURORA_RADIUS;
+            // Cubic smoothstep falloff from center of cursor outwards
             const falloff = 1 - dNorm;
             const ease = falloff * falloff * (3 - 2 * falloff);
 
@@ -237,7 +191,7 @@ export function StardustCursor() {
               ctx.rotate(p.rotation);
 
               if (p.isStar) {
-                // Micro 4-pointed shimmering sparkle star
+                // Micro 4-pointed shimmering star
                 ctx.fillStyle = `rgba(${p.colorRgb}, ${alpha})`;
                 ctx.shadowColor = `rgba(${p.colorRgb}, ${alpha * 0.7})`;
                 ctx.shadowBlur = 2;
@@ -257,24 +211,23 @@ export function StardustCursor() {
           }
         }
       } else {
-        // When cursor is absent, advance particle positions without drawing
+        // Just advance particle positions in background while cursor is out
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
-          p.angle += p.angleSpeed;
-          p.x += Math.cos(p.angle) * p.speed;
-          p.y += Math.sin(p.angle) * p.speed;
-          if (p.x < -15) p.x = width + 15;
-          if (p.x > width + 15) p.x = -15;
-          if (p.y < -15) p.y = height + 15;
-          if (p.y > height + 15) p.y = -15;
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > height + 10) {
+            p.y = -10;
+            p.x = Math.random() * width;
+          }
         }
       }
 
-      // Check for idle state (pause animation when mouse stopped for > 3.5s to keep 0% CPU)
+      // Check if mouse has been completely idle or out of viewport for > 4 seconds
       const now = performance.now();
       const isIdle = !isInside && cursorPresence <= 0.005;
 
-      if (!isIdle || now - lastMoveTime < 3500) {
+      if (!isIdle || now - lastMoveTime < 4000) {
         animId = requestAnimationFrame(render);
       } else {
         isRunning = false;
@@ -291,7 +244,7 @@ export function StardustCursor() {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      // Ignore touch moves to prevent interference with mobile gestures
+      // Ignore touch moves to prevent interference with mobile interaction
       if (e.pointerType === 'touch') return;
 
       targetX = e.clientX;

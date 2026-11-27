@@ -162,7 +162,8 @@ html {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 70s linear infinite;
+  animation: marquee 35s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee:hover {
