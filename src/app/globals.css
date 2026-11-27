@@ -149,6 +149,52 @@ html {
   animation: borderTravel 4.5s linear infinite;
 }
 
+/* Dual-Split Metallic Border Beam Animation (Plays once on reveal: splits from connecting point to opposite side) */
+@keyframes splitBorderDraw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
+.animate-split-border {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: splitBorderDraw 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Card Metallic Glare Sweep Animation (Runs only once right after border lines connect) */
+@keyframes metallicGlareSweep {
+  0% {
+    transform: translateX(-150%) skewX(-25deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(180%) skewX(-25deg);
+    opacity: 0;
+  }
+}
+
+.animate-metallic-glare {
+  animation: metallicGlareSweep 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.85s forwards;
+}
+
 /* Infinite Value Marquee Animation */
 @keyframes marquee {
   0% {

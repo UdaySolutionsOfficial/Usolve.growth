@@ -327,6 +327,16 @@ export default function HomePage() {
       <CorporateMarquee />
 
       {/* ───────────────────────────────────────────────────────────
+          1.7 SINGLE-LINE INSPIRATIONAL MOMENT A
+      ─────────────────────────────────────────────────────────── */}
+      <KineticTextReveal
+        badge="FINANCIAL FREEDOM"
+        headline="Earn whenever you are free."
+        subtitle="Designed for students, working professionals, and independent partners seeking predictable side-income."
+        theme="metallic"
+      />
+
+      {/* ───────────────────────────────────────────────────────────
           2. OFFICIAL ASSOCIATE CREDENTIAL & 3D LANYARD SHOWCASE (#credential)
       ─────────────────────────────────────────────────────────── */}
       <section id="credential" className="relative pt-12 pb-24 md:pt-16 md:pb-32 border-t border-white/[0.08] bg-[#07080e] overflow-hidden">
@@ -456,29 +466,13 @@ export default function HomePage() {
       <AssociateJourneyTimeline />
 
       {/* ───────────────────────────────────────────────────────────
-          3.5 INSPIRATIONAL KINETIC STATEMENT — "JOIN USOLVE TODAY"
+          3.5 SINGLE-LINE INSPIRATIONAL MOMENT B
       ─────────────────────────────────────────────────────────── */}
       <KineticTextReveal
-        badge="JOIN USOLVE TODAY"
-        headlineWords={[
-          'Join',
-          'USolve',
-          'Today.',
-          'Turn',
-          'Everyday',
-          'Introductions',
-          'Into',
-          'Guaranteed',
-          'Friday',
-          'Deposits.',
-        ]}
-        quote="Every founder, doctor, retailer, and agency owner you know needs custom software, web apps, or Meta ad funnels. You don't need to code or pitch. You make the 30-second introduction — our enterprise engineering team closes and fulfills the contract — and guaranteed commissions land in your bank every single Friday."
-        authorOrMeta="Official USolve Associate Protocol • 100% Free Forever • Zero Upfront Cost"
-        ctaText="Claim Free Associate Pass"
-        ctaHref="/join-us"
-        secondaryCtaText="See Commission Math"
-        secondaryCtaHref="#commission-math"
-        theme="blue-indigo"
+        badge="GUARANTEED SETTLEMENTS"
+        headline="Get your financial freedom."
+        subtitle="Zero boss. Zero schedule. Turn simple 30-second introductions into direct bank deposits every Friday."
+        theme="indigo"
       />
 
       {/* ───────────────────────────────────────────────────────────
@@ -785,32 +779,13 @@ export default function HomePage() {
       </section>
 
       {/* ───────────────────────────────────────────────────────────
-          4.5 INSPIRATIONAL KINETIC STATEMENT — "EARN ON YOUR OWN TERMS"
+          4.5 SINGLE-LINE INSPIRATIONAL MOMENT C
       ─────────────────────────────────────────────────────────── */}
       <KineticTextReveal
-        badge="EARN ON YOUR OWN TERMS"
-        headlineWords={[
-          'Earn',
-          'Without',
-          'Quitting',
-          'Your',
-          'Day',
-          'Job.',
-          'Zero',
-          'Quotas.',
-          'Zero',
-          'Red',
-          'Tape.',
-          'Pure',
-          'Freedom.',
-        ]}
-        quote="True financial freedom isn't about chasing risky overnight schemes. It's about turning your everyday professional relationships into reliable, predictable weekly direct deposits while working whenever and wherever you choose."
-        authorOrMeta="Direct Bank Deposit Every Friday • ₹10,000 Milestone Bonus • Instant Digital Partner ID"
-        ctaText="Start Earning This Friday"
-        ctaHref="/join-us"
-        secondaryCtaText="Explore Core Services"
-        secondaryCtaHref="#associate-program"
-        theme="emerald-cyan"
+        badge="FLEXIBLE EARNINGS"
+        headline="Work part-time, full-time, or whenever you want."
+        subtitle="No quotas, zero upfront fee, and zero cold calling. Just honest commercial technology partnership."
+        theme="emerald"
       />
 
       {/* ───────────────────────────────────────────────────────────

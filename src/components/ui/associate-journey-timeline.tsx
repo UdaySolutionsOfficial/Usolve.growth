@@ -28,13 +28,12 @@ interface TimelineStage {
   deliverable: string;
   icon: React.ElementType;
   side: 'left' | 'right';
-  accentColor: string;
-  accentRgb: string;
 }
 
 export function AssociateJourneyTimeline() {
   const [activeStep, setActiveStep] = useState<number>(0);
   const [revealedSteps, setRevealedSteps] = useState<boolean[]>([true, false, false, false, false, false]);
+  const [hasAnimated, setHasAnimated] = useState<boolean[]>([true, false, false, false, false, false]);
   const [laserProgress, setLaserProgress] = useState<number>(0.15);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -57,8 +56,6 @@ export function AssociateJourneyTimeline() {
       deliverable: 'Applicant ID Generated & Auto-Queued',
       icon: FileText,
       side: 'left',
-      accentColor: '#3b82f6',
-      accentRgb: '59, 130, 246',
     },
     {
       step: '02',
@@ -76,8 +73,6 @@ export function AssociateJourneyTimeline() {
       deliverable: 'Profile Approved & Queued for Welcome Call',
       icon: SearchCheck,
       side: 'right',
-      accentColor: '#6366f1',
-      accentRgb: '99, 102, 241',
     },
     {
       step: '03',
@@ -95,8 +90,6 @@ export function AssociateJourneyTimeline() {
       deliverable: 'Direct WhatsApp Line to Dedicated Success Lead',
       icon: PhoneCall,
       side: 'left',
-      accentColor: '#a855f7',
-      accentRgb: '168, 85, 247',
     },
     {
       step: '04',
@@ -114,8 +107,6 @@ export function AssociateJourneyTimeline() {
       deliverable: 'Official USolve Digital ID Pass & Portal Login',
       icon: Award,
       side: 'right',
-      accentColor: '#f59e0b',
-      accentRgb: '245, 158, 11',
     },
     {
       step: '05',
@@ -133,8 +124,6 @@ export function AssociateJourneyTimeline() {
       deliverable: 'Complete Digital Sales Enablement Kit',
       icon: GraduationCap,
       side: 'left',
-      accentColor: '#06b6d4',
-      accentRgb: '6, 182, 212',
     },
     {
       step: '06',
@@ -152,8 +141,6 @@ export function AssociateJourneyTimeline() {
       deliverable: 'Guaranteed Weekly Friday Direct Bank Settlement',
       icon: Banknote,
       side: 'right',
-      accentColor: '#10b981',
-      accentRgb: '16, 185, 129',
     },
   ];
 
@@ -182,7 +169,6 @@ export function AssociateJourneyTimeline() {
       stageRefs.current.forEach((ref, index) => {
         if (!ref) return;
         const stageRect = ref.getBoundingClientRect();
-        // If the center of the stage is within the viewport trigger line
         if (stageRect.top < viewportHeight * 0.72) {
           newRevealed[index] = true;
           currentIdx = index;
@@ -191,10 +177,17 @@ export function AssociateJourneyTimeline() {
 
       setRevealedSteps(newRevealed);
       setActiveStep(currentIdx);
+      setHasAnimated((prev) => {
+        const next = [...prev];
+        newRevealed.forEach((rev, i) => {
+          if (rev) next[i] = true;
+        });
+        return next;
+      });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll(); // Initial check on mount
+    handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -204,6 +197,11 @@ export function AssociateJourneyTimeline() {
     const updated = [...revealedSteps];
     for (let i = 0; i <= index; i++) updated[i] = true;
     setRevealedSteps(updated);
+    setHasAnimated((prev) => {
+      const next = [...prev];
+      for (let i = 0; i <= index; i++) next[i] = true;
+      return next;
+    });
 
     const targetRef = stageRefs.current[index];
     if (targetRef) {
@@ -218,34 +216,30 @@ export function AssociateJourneyTimeline() {
     >
       {/* Ambient background glows */}
       <div
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-blue-500/10 dark:from-blue-600/15 via-indigo-500/5 to-transparent blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute bottom-10 left-10 w-[400px] h-[400px] bg-emerald-500/10 dark:bg-emerald-600/10 blur-3xl pointer-events-none"
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-blue-500/10 dark:from-white/[0.03] via-transparent to-transparent blur-3xl pointer-events-none"
         aria-hidden="true"
       />
 
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 backdrop-blur-md mb-4 shadow-[0_0_20px_rgba(56,71,255,0.15)]">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Interactive Associate Protocol • Zero Guesswork</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] px-4 py-1.5 text-xs font-mono font-medium text-slate-700 dark:text-slate-300 backdrop-blur-md mb-4 shadow-sm">
+            <Sparkles className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+            <span>INTERACTIVE ONBOARDING PROTOCOL</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
             From 60-Second Application to{' '}
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 dark:from-blue-400 dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
               Weekly Bank Deposits
             </span>
           </h2>
 
-          <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
             Scroll down to watch the laser beam progress through each phase of the associate onboarding experience. Click or hover any stage to inspect details.
           </p>
 
-          {/* Quick Stage Stepper Pills */}
+          {/* Pure Metallic Quick Stage Stepper Pills */}
           <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
             {stages.map((stg, i) => {
               const isCurrent = activeStep === i;
@@ -255,17 +249,13 @@ export function AssociateJourneyTimeline() {
                 <button
                   key={stg.step}
                   onClick={() => scrollToStage(i)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-300 flex items-center gap-1.5 ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-300 flex items-center gap-1.5 border ${
                     isCurrent
-                      ? 'text-white font-semibold shadow-lg scale-105'
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-semibold border-white/50 shadow-[0_0_15px_rgba(255,255,255,0.2)] scale-105'
                       : isPast
-                      ? 'bg-slate-200/80 dark:bg-white/[0.08] text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-white/[0.12]'
-                      : 'bg-slate-100 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.06]'
+                      ? 'bg-slate-200/80 dark:bg-white/[0.08] text-slate-800 dark:text-slate-200 border-transparent hover:bg-slate-300 dark:hover:bg-white/[0.12]'
+                      : 'bg-slate-100 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/[0.06]'
                   }`}
-                  style={{
-                    backgroundColor: isCurrent ? stg.accentColor : undefined,
-                    boxShadow: isCurrent ? `0 0 20px rgba(${stg.accentRgb}, 0.5)` : undefined,
-                  }}
                 >
                   <span className="font-mono text-[10px] opacity-75">{stg.step}</span>
                   <span>{stg.title.split(' ')[0]}</span>
@@ -287,7 +277,7 @@ export function AssociateJourneyTimeline() {
 
           {/* Active Glowing Laser Beam Line (Desktop Center) */}
           <div
-            className="hidden md:block absolute left-1/2 top-4 -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 via-indigo-500 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
+            className="hidden md:block absolute left-1/2 top-4 -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 via-indigo-400 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
             style={{
               height: `${Math.min(100, Math.max(5, laserProgress * 100))}%`,
               boxShadow: '0 0 10px rgba(56, 71, 255, 0.5), 0 0 20px rgba(99, 102, 241, 0.25)',
@@ -296,7 +286,7 @@ export function AssociateJourneyTimeline() {
 
           {/* Active Glowing Laser Beam Line (Mobile Left) */}
           <div
-            className="md:hidden absolute left-6 top-4 -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 via-indigo-500 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
+            className="md:hidden absolute left-6 top-4 -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 via-indigo-400 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
             style={{
               height: `${Math.min(100, Math.max(5, laserProgress * 100))}%`,
               boxShadow: '0 0 10px rgba(56, 71, 255, 0.5), 0 0 16px rgba(99, 102, 241, 0.25)',
@@ -327,36 +317,19 @@ export function AssociateJourneyTimeline() {
                   {/* Empty Spacer Column for Alternating Grid */}
                   <div className="hidden md:block md:w-1/2" />
 
-                  {/* Centered Node Icon on the Laser Spine */}
+                  {/* Centered Node Icon on the Laser Spine — Pure Metallic Chrome */}
                   <div className="absolute left-6 md:left-1/2 -translate-x-1/2 flex items-center justify-center z-20">
                     <button
                       onClick={() => scrollToStage(index)}
-                      className={`relative flex items-center justify-center h-12 w-12 rounded-full border transition-all duration-500 ${
+                      className={`relative flex items-center justify-center h-11 w-11 rounded-full border transition-all duration-500 ${
                         isCurrent
-                          ? 'scale-110 text-white border-white/90'
+                          ? 'scale-110 bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-white/80 shadow-[0_0_16px_rgba(255,255,255,0.3)]'
                           : isRevealed
-                          ? 'scale-100 bg-white dark:bg-[#0b0c14] text-slate-700 dark:text-slate-200'
-                          : 'scale-90 bg-slate-100 dark:bg-[#0b0c14] text-slate-400 border-slate-300 dark:border-white/10'
+                          ? 'scale-100 bg-white dark:bg-[#10121a] text-slate-800 dark:text-slate-200 border-slate-400 dark:border-white/20'
+                          : 'scale-90 bg-slate-100 dark:bg-[#0c0d14] text-slate-400 border-slate-300 dark:border-white/10'
                       }`}
-                      style={{
-                        backgroundColor: isCurrent ? stage.accentColor : undefined,
-                        borderColor: isCurrent ? '#ffffff' : isRevealed ? stage.accentColor : undefined,
-                        boxShadow: isCurrent
-                          ? `0 4px 16px rgba(${stage.accentRgb}, 0.45), 0 0 0 3px rgba(${stage.accentRgb}, 0.18)`
-                          : isRevealed
-                          ? `0 2px 8px rgba(${stage.accentRgb}, 0.2)`
-                          : undefined,
-                      }}
                     >
                       <Icon className="h-5 w-5" />
-
-                      {/* Ping ring for current active stage */}
-                      {isCurrent && (
-                        <span
-                          className="absolute inset-0 rounded-full border animate-ping opacity-40 pointer-events-none"
-                          style={{ borderColor: stage.accentColor }}
-                        />
-                      )}
                     </button>
                   </div>
 
@@ -368,9 +341,9 @@ export function AssociateJourneyTimeline() {
                         : 'left-1/2 w-12 origin-left'
                     }`}
                     style={{
-                      backgroundColor: isRevealed ? stage.accentColor : 'rgba(148, 163, 184, 0.2)',
-                      boxShadow: isCurrent ? `0 0 8px ${stage.accentColor}` : undefined,
-                      opacity: isRevealed ? 1 : 0.3,
+                      backgroundColor: isRevealed ? 'rgba(255, 255, 255, 0.75)' : 'rgba(148, 163, 184, 0.2)',
+                      boxShadow: isCurrent ? '0 0 8px rgba(255, 255, 255, 0.5)' : undefined,
+                      opacity: isRevealed ? 1 : 0.25,
                     }}
                   />
 
@@ -378,9 +351,9 @@ export function AssociateJourneyTimeline() {
                   <div
                     className="md:hidden absolute left-6 top-1/2 -translate-y-1/2 w-10 h-[1.5px] transition-all duration-500 z-10"
                     style={{
-                      backgroundColor: isRevealed ? stage.accentColor : 'rgba(148, 163, 184, 0.2)',
-                      boxShadow: isCurrent ? `0 0 6px ${stage.accentColor}` : undefined,
-                      opacity: isRevealed ? 1 : 0.3,
+                      backgroundColor: isRevealed ? 'rgba(255, 255, 255, 0.75)' : 'rgba(148, 163, 184, 0.2)',
+                      boxShadow: isCurrent ? '0 0 6px rgba(255, 255, 255, 0.4)' : undefined,
+                      opacity: isRevealed ? 1 : 0.25,
                     }}
                   />
 
@@ -396,67 +369,99 @@ export function AssociateJourneyTimeline() {
                         : 'opacity-20 translate-x-12 translate-y-4 blur-[1px]'
                     }`}
                   >
+                    {/* Pure Metallic Card Panel */}
                     <div
                       className={`group relative rounded-2xl border transition-all duration-500 p-6 sm:p-7 backdrop-blur-xl ${
                         isCurrent
-                          ? 'scale-[1.01] shadow-xl'
+                          ? 'scale-[1.01] shadow-2xl border-slate-400 dark:border-white/25'
                           : isRevealed
-                          ? 'hover:scale-[1.005] shadow-md'
-                          : 'shadow-sm'
-                      } bg-white/95 dark:bg-[#0c0d15]/95`}
-                      style={{
-                        borderColor: isCurrent
-                          ? `rgba(${stage.accentRgb}, 0.35)`
-                          : isRevealed
-                          ? `rgba(${stage.accentRgb}, 0.2)`
-                          : 'rgba(148, 163, 184, 0.15)',
-                        boxShadow: isCurrent
-                          ? `0 12px 32px -8px rgba(0, 0, 0, 0.25), 0 0 16px -4px rgba(${stage.accentRgb}, 0.2)`
-                          : undefined,
-                      }}
+                          ? 'hover:scale-[1.005] shadow-md border-slate-300 dark:border-white/10'
+                          : 'shadow-sm border-slate-200 dark:border-white/5 opacity-40'
+                      } bg-white/95 dark:bg-gradient-to-b dark:from-[#12141f]/95 dark:via-[#0b0c13]/95 dark:to-[#0e1018]/95 overflow-hidden`}
                     >
-                      {/* Traveling Laser Border Beam (Lightning edge traveling smoothly around entire card) */}
-                      {isCurrent && (
+                      {/* Dual-Split Metallic Laser Border Beam (Starts at connecting point, splits top and bottom, meets at opposite side, once) */}
+                      {hasAnimated[index] && (
                         <svg
                           className="absolute inset-0 w-full h-full pointer-events-none rounded-2xl z-30 overflow-hidden"
+                          viewBox="0 0 100 100"
+                          preserveAspectRatio="none"
                           aria-hidden="true"
                         >
                           <defs>
-                            <filter id={`laser-glow-${index}`} x="-10%" y="-10%" width="120%" height="120%">
-                              <feDropShadow dx="0" dy="0" stdDeviation="2" floodColor={stage.accentColor} floodOpacity="0.55" />
+                            <filter id={`laser-glow-${index}`} x="-20%" y="-20%" width="140%" height="140%">
+                              <feDropShadow dx="0" dy="0" stdDeviation="1.5" floodColor="#ffffff" floodOpacity="0.9" />
+                              <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#94a3b8" floodOpacity="0.4" />
                             </filter>
-                            <linearGradient id={`laser-grad-${index}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-                              <stop offset="25%" stopColor={stage.accentColor} stopOpacity="0.85" />
-                              <stop offset="100%" stopColor={stage.accentColor} stopOpacity="0" />
-                            </linearGradient>
                           </defs>
-                          <rect
-                            x="1"
-                            y="1"
-                            width="calc(100% - 2px)"
-                            height="calc(100% - 2px)"
-                            rx="15"
-                            fill="none"
-                            stroke={`url(#laser-grad-${index})`}
-                            strokeWidth="1.75"
-                            pathLength="100"
-                            filter={`url(#laser-glow-${index})`}
-                            className="animate-border-travel"
-                          />
+                          {isLeft ? (
+                            <>
+                              {/* Left card: connects at right-center (100, 50) */}
+                              <path
+                                d="M 100 50 L 100 6 Q 100 0 94 0 L 6 0 Q 0 0 0 6 L 0 50"
+                                fill="none"
+                                stroke="#ffffff"
+                                strokeWidth="1.75"
+                                vectorEffect="non-scaling-stroke"
+                                pathLength="100"
+                                filter={`url(#laser-glow-${index})`}
+                                className="animate-split-border"
+                              />
+                              <path
+                                d="M 100 50 L 100 94 Q 100 100 94 100 L 6 100 Q 0 100 0 94 L 0 50"
+                                fill="none"
+                                stroke="#ffffff"
+                                strokeWidth="1.75"
+                                vectorEffect="non-scaling-stroke"
+                                pathLength="100"
+                                filter={`url(#laser-glow-${index})`}
+                                className="animate-split-border"
+                              />
+                            </>
+                          ) : (
+                            <>
+                              {/* Right card: connects at left-center (0, 50) */}
+                              <path
+                                d="M 0 50 L 0 6 Q 0 0 6 0 L 94 0 Q 100 0 100 6 L 100 50"
+                                fill="none"
+                                stroke="#ffffff"
+                                strokeWidth="1.75"
+                                vectorEffect="non-scaling-stroke"
+                                pathLength="100"
+                                filter={`url(#laser-glow-${index})`}
+                                className="animate-split-border"
+                              />
+                              <path
+                                d="M 0 50 L 0 94 Q 0 100 6 100 L 94 100 Q 100 100 100 94 L 100 50"
+                                fill="none"
+                                stroke="#ffffff"
+                                strokeWidth="1.75"
+                                vectorEffect="non-scaling-stroke"
+                                pathLength="100"
+                                filter={`url(#laser-glow-${index})`}
+                                className="animate-split-border"
+                              />
+                            </>
+                          )}
                         </svg>
                       )}
-                      {/* Top Badges & Timing */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-300"
-                          style={{
-                            color: stage.accentColor,
-                            backgroundColor: `rgba(${stage.accentRgb}, 0.1)`,
-                            borderColor: `rgba(${stage.accentRgb}, 0.35)`,
-                          }}
-                        >
-                          <span className="font-mono">{stage.step}</span>
+
+                      {/* Metallic Specular Glare Sweep — triggers right as the two beams meet, sweeps once */}
+                      {hasAnimated[index] && (
+                        <div className="absolute inset-0 rounded-2xl pointer-events-none overflow-hidden z-20">
+                          <div
+                            className="absolute -inset-full w-[250%] h-[250%] pointer-events-none animate-metallic-glare"
+                            style={{
+                              background:
+                                'linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.08) 55%, transparent 64%)',
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      {/* Pure Metallic Badges & Timing */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 relative z-10">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-mono font-medium text-slate-700 dark:text-slate-300">
+                          <span className="opacity-75">{stage.step}</span>
                           <span>•</span>
                           <span>{stage.badge}</span>
                         </span>
@@ -468,47 +473,36 @@ export function AssociateJourneyTimeline() {
                       </div>
 
                       {/* Title & Subtitle */}
-                      <h3
-                        className="text-xl sm:text-2xl font-bold tracking-tight transition-colors duration-300 text-slate-900 dark:text-white"
-                        style={{
-                          color: isCurrent ? stage.accentColor : undefined,
-                        }}
-                      >
+                      <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white relative z-10">
                         {stage.title}
                       </h3>
-                      <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 mt-1">
+                      <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 mt-1 relative z-10">
                         {stage.subtitle}
                       </p>
 
                       {/* Description */}
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed mt-3">
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mt-3 relative z-10">
                         {stage.description}
                       </p>
 
                       {/* Checklist items */}
-                      <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/[0.06] space-y-2">
+                      <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/[0.06] space-y-2 relative z-10">
                         {stage.details.map((detail, dIdx) => (
                           <div
                             key={dIdx}
                             className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300"
                           >
-                            <CheckCircle2
-                              className="h-3.5 w-3.5 shrink-0 mt-0.5 transition-colors duration-300"
-                              style={{ color: stage.accentColor }}
-                            />
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5 text-slate-400 dark:text-slate-300" />
                             <span>{detail}</span>
                           </div>
                         ))}
                       </div>
 
                       {/* Deliverable Milestone Footer */}
-                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.04] flex items-center justify-between text-[11px]">
+                      <div className="mt-4 pt-3 border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-between text-[11px] relative z-10">
                         <span className="text-slate-500 dark:text-slate-400">Key Milestone:</span>
-                        <span
-                          className="font-semibold flex items-center gap-1 transition-colors duration-300"
-                          style={{ color: stage.accentColor }}
-                        >
-                          <Zap className="h-3 w-3" />
+                        <span className="font-semibold flex items-center gap-1 text-slate-800 dark:text-slate-200 font-mono">
+                          <Zap className="h-3 w-3 text-slate-400 dark:text-slate-300" />
                           {stage.deliverable}
                         </span>
                       </div>
@@ -520,9 +514,9 @@ export function AssociateJourneyTimeline() {
           </div>
         </div>
 
-        {/* Bottom Banner inside Timeline */}
-        <div className="mt-16 md:mt-24 max-w-4xl mx-auto text-center rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-gradient-to-r dark:from-blue-950/30 dark:via-indigo-950/20 dark:to-purple-950/30 p-8 sm:p-10 backdrop-blur-xl shadow-2xl relative overflow-hidden transition-colors">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-4">
+        {/* Bottom Banner inside Timeline — Pure Metallic Dark Titanium Finish (No milky white overlay) */}
+        <div className="mt-16 md:mt-24 max-w-4xl mx-auto text-center rounded-3xl border border-slate-300 dark:border-white/10 bg-slate-100 dark:bg-[#0c0d16] p-8 sm:p-10 backdrop-blur-xl shadow-2xl relative overflow-hidden transition-colors">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-4 font-mono">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Guaranteed 100% Free Forever • Zero Upfront Risk</span>
           </div>
@@ -530,7 +524,7 @@ export function AssociateJourneyTimeline() {
           <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Ready to Begin Stage 01?
           </h3>
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-xl mx-auto mt-2 leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-xl mx-auto mt-2 leading-relaxed">
             Your application takes 60 seconds. Get your official Associate Credential and start turning everyday business introductions into weekly bank deposits.
           </p>
 
@@ -548,7 +542,7 @@ export function AssociateJourneyTimeline() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-12 px-7 border-slate-300 dark:border-white/15 bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] text-slate-800 dark:text-slate-200 font-medium rounded-xl backdrop-blur-md"
+                className="h-12 px-7 border-slate-300 dark:border-white/15 bg-white dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-800 dark:text-slate-200 font-medium rounded-xl backdrop-blur-md"
               >
                 <span>Review Commission Math</span>
               </Button>
