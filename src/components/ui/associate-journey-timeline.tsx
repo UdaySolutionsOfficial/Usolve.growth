@@ -287,49 +287,21 @@ export function AssociateJourneyTimeline() {
 
           {/* Active Glowing Laser Beam Line (Desktop Center) */}
           <div
-            className="hidden md:block absolute left-1/2 top-4 -translate-x-1/2 w-1.5 bg-gradient-to-b from-blue-500 via-indigo-500 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
+            className="hidden md:block absolute left-1/2 top-4 -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 via-indigo-500 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
             style={{
               height: `${Math.min(100, Math.max(5, laserProgress * 100))}%`,
-              boxShadow: '0 0 15px rgba(56, 71, 255, 0.8), 0 0 30px rgba(99, 102, 241, 0.4)',
+              boxShadow: '0 0 10px rgba(56, 71, 255, 0.5), 0 0 20px rgba(99, 102, 241, 0.25)',
             }}
-          >
-            {/* SUPER GLOWING LASER BEAM SPARK / HEAD AT BOTTOM OF LASER BEAM */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 z-30 pointer-events-none">
-              {/* Outer Pulsing Flare */}
-              <div className="w-9 h-9 -translate-x-1/2 -translate-y-1/2 absolute left-1/2 top-1/2 rounded-full bg-blue-500/40 blur-md animate-pulse" />
-              {/* Middle Electric Ring */}
-              <div
-                className="w-5 h-5 -translate-x-1/2 -translate-y-1/2 absolute left-1/2 top-1/2 rounded-full border-2 border-white animate-spin"
-                style={{
-                  backgroundColor: stages[activeStep]?.accentColor || '#38bdf8',
-                  boxShadow: `0 0 25px ${stages[activeStep]?.accentColor || '#38bdf8'}, 0 0 50px rgba(56, 71, 255, 0.9)`,
-                }}
-              />
-              {/* Pure Intense White Core */}
-              <div className="w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 absolute left-1/2 top-1/2 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
-            </div>
-          </div>
+          />
 
           {/* Active Glowing Laser Beam Line (Mobile Left) */}
           <div
-            className="md:hidden absolute left-6 top-4 -translate-x-1/2 w-1.5 bg-gradient-to-b from-blue-500 via-indigo-500 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
+            className="md:hidden absolute left-6 top-4 -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 via-indigo-500 to-emerald-400 rounded-full z-10 transition-all duration-300 ease-out"
             style={{
               height: `${Math.min(100, Math.max(5, laserProgress * 100))}%`,
-              boxShadow: '0 0 15px rgba(56, 71, 255, 0.8)',
+              boxShadow: '0 0 10px rgba(56, 71, 255, 0.5), 0 0 16px rgba(99, 102, 241, 0.25)',
             }}
-          >
-            {/* Mobile Laser Head */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 z-30 pointer-events-none">
-              <div
-                className="w-4 h-4 -translate-x-1/2 -translate-y-1/2 absolute left-1/2 top-1/2 rounded-full border border-white"
-                style={{
-                  backgroundColor: stages[activeStep]?.accentColor || '#38bdf8',
-                  boxShadow: `0 0 20px ${stages[activeStep]?.accentColor || '#38bdf8'}`,
-                }}
-              />
-              <div className="w-2 h-2 -translate-x-1/2 -translate-y-1/2 absolute left-1/2 top-1/2 rounded-full bg-white" />
-            </div>
-          </div>
+          />
 
           {/* ============================================================ */}
           {/* STAGE CARDS WITH ON-SCROLL DIRECTIONAL REVEAL               */}
@@ -359,20 +331,20 @@ export function AssociateJourneyTimeline() {
                   <div className="absolute left-6 md:left-1/2 -translate-x-1/2 flex items-center justify-center z-20">
                     <button
                       onClick={() => scrollToStage(index)}
-                      className={`relative flex items-center justify-center h-12 w-12 rounded-full border-2 transition-all duration-500 ${
+                      className={`relative flex items-center justify-center h-12 w-12 rounded-full border transition-all duration-500 ${
                         isCurrent
-                          ? 'scale-125 text-white border-white'
+                          ? 'scale-110 text-white border-white/90'
                           : isRevealed
-                          ? 'scale-105 bg-white dark:bg-[#0b0c14] text-slate-700 dark:text-slate-200'
+                          ? 'scale-100 bg-white dark:bg-[#0b0c14] text-slate-700 dark:text-slate-200'
                           : 'scale-90 bg-slate-100 dark:bg-[#0b0c14] text-slate-400 border-slate-300 dark:border-white/10'
                       }`}
                       style={{
                         backgroundColor: isCurrent ? stage.accentColor : undefined,
                         borderColor: isCurrent ? '#ffffff' : isRevealed ? stage.accentColor : undefined,
                         boxShadow: isCurrent
-                          ? `0 0 30px rgba(${stage.accentRgb}, 0.8), 0 0 60px rgba(${stage.accentRgb}, 0.4)`
+                          ? `0 4px 16px rgba(${stage.accentRgb}, 0.45), 0 0 0 3px rgba(${stage.accentRgb}, 0.18)`
                           : isRevealed
-                          ? `0 0 15px rgba(${stage.accentRgb}, 0.3)`
+                          ? `0 2px 8px rgba(${stage.accentRgb}, 0.2)`
                           : undefined,
                       }}
                     >
@@ -381,7 +353,7 @@ export function AssociateJourneyTimeline() {
                       {/* Ping ring for current active stage */}
                       {isCurrent && (
                         <span
-                          className="absolute inset-0 rounded-full border-2 animate-ping opacity-75 pointer-events-none"
+                          className="absolute inset-0 rounded-full border animate-ping opacity-40 pointer-events-none"
                           style={{ borderColor: stage.accentColor }}
                         />
                       )}
@@ -390,24 +362,24 @@ export function AssociateJourneyTimeline() {
 
                   {/* Horizontal Branching Laser Line (Desktop Only) */}
                   <div
-                    className={`hidden md:block absolute top-1/2 -translate-y-1/2 h-[2px] transition-all duration-500 z-10 ${
+                    className={`hidden md:block absolute top-1/2 -translate-y-1/2 h-[1.5px] transition-all duration-500 z-10 ${
                       isLeft
                         ? 'right-1/2 w-12 origin-right'
                         : 'left-1/2 w-12 origin-left'
                     }`}
                     style={{
                       backgroundColor: isRevealed ? stage.accentColor : 'rgba(148, 163, 184, 0.2)',
-                      boxShadow: isCurrent ? `0 0 12px ${stage.accentColor}` : undefined,
+                      boxShadow: isCurrent ? `0 0 8px ${stage.accentColor}` : undefined,
                       opacity: isRevealed ? 1 : 0.3,
                     }}
                   />
 
                   {/* Horizontal Branching Laser Line (Mobile Only) */}
                   <div
-                    className="md:hidden absolute left-6 top-1/2 -translate-y-1/2 w-10 h-[2px] transition-all duration-500 z-10"
+                    className="md:hidden absolute left-6 top-1/2 -translate-y-1/2 w-10 h-[1.5px] transition-all duration-500 z-10"
                     style={{
                       backgroundColor: isRevealed ? stage.accentColor : 'rgba(148, 163, 184, 0.2)',
-                      boxShadow: isCurrent ? `0 0 10px ${stage.accentColor}` : undefined,
+                      boxShadow: isCurrent ? `0 0 6px ${stage.accentColor}` : undefined,
                       opacity: isRevealed ? 1 : 0.3,
                     }}
                   />
@@ -425,24 +397,55 @@ export function AssociateJourneyTimeline() {
                     }`}
                   >
                     <div
-                      className={`group relative rounded-2xl border-2 transition-all duration-500 p-6 sm:p-7 backdrop-blur-xl ${
+                      className={`group relative rounded-2xl border transition-all duration-500 p-6 sm:p-7 backdrop-blur-xl ${
                         isCurrent
-                          ? 'scale-[1.02] shadow-2xl'
+                          ? 'scale-[1.01] shadow-xl'
                           : isRevealed
-                          ? 'hover:scale-[1.01] shadow-lg'
+                          ? 'hover:scale-[1.005] shadow-md'
                           : 'shadow-sm'
                       } bg-white/95 dark:bg-[#0c0d15]/95`}
                       style={{
                         borderColor: isCurrent
-                          ? stage.accentColor
-                          : isRevealed
                           ? `rgba(${stage.accentRgb}, 0.35)`
-                          : 'rgba(148, 163, 184, 0.2)',
+                          : isRevealed
+                          ? `rgba(${stage.accentRgb}, 0.2)`
+                          : 'rgba(148, 163, 184, 0.15)',
                         boxShadow: isCurrent
-                          ? `0 10px 40px rgba(${stage.accentRgb}, 0.25), 0 0 25px rgba(${stage.accentRgb}, 0.3)`
+                          ? `0 12px 32px -8px rgba(0, 0, 0, 0.25), 0 0 16px -4px rgba(${stage.accentRgb}, 0.2)`
                           : undefined,
                       }}
                     >
+                      {/* Traveling Laser Border Beam (Lightning edge traveling smoothly around entire card) */}
+                      {isCurrent && (
+                        <svg
+                          className="absolute inset-0 w-full h-full pointer-events-none rounded-2xl z-30 overflow-hidden"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <filter id={`laser-glow-${index}`} x="-10%" y="-10%" width="120%" height="120%">
+                              <feDropShadow dx="0" dy="0" stdDeviation="2" floodColor={stage.accentColor} floodOpacity="0.55" />
+                            </filter>
+                            <linearGradient id={`laser-grad-${index}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+                              <stop offset="25%" stopColor={stage.accentColor} stopOpacity="0.85" />
+                              <stop offset="100%" stopColor={stage.accentColor} stopOpacity="0" />
+                            </linearGradient>
+                          </defs>
+                          <rect
+                            x="1"
+                            y="1"
+                            width="calc(100% - 2px)"
+                            height="calc(100% - 2px)"
+                            rx="15"
+                            fill="none"
+                            stroke={`url(#laser-grad-${index})`}
+                            strokeWidth="1.75"
+                            pathLength="100"
+                            filter={`url(#laser-glow-${index})`}
+                            className="animate-border-travel"
+                          />
+                        </svg>
+                      )}
                       {/* Top Badges & Timing */}
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <span

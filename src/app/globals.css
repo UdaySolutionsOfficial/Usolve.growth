@@ -133,3 +133,18 @@ html {
   background-size: 200% 200%;
   animation: gradientShift 6s ease infinite;
 }
+
+/* Traveling Laser Border Beam Animation */
+@keyframes borderTravel {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+.animate-border-travel {
+  stroke-dasharray: 20 80;
+  animation: borderTravel 4.5s linear infinite;
+}

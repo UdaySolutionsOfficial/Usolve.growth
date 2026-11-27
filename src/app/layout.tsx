@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/features/themes/theme-provider';
 import { AuthProvider } from '@/features/authentication/context/auth-context';
+import { StardustCursor } from '@/components/ui/stardust-cursor';
 import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-background font-sans antialiased text-foreground">
         <ThemeProvider>
           <AuthProvider>
+            <StardustCursor />
             {children}
           </AuthProvider>
         </ThemeProvider>
