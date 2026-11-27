@@ -2,17 +2,16 @@
 
 import React, { useEffect, useRef } from 'react';
 
-interface Particle {
+interface RainParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
   size: number;
-  maxSize: number;
-  alpha: number;
-  decay: number;
   colorRgb: string;
   isStar: boolean;
+  twinklePhase: number;
+  twinkleSpeed: number;
   rotation: number;
   rotSpeed: number;
 }
@@ -21,8 +20,11 @@ export function StardustCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    // Check for reduced motion preference
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    // Honor reduced motion accessibility
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
       return;
     }
 
@@ -36,27 +38,51 @@ export function StardustCursor() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particles: Particle[] = [];
-    const maxParticles = 32; // Crisp, non-intrusive pool for corporate polish
-
-    // Stardust colors: Diamond White, Soft Cyan, Subtle Lavender, Pearl
+    // Color palette: Diamond White, Soft Cyan, Cosmic Lavender, Indigo Shimmer
     const palette = [
       '255, 255, 255', // Pure diamond
-      '186, 230, 253', // Sky-200 micro-spark
-      '199, 210, 254', // Indigo-200 subtle sheen
-      '241, 245, 249', // Slate-100 pearl
-      '255, 255, 255',
+      '186, 230, 253', // Sky-200 micro-sparkle
+      '199, 210, 254', // Indigo-200 celestial glow
+      '224, 231, 255', // Indigo-100 starlight
+      '241, 245, 249', // Pearl white
     ];
 
-    const resize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', resize, { passive: true });
+    // Compute particle count based on screen area for optimal density
+    const particleCount = Math.floor(
+      Math.min(160, Math.max(90, (width * height) / 9500))
+    );
 
-    let lastX = 0;
-    let lastY = 0;
+    const particles: RainParticle[] = [];
+
+    // Initialize downward-drifting rain particles
+    for (let i = 0; i < particleCount; i++) {
+      const isStar = Math.random() < 0.35; // 35% 4-point micro-stars, 65% circular stardust specks
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: Math.random() * 0.45 + 0.35, // Steady gentle downward snow-rain float
+        size: isStar ? Math.random() * 1.0 + 1.2 : Math.random() * 0.8 + 0.7,
+        colorRgb: palette[Math.floor(Math.random() * palette.length)],
+        isStar: isStar,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: Math.random() * 0.05 + 0.03,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.04,
+      });
+    }
+
+    // Cursor tracking state
+    let targetX = width / 2;
+    let targetY = height / 2;
+    let currentX = width / 2;
+    let currentY = height / 2;
+    let isInside = false;
+    let cursorPresence = 0; // Smooth 0 -> 1 fade in/out
     let isRunning = false;
+    let lastMoveTime = performance.now();
+
+    const AURORA_RADIUS = 190; // Illumination radius around cursor
 
     // Helper to draw a tiny 4-pointed shimmering star
     const drawStar = (
@@ -88,109 +114,167 @@ export function StardustCursor() {
       context.fill();
     };
 
-    const spawnParticles = (x: number, y: number) => {
-      // Spawn 1 to 2 featherlight micro-particles per pointer move
-      const count = Math.random() < 0.7 ? 1 : 2;
+    const resize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize, { passive: true });
 
-      for (let i = 0; i < count; i++) {
-        if (particles.length >= maxParticles) {
-          particles.shift(); // Evict oldest
+    const render = (time: number) => {
+      // Smooth cursor follower interpolation
+      currentX += (targetX - currentX) * 0.16;
+      currentY += (targetY - currentY) * 0.16;
+
+      // Smooth presence fade (in when mouse inside window, out when leaving)
+      const targetPresence = isInside ? 1 : 0;
+      cursorPresence += (targetPresence - cursorPresence) * 0.1;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Only draw if cursor aura is at least slightly present
+      if (cursorPresence > 0.01) {
+        // 1. Draw subtle ambient Aurora glow around the cursor
+        const auraGrad = ctx.createRadialGradient(
+          currentX,
+          currentY,
+          0,
+          currentX,
+          currentY,
+          AURORA_RADIUS
+        );
+        auraGrad.addColorStop(0, `rgba(56, 71, 255, ${0.07 * cursorPresence})`);
+        auraGrad.addColorStop(0.4, `rgba(99, 102, 241, ${0.035 * cursorPresence})`);
+        auraGrad.addColorStop(0.75, `rgba(168, 85, 247, ${0.012 * cursorPresence})`);
+        auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(currentX, currentY, AURORA_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Update and render downward-drifting snow-rain particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          // Advance particle physics (downward snow-rain drift)
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rotation += p.rotSpeed;
+          p.twinklePhase += p.twinkleSpeed;
+
+          // Wrap around viewport edges
+          if (p.y > height + 10) {
+            p.y = -10;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          // Proximity calculation: particles are revealed exclusively around cursor
+          const dx = p.x - currentX;
+          const dy = p.y - currentY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < AURORA_RADIUS) {
+            const dNorm = dist / AURORA_RADIUS;
+            // Cubic smoothstep falloff from center of cursor outwards
+            const falloff = 1 - dNorm;
+            const ease = falloff * falloff * (3 - 2 * falloff);
+
+            // Shimmer / twinkle factor
+            const twinkle = 0.75 + 0.25 * Math.sin(p.twinklePhase);
+            const alpha = ease * twinkle * 0.85 * cursorPresence;
+
+            if (alpha > 0.02) {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rotation);
+
+              if (p.isStar) {
+                // Micro 4-pointed shimmering star
+                ctx.fillStyle = `rgba(${p.colorRgb}, ${alpha})`;
+                ctx.shadowColor = `rgba(${p.colorRgb}, ${alpha * 0.7})`;
+                ctx.shadowBlur = 2;
+                drawStar(ctx, 0, 0, 4, p.size, p.size * 0.25);
+              } else {
+                // Circular diamond dust speck
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.colorRgb}, ${alpha})`;
+                ctx.shadowColor = `rgba(${p.colorRgb}, ${alpha * 0.6})`;
+                ctx.shadowBlur = 1.5;
+                ctx.fill();
+              }
+
+              ctx.restore();
+            }
+          }
         }
-
-        const color = palette[Math.floor(Math.random() * palette.length)];
-        const isStar = Math.random() < 0.4; // 40% micro-stars, 60% microscopic dust dots
-        const size = isStar ? Math.random() * 1.0 + 1.2 : Math.random() * 0.7 + 0.6;
-
-        particles.push({
-          x: x + (Math.random() - 0.5) * 8,
-          y: y + (Math.random() - 0.5) * 8,
-          vx: (Math.random() - 0.5) * 0.6,
-          vy: (Math.random() - 0.5) * 0.6 - 0.2, // Delicate upward drift
-          size: size,
-          maxSize: size,
-          alpha: Math.random() * 0.25 + 0.45,
-          decay: Math.random() * 0.015 + 0.022, // Fades gracefully over ~30-40 frames
-          colorRgb: color,
-          isStar: isStar,
-          rotation: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.06,
-        });
+      } else {
+        // Just advance particle positions in background while cursor is out
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > height + 10) {
+            p.y = -10;
+            p.x = Math.random() * width;
+          }
+        }
       }
 
+      // Check if mouse has been completely idle or out of viewport for > 4 seconds
+      const now = performance.now();
+      const isIdle = !isInside && cursorPresence <= 0.005;
+
+      if (!isIdle || now - lastMoveTime < 4000) {
+        animId = requestAnimationFrame(render);
+      } else {
+        isRunning = false;
+        ctx.clearRect(0, 0, width, height);
+      }
+    };
+
+    const wakeAnimation = () => {
+      lastMoveTime = performance.now();
       if (!isRunning) {
         isRunning = true;
         animId = requestAnimationFrame(render);
       }
     };
 
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rotation += p.rotSpeed;
-        p.alpha -= p.decay;
-
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rotation);
-
-        if (p.isStar) {
-          // Delicate 4-pointed shimmering sparkle star
-          ctx.fillStyle = `rgba(${p.colorRgb}, ${p.alpha})`;
-          ctx.shadowColor = `rgba(${p.colorRgb}, ${p.alpha * 0.6})`;
-          ctx.shadowBlur = 2;
-          drawStar(ctx, 0, 0, 4, p.size, p.size * 0.25);
-        } else {
-          // Microscopic cosmic dust speck
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${p.colorRgb}, ${p.alpha})`;
-          ctx.shadowColor = `rgba(${p.colorRgb}, ${p.alpha * 0.5})`;
-          ctx.shadowBlur = 1.5;
-          ctx.fill();
-        }
-
-        ctx.restore();
-      }
-
-      // If particles still exist, continue render loop; else pause loop for 0% CPU consumption
-      if (particles.length > 0) {
-        animId = requestAnimationFrame(render);
-      } else {
-        isRunning = false;
-      }
-    };
-
     const onPointerMove = (e: PointerEvent) => {
-      // Ignore touch moves to prevent mobile clutter
+      // Ignore touch moves to prevent interference with mobile interaction
       if (e.pointerType === 'touch') return;
 
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      const dist = Math.hypot(dx, dy);
+      targetX = e.clientX;
+      targetY = e.clientY;
+      isInside = true;
+      wakeAnimation();
+    };
 
-      // Only spawn when mouse has moved at least 4px
-      if (dist > 4) {
-        lastX = e.clientX;
-        lastY = e.clientY;
-        spawnParticles(e.clientX, e.clientY);
-      }
+    const onPointerEnter = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      targetX = e.clientX;
+      targetY = e.clientY;
+      isInside = true;
+      wakeAnimation();
+    };
+
+    const onPointerLeave = () => {
+      isInside = false;
+      wakeAnimation();
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerenter', onPointerEnter, { passive: true });
+    document.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
     return () => {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerenter', onPointerEnter);
+      document.removeEventListener('pointerleave', onPointerLeave);
       cancelAnimationFrame(animId);
     };
   }, []);
@@ -198,7 +282,7 @@ export function StardustCursor() {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-50 h-full w-full select-none"
+      className="pointer-events-none fixed inset-0 z-40 h-full w-full select-none"
       aria-hidden="true"
     />
   );

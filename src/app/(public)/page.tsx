@@ -33,6 +33,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import LaserFlow from '@/components/ui/laser-flow';
 import Lanyard from '@/components/ui/lanyard';
+import CorporateMarquee from '@/components/ui/corporate-marquee';
 import AssociateJourneyTimeline from '@/components/ui/associate-journey-timeline';
 
 export default function HomePage() {
@@ -306,9 +307,14 @@ export default function HomePage() {
       </section>
 
       {/* ───────────────────────────────────────────────────────────
+          1.5 HIGH-VALUE CORPORATE TRUST & SETTLEMENT MARQUEE
+      ─────────────────────────────────────────────────────────── */}
+      <CorporateMarquee />
+
+      {/* ───────────────────────────────────────────────────────────
           2. OFFICIAL ASSOCIATE CREDENTIAL & 3D LANYARD SHOWCASE (#credential)
       ─────────────────────────────────────────────────────────── */}
-      <section id="credential" className="relative py-24 border-t border-white/[0.08] bg-[#08090e] overflow-hidden">
+      <section id="credential" className="relative pt-12 pb-24 md:pt-16 md:pb-32 border-t border-white/[0.08] bg-[#07080e] overflow-hidden">
         {/* Ambient background glow behind 3D lanyard */}
         <div
           className="absolute right-0 top-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-l from-blue-600/15 via-indigo-600/10 to-transparent blur-3xl pointer-events-none"
@@ -384,7 +390,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Call-to-action & Interactive Hint */}
+              {/* Call-to-action & Trust Note */}
               <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <Link href="/join-us">
                   <Button
@@ -400,52 +406,28 @@ export default function HomePage() {
                   <span>100% Free Forever • Zero Upfront Cost</span>
                 </div>
               </div>
-
-              <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 px-3.5 py-2.5 text-xs text-blue-300/90 flex items-center gap-2">
-                <span className="text-base">🎮</span>
-                <span>
-                  <strong>Interactive 3D Physics:</strong> Click the card on the right to flip front & back, or grab and swing it!
-                </span>
-              </div>
             </div>
 
-            {/* Right Column: 3D Physics Lanyard Component */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative w-full h-[580px] sm:h-[640px] rounded-3xl border border-white/10 bg-[#07080e]/90 backdrop-blur-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
-                {/* Top Badge overlay */}
-                <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span>3D Physics Simulation • Interactive</span>
-                </div>
-
-                <div className="absolute top-4 right-4 z-20 rounded-full border border-white/10 bg-black/60 px-3 py-1 text-[11px] font-mono text-slate-400 backdrop-blur-md">
-                  <span>Click ↻ to Flip</span>
-                </div>
-
-                {/* The 3D Lanyard Component */}
+            {/* Right Column: Free-Floating 3D Physics Lanyard Card (Unboxed, strap originating directly from top of section) */}
+            <div className="lg:col-span-6 relative flex items-center justify-center min-h-[660px] sm:min-h-[720px] lg:min-h-[800px] -mt-10 sm:-mt-14 lg:-mt-24 pointer-events-auto">
+              <div className="relative w-full h-[680px] sm:h-[740px] lg:h-[820px]">
                 <Lanyard
                   frontImage="/assets/lanyard/card-front.png"
                   backImage="/assets/lanyard/card-back.png"
                   strapImage="/assets/lanyard/card-strap.png"
-                  cardColor="#0a0b14"
-                  strapColor="#0a0b12"
+                  cardColor="#080911"
+                  strapColor="#0a0c16"
                   orientation="portrait"
-                  finish="holographic"
+                  finish="glossy"
                   metal="silver"
                   gravity={0.85}
                   damping={0.45}
                   elasticity={0.5}
-                  breeze={0.4}
+                  breeze={0.35}
                   interactive={true}
                   intro={true}
                   className="w-full h-full"
                 />
-
-                {/* Bottom floating instruction */}
-                <div className="absolute bottom-4 inset-x-4 z-20 flex items-center justify-between text-[11px] text-slate-400 border-t border-white/[0.06] pt-3 bg-[#07080e]/80 backdrop-blur-md px-3 rounded-xl">
-                  <span>USolve Official Partner Pass #US-88419</span>
-                  <span className="text-indigo-400 font-medium">Holographic Security Foil</span>
-                </div>
               </div>
             </div>
 
