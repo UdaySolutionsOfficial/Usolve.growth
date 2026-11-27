@@ -30,6 +30,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import CorporateMarquee from '@/components/ui/corporate-marquee';
@@ -869,28 +870,68 @@ export default function HomePage() {
                 q: 'Can I do this alongside my full-time job, business, or college studies?',
                 a: 'Yes! Over 80% of our active associates work part-time or flexibly. There are no mandatory hours, call quotas, or check-ins. Whenever you encounter a business opportunity in your daily life, you simply drop the lead in your portal.',
               },
-            ].map((faq, index) => (
-              <ScrollReveal key={index} delay={index * 60} blurAmount={6} yOffset={16}>
-                <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.02] backdrop-blur-md overflow-hidden transition-all shadow-sm dark:shadow-none">
-                  <button
-                    onClick={() => toggleFaq(index)}
-                    className="w-full px-6 py-4 text-left flex items-center justify-between text-sm sm:text-base font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            ].map((faq, index) => {
+              const isOpen = openFaq === index;
+              return (
+                <ScrollReveal key={index} delay={index * 60} blurAmount={6} yOffset={16}>
+                  <div
+                    className={`rounded-xl border backdrop-blur-md overflow-hidden transition-all duration-500 ease-in-out ${
+                      isOpen
+                        ? 'border-blue-500/50 dark:border-blue-500/40 bg-white dark:bg-white/[0.04] shadow-[0_4px_24px_rgba(59,130,246,0.12)]'
+                        : 'border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/[0.14]'
+                    }`}
                   >
-                    <span>{faq.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 shrink-0 ml-4 ${
-                        openFaq === index ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''
-                      }`}
-                    />
-                  </button>
-                  {openFaq === index && (
-                    <div className="px-6 pb-4 pt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-white/[0.04]">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              </ScrollReveal>
-            ))}
+                    <button
+                      type="button"
+                      onClick={() => toggleFaq(index)}
+                      aria-expanded={isOpen}
+                      className="w-full px-6 py-4 sm:py-5 text-left flex items-center justify-between text-sm sm:text-base font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 focus:outline-none"
+                    >
+                      <span className="pr-4 leading-snug">{faq.q}</span>
+                      <span
+                        className={`p-1.5 rounded-lg border transition-all duration-500 ease-in-out shrink-0 ${
+                          isOpen
+                            ? 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 rotate-180'
+                            : 'border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        <ChevronDown className="h-4 w-4 transition-transform duration-500 ease-in-out" />
+                      </span>
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          key="answer"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{
+                            height: 'auto',
+                            opacity: 1,
+                            transition: {
+                              height: { duration: 0.55, ease: [0.4, 0, 0.2, 1] },
+                              opacity: { duration: 0.4, delay: 0.1, ease: 'easeInOut' },
+                            },
+                          }}
+                          exit={{
+                            height: 0,
+                            opacity: 0,
+                            transition: {
+                              height: { duration: 0.45, ease: [0.4, 0, 0.2, 1] },
+                              opacity: { duration: 0.25, ease: 'easeInOut' },
+                            },
+                          }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-6 pb-5 pt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-white/[0.05]">
+                            {faq.a}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </ScrollReveal>
+              );
+            })}
           </div>
         </div>
       </section>
