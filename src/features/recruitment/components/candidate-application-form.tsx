@@ -119,10 +119,14 @@ export function CandidateApplicationForm({
           ? languages.split(',').map((l) => l.trim()).filter(Boolean)
           : [];
 
-        // 5. Insert Application
-        const { data: newApp, error: insertError } = await supabase
+        // 5. Generate client application tracking number
+        const appNum = `APP-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+
+        // 6. Insert Application (Insert-only to adhere to strict RLS policies for anonymous submissions)
+        const { error: insertError } = await supabase
           .from('applications')
           .insert({
+            application_number: appNum,
             full_name: fullName.trim(),
             email: email.trim(),
             normalized_email: normalizedEmail,
@@ -140,25 +144,10 @@ export function CandidateApplicationForm({
             additional_comments: additionalComments.trim() || null,
             privacy_consent: true,
             status: 'new',
-          })
-          .select('application_number, id')
-          .single();
+          });
 
         if (insertError) {
           throw new Error(insertError.message);
-        }
-
-        const appNum = newApp?.application_number || `APP-2026-${Date.now().toString().slice(-5)}`;
-
-        // 6. Record audit event
-        if (newApp?.id) {
-          await supabase.from('application_events').insert({
-            application_id: newApp.id,
-            event_type: 'application_submitted',
-            previous_status: null,
-            new_status: 'new',
-            notes: 'Application received via public website.',
-          });
         }
 
         setSubmittedAppNumber(appNum);
