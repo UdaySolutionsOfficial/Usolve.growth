@@ -368,7 +368,17 @@ export type AppNotification = {
   recipient_id: string;
   title: string;
   message: string;
-  type: 'referral_status' | 'meeting_scheduled' | 'client_approved' | 'system' | 'profile_update';
+  type:
+    | 'referral_status'
+    | 'meeting_scheduled'
+    | 'client_approved'
+    | 'system'
+    | 'profile_update'
+    | 'success'
+    | 'milestone'
+    | 'commission'
+    | 'payout_settled'
+    | 'payment_verified';
   related_prospect_id: string | null;
   is_read: boolean;
   read_at: string | null;

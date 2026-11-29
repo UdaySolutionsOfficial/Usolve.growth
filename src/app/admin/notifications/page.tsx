@@ -177,10 +177,15 @@ export default function AdminNotificationsPage() {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'client_approved':
+      case 'success':
+      case 'payment_verified':
+      case 'commission':
+      case 'payout_settled':
         return <CheckCircle2 className="h-4 w-4 text-emerald-500" />;
       case 'meeting_scheduled':
         return <Calendar className="h-4 w-4 text-primary" />;
       case 'referral_status':
+      case 'milestone':
         return <Sparkles className="h-4 w-4 text-amber-500" />;
       default:
         return <Info className="h-4 w-4 text-sky-500" />;
