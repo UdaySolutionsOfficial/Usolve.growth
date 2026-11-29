@@ -68,9 +68,6 @@ export default function AdminCrmPage() {
           ),
           referral_events (*),
           crm_meetings (*),
-          profiles:referrer_id (
-            full_name
-          ),
           team_members:referrer_team_member_id (
             employee_id,
             full_name
@@ -82,12 +79,30 @@ export default function AdminCrmPage() {
       if (error) throw error;
 
       if (data) {
+        // Fallback profile lookup if team_member is not directly linked
+        const missingReferrerIds = data
+          .filter((p: any) => !p.team_members?.full_name && p.referrer_id)
+          .map((p: any) => p.referrer_id);
+
+        let fallbackProfilesMap: Record<string, string> = {};
+        if (missingReferrerIds.length > 0) {
+          const { data: profData } = await supabase
+            .from('profiles')
+            .select('id, full_name')
+            .in('id', missingReferrerIds);
+          if (profData) {
+            profData.forEach((prof: any) => {
+              fallbackProfilesMap[prof.id] = prof.full_name;
+            });
+          }
+        }
+
         const transformed: Prospect[] = data.map((p: any) => ({
           ...p,
           services: p.prospect_services?.map((ps: any) => ps.service).filter(Boolean) || [],
           events: p.referral_events || [],
           meetings: p.crm_meetings || [],
-          referrer_name: p.team_members?.full_name || p.profiles?.full_name || 'Associate',
+          referrer_name: p.team_members?.full_name || fallbackProfilesMap[p.referrer_id] || 'Associate',
           referrer_employee_id: p.team_members?.employee_id || null,
         }));
         setReferrals(transformed);
