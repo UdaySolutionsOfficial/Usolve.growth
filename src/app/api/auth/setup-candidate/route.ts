@@ -24,17 +24,41 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Verify candidate exists in team_members with pending invitation
-    // Use service role if available, or anon client with public search
-    const client = createClient(supabaseUrl, serviceRoleKey || anonKey);
+    if (!serviceRoleKey) {
+      return NextResponse.json(
+        {
+          error:
+            'Missing SUPABASE_SERVICE_ROLE_KEY in .env.local. To securely activate candidate accounts, copy your "service_role" secret key from Supabase Dashboard (Settings -> API) and add SUPABASE_SERVICE_ROLE_KEY=your_key to .env.local.',
+        },
+        { status: 500 }
+      );
+    }
 
-    const { data: member, error: memberError } = await client
+    // 1. Verify candidate exists in team_members with pending invitation
+    // Use service role client to securely bypass RLS on server
+    const client = createClient(supabaseUrl, serviceRoleKey);
+
+    let member = null;
+    const { data: memberByEmail, error: memberError } = await client
       .from('team_members')
       .select('id, employee_id, full_name, email, role_id, account_status')
-      .eq('email', email.trim().toLowerCase())
+      .ilike('email', email.trim())
       .maybeSingle();
 
-    if (memberError || !member) {
+    if (memberByEmail) {
+      member = memberByEmail;
+    } else if (employeeId) {
+      const { data: memberById } = await client
+        .from('team_members')
+        .select('id, employee_id, full_name, email, role_id, account_status')
+        .eq('employee_id', employeeId.trim())
+        .maybeSingle();
+      if (memberById) {
+        member = memberById;
+      }
+    }
+
+    if (!member) {
       return NextResponse.json(
         { error: 'No associate invitation record found for this email address.' },
         { status: 404 }
@@ -94,10 +118,13 @@ export async function POST(req: Request) {
           .single();
 
         if (roleData?.id) {
-          await adminClient.from('user_roles').insert({
-            user_id: authUserId,
-            role_id: roleData.id,
-          }).select().maybeSingle();
+          await adminClient.from('user_roles').upsert(
+            {
+              user_id: authUserId,
+              role_id: roleData.id,
+            },
+            { onConflict: 'user_id,role_id' }
+          );
         }
 
         // Update team_members and profiles
@@ -113,10 +140,15 @@ export async function POST(req: Request) {
 
         await adminClient
           .from('profiles')
-          .update({
-            account_status: 'active',
-          })
-          .eq('id', authUserId);
+          .upsert(
+            {
+              id: authUserId,
+              full_name: member.full_name,
+              display_name: member.full_name.split(' ')[0],
+              account_status: 'active',
+            },
+            { onConflict: 'id' }
+          );
       }
     } else {
       // Fallback: Sign up via anon client
