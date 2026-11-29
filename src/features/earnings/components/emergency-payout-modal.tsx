@@ -80,6 +80,38 @@ export function EmergencyPayoutModal({
       if (error) throw error;
       if (!data.success) throw new Error(data.error || 'Failed to submit payout request.');
 
+      // Notify administrators in real time
+      try {
+        const { data: superRole } = await supabase
+          .from('roles')
+          .select('id')
+          .eq('slug', 'super_admin')
+          .single();
+
+        if (superRole) {
+          const { data: userRoles } = await supabase
+            .from('user_roles')
+            .select('user_id')
+            .eq('role_id', superRole.id);
+
+          const adminUserIds = (userRoles || [])
+            .map((ur) => ur.user_id)
+            .filter((id): id is string => Boolean(id));
+
+          if (adminUserIds.length > 0) {
+            const adminNotifications = adminUserIds.map((adminId) => ({
+              recipient_id: adminId,
+              title: `🚨 Emergency Payout: ${symbol}${numericAmount.toLocaleString()}`,
+              message: `Associate requested an emergency withdrawal of ${symbol}${numericAmount.toLocaleString()}. Reason: "${reason.trim()}". Request #${data.request_number || ''}`,
+              type: 'system' as const,
+            }));
+            await supabase.from('notifications').insert(adminNotifications);
+          }
+        }
+      } catch (notifErr) {
+        console.error('Failed to dispatch admin notification:', notifErr);
+      }
+
       setFeedback({
         type: 'success',
         message: `Emergency payout request (${data.request_number || 'Submitted'}) has been recorded. ${symbol}${numericAmount.toLocaleString()} has been reserved from your available balance pending finance review.`,

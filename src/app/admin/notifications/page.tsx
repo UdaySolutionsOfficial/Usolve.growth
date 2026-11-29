@@ -23,6 +23,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
 import type { AppNotification } from '@/types/database';
+import { playNotificationSound } from '@/lib/sound';
 
 export default function AdminNotificationsPage() {
   const { user } = useAuth();
@@ -72,6 +73,7 @@ export default function AdminNotificationsPage() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, (payload) => {
         if (payload.eventType === 'INSERT') {
           setNotifications((prev) => [payload.new as AppNotification, ...prev]);
+          playNotificationSound();
         } else if (payload.eventType === 'UPDATE') {
           const updated = payload.new as AppNotification;
           setNotifications((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));

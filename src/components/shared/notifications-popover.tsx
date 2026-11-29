@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import type { AppNotification } from '@/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { playNotificationSound } from '@/lib/sound';
 
 export function NotificationsPopover() {
   const { user } = useAuth();
@@ -24,6 +25,7 @@ export function NotificationsPopover() {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const supabase = getSupabaseBrowserClient();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -60,6 +62,40 @@ export function NotificationsPopover() {
   useEffect(() => {
     fetchNotifications();
   }, [user]);
+
+  // Realtime live subscription with signature USolve sound
+  useEffect(() => {
+    if (!supabase || !user) return;
+
+    const channel = supabase
+      .channel(`user_notifications_${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'notifications',
+          filter: `recipient_id=eq.${user.id}`,
+        },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            const newNotif = payload.new as AppNotification;
+            setNotifications((prev) => [newNotif, ...prev]);
+            playNotificationSound();
+          } else if (payload.eventType === 'UPDATE') {
+            const updated = payload.new as AppNotification;
+            setNotifications((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+          } else if (payload.eventType === 'DELETE') {
+            setNotifications((prev) => prev.filter((n) => n.id !== payload.old.id));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [supabase, user]);
 
   const markAllAsRead = async () => {
     if (!user) return;

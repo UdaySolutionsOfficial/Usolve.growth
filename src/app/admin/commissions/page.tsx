@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Edit2,
   Calendar,
+  Zap,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,6 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { CommissionPolicyModal } from '@/features/commissions/components/commission-policy-modal';
 import { SpecialBonusModal } from '@/features/commissions/components/special-bonus-modal';
+import { DirectSettlementModal } from '@/features/finance/components/direct-settlement-modal';
 import type {
   CommissionEntitlement,
   CommissionLedgerEntry,
@@ -54,6 +56,8 @@ export default function AdminCommissionsPage() {
   const [selectedPolicy, setSelectedPolicy] = useState<CommissionPolicy | null>(null);
   const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
   const [isBonusModalOpen, setIsBonusModalOpen] = useState(false);
+  const [selectedEntitlementForDirectSettle, setSelectedEntitlementForDirectSettle] = useState<(CommissionEntitlement & { associate?: TeamMember; client?: Client }) | null>(null);
+  const [isDirectSettleModalOpen, setIsDirectSettleModalOpen] = useState(false);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState('');
@@ -397,12 +401,13 @@ export default function AdminCommissionsPage() {
                   <th className="py-3 px-4">Total Entitlement</th>
                   <th className="py-3 px-4">Settled</th>
                   <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {isLoading ? (
                   <tr>
-                    <td colSpan={9} className="py-12 text-center text-xs text-muted-foreground">
+                    <td colSpan={10} className="py-12 text-center text-xs text-muted-foreground">
                       <div className="flex items-center justify-center gap-2">
                         <RefreshCw className="h-4 w-4 animate-spin text-primary" />
                         Loading entitlements...
@@ -411,7 +416,7 @@ export default function AdminCommissionsPage() {
                   </tr>
                 ) : filteredEntitlements.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-12 text-center text-xs text-muted-foreground">
+                    <td colSpan={10} className="py-12 text-center text-xs text-muted-foreground">
                       No commission entitlements found matching your filters.
                     </td>
                   </tr>
@@ -449,7 +454,7 @@ export default function AdminCommissionsPage() {
                         {e.currency === 'INR' ? '₹' : '$'}
                         {Number(e.total_entitlement).toLocaleString()}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-muted-foreground">
+                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">
                         {e.currency === 'INR' ? '₹' : '$'}
                         {Number(e.total_settled_amount).toLocaleString()}
                       </td>
@@ -465,6 +470,25 @@ export default function AdminCommissionsPage() {
                         >
                           {e.status.replace('_', ' ')}
                         </Badge>
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        {e.status === 'available' ? (
+                          <Button
+                            size="sm"
+                            className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1 shadow-sm"
+                            onClick={() => {
+                              setSelectedEntitlementForDirectSettle(e);
+                              setIsDirectSettleModalOpen(true);
+                            }}
+                          >
+                            <Zap className="h-3 w-3" />
+                            Direct Payout
+                          </Button>
+                        ) : (
+                          <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-500/20 bg-emerald-500/5">
+                            Settled ✓
+                          </Badge>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -691,6 +715,17 @@ export default function AdminCommissionsPage() {
         isOpen={isBonusModalOpen}
         onClose={() => setIsBonusModalOpen(false)}
         onBonusAwarded={fetchCommissionsData}
+      />
+
+      {/* Direct Settlement Modal */}
+      <DirectSettlementModal
+        entitlement={selectedEntitlementForDirectSettle}
+        isOpen={isDirectSettleModalOpen}
+        onClose={() => {
+          setIsDirectSettleModalOpen(false);
+          setSelectedEntitlementForDirectSettle(null);
+        }}
+        onSettled={fetchCommissionsData}
       />
     </div>
   );

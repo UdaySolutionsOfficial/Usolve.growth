@@ -126,6 +126,19 @@ export function CreatePayoutBatchModal({
       const { error: itemsErr } = await supabase.from('payout_batch_items').insert(itemsToInsert);
       if (itemsErr) throw itemsErr;
 
+      // Notify each associate included in the batch
+      try {
+        const notifs = batchItems.map((item) => ({
+          recipient_id: item.associate_id,
+          title: `Weekly Settlement Batch Scheduled 📦`,
+          message: `Your balance of ${item.currency} ${item.payable_amount.toLocaleString()} has been queued into settlement batch ${batchData.batch_number}. Bank transfers will be processed promptly.`,
+          type: 'system' as const,
+        }));
+        await supabase.from('notifications').insert(notifs);
+      } catch (notifErr) {
+        console.error('Failed to notify associates of batch creation:', notifErr);
+      }
+
       setFeedback({
         type: 'success',
         message: `Batch ${batchData.batch_number} created with ${eligibleCount} beneficiaries totaling ${currency} ${batchTotal.toLocaleString()}!`,

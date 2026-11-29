@@ -125,7 +125,7 @@ export default function FinanceOverviewPage() {
         if (entry.entry_type === 'standard_commission' || entry.entry_type === 'milestone_topup' || entry.entry_type === 'special_bonus') {
           commissionEarned += amt;
         } else if (entry.entry_type === 'settlement_payout') {
-          commissionSettled += amt;
+          commissionSettled += Math.abs(amt);
         }
       }
     }

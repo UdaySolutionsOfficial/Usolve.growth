@@ -64,6 +64,17 @@ export function CompletePayoutModal({
       if (error) throw error;
       if (!data.success) throw new Error(data.error || 'Failed to complete payout.');
 
+      // Update associate's available entitlements to fully_settled
+      await supabase
+        .from('commission_entitlements')
+        .update({
+          status: 'fully_settled',
+          total_settled_amount: Number(request.requested_amount),
+        })
+        .eq('associate_id', request.associate_id)
+        .eq('currency', request.currency)
+        .eq('status', 'available');
+
       // Also persist proof_attachment_url if provided
       if (proofAttachmentUrl.trim()) {
         await supabase
