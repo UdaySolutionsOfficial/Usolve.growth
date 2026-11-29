@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   X,
   User,
@@ -15,11 +16,17 @@ import {
   CheckCircle2,
   AlertTriangle,
   Loader2,
+  CreditCard,
+  QrCode,
+  AlertCircle,
+  Copy,
+  Check,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import type { TeamMember, TeamMemberStatus } from '@/types/database';
+import type { TeamMember, TeamMemberStatus, AssociatePayoutMethod } from '@/types/database';
 import { formatDate } from '@/lib/utils/formatters';
 
 interface AssociateDetailDrawerProps {
@@ -37,6 +44,63 @@ export function AssociateDetailDrawer({
 }: AssociateDetailDrawerProps) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+
+  // Payout methods state
+  const [payoutMethods, setPayoutMethods] = useState<AssociatePayoutMethod[]>([]);
+  const [isLoadingPayout, setIsLoadingPayout] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !member) return;
+    let isMounted = true;
+
+    const loadPayoutMethods = async () => {
+      setIsLoadingPayout(true);
+      try {
+        const supabase = getSupabaseBrowserClient();
+        if (!supabase) return;
+
+        let targetUserId = member.user_id;
+        if (!targetUserId && member.email) {
+          const { data: tm } = await supabase
+            .from('team_members')
+            .select('user_id')
+            .eq('email', member.email)
+            .maybeSingle();
+          if (tm?.user_id) targetUserId = tm.user_id;
+        }
+
+        if (targetUserId) {
+          const { data, error } = await supabase
+            .from('associate_payout_methods')
+            .select('*')
+            .eq('associate_id', targetUserId)
+            .order('is_primary', { ascending: false });
+
+          if (!error && data && isMounted) {
+            setPayoutMethods(data as AssociatePayoutMethod[]);
+          }
+        } else {
+          if (isMounted) setPayoutMethods([]);
+        }
+      } catch (err) {
+        console.error('Failed to load payout methods for associate:', err);
+      } finally {
+        if (isMounted) setIsLoadingPayout(false);
+      }
+    };
+
+    loadPayoutMethods();
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen, member]);
+
+  const handleCopyField = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(id);
+    setTimeout(() => setCopiedField(null), 2000);
+  };
 
   if (!isOpen || !member) return null;
 
@@ -198,6 +262,137 @@ export function AssociateDetailDrawer({
               <span className="text-muted-foreground">Record Created:</span>
               <span className="font-mono text-muted-foreground">{formatDate(member.created_at, true)}</span>
             </div>
+          </div>
+
+          {/* Payout & Settlement Information */}
+          <div className="pt-4 border-t border-border/60 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <CreditCard className="h-3.5 w-3.5 text-primary" /> Payout & Settlement Account
+              </span>
+              {payoutMethods.length > 0 && (
+                <Badge variant="outline" className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10">
+                  {payoutMethods.length} Linked
+                </Badge>
+              )}
+            </div>
+
+            {isLoadingPayout ? (
+              <div className="p-4 rounded-xl border border-border/60 bg-muted/20 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                <span>Loading settlement details...</span>
+              </div>
+            ) : payoutMethods.length === 0 ? (
+              <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400 space-y-1 text-xs">
+                <div className="flex items-center gap-1.5 font-semibold">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span>No Payout Account Linked</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-amber-700/80 dark:text-amber-300/80">
+                  Associate has not configured their UPI ID or Bank account yet. Weekly settlements cannot be disbursed until their account details are submitted in the Associate Portal.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {payoutMethods.map((pm) => (
+                  <div
+                    key={pm.id}
+                    className={`p-3 rounded-xl border text-xs space-y-2 ${
+                      pm.is_primary
+                        ? 'border-primary/40 bg-primary/5'
+                        : 'border-border/60 bg-muted/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                        {pm.method_type === 'upi' ? (
+                          <>
+                            <QrCode className="h-4 w-4 text-indigo-500 shrink-0" />
+                            <span>UPI Direct Transfer</span>
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="h-4 w-4 text-emerald-500 shrink-0" />
+                            <span>{pm.bank_name || 'Bank Transfer'}</span>
+                          </>
+                        )}
+                      </div>
+                      {pm.is_primary && (
+                        <Badge variant="success" className="text-[9px] py-0 px-1.5">
+                          Primary Payout
+                        </Badge>
+                      )}
+                    </div>
+
+                    {pm.method_type === 'upi' ? (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between bg-background/80 p-2 rounded-lg border border-border/40 font-mono">
+                          <span className="text-foreground font-bold">{pm.upi_id}</span>
+                          <button
+                            onClick={() => handleCopyField(pm.upi_id || '', `upi-${pm.id}`)}
+                            className="text-muted-foreground hover:text-foreground p-1 transition-colors"
+                            title="Copy UPI ID"
+                          >
+                            {copiedField === `upi-${pm.id}` ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                        <div className="text-[11px] text-muted-foreground px-1">
+                          Beneficiary: <strong className="text-foreground">{pm.account_holder_name}</strong>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-1.5 bg-background/80 p-2.5 rounded-lg border border-border/40">
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground text-[11px]">Bank:</span>
+                          <span className="font-semibold text-foreground">{pm.bank_name}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground text-[11px]">Account No:</span>
+                          <span className="font-mono font-bold text-foreground">
+                            {pm.masked_account_number || (pm.account_number ? `•••• •••• ${pm.account_number.slice(-4)}` : '••••')}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground text-[11px]">IFSC Code:</span>
+                          <div className="flex items-center gap-1 font-mono font-bold text-foreground">
+                            <span>{pm.ifsc_code}</span>
+                            <button
+                              onClick={() => handleCopyField(pm.ifsc_code || '', `ifsc-${pm.id}`)}
+                              className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                              title="Copy IFSC"
+                            >
+                              {copiedField === `ifsc-${pm.id}` ? (
+                                <Check className="h-3 w-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex justify-between items-center pt-1 border-t border-border/40 text-[11px]">
+                          <span className="text-muted-foreground">Beneficiary Name:</span>
+                          <span className="font-medium text-foreground">{pm.account_holder_name}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                <div className="pt-1">
+                  <Link
+                    href="/admin/finance/payouts"
+                    className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-primary hover:underline p-1"
+                  >
+                    <span>View in Weekly Settlement Ledger</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

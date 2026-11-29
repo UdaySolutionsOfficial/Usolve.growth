@@ -17,6 +17,13 @@ import {
   RefreshCw,
   Camera,
   X,
+  CreditCard,
+  Plus,
+  Trash2,
+  Copy,
+  Check,
+  Banknote,
+  QrCode,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -27,7 +34,8 @@ import { Avatar } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils/formatters';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import type { TeamMember, ProfileChangeRequest } from '@/types/database';
+import type { TeamMember, ProfileChangeRequest, AssociatePayoutMethod } from '@/types/database';
+import { PayoutMethodModal } from '@/features/earnings/components/payout-method-modal';
 
 export default function AssociateProfilePage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -50,6 +58,12 @@ export default function AssociateProfilePage() {
   const [isSubmittingReq, setIsSubmittingReq] = useState(false);
   const [reqMsg, setReqMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
+  // Payout & Banking state
+  const [payoutMethods, setPayoutMethods] = useState<AssociatePayoutMethod[]>([]);
+  const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
+  const [selectedPayoutMethod, setSelectedPayoutMethod] = useState<AssociatePayoutMethod | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
   const fetchData = useCallback(async () => {
     if (!user) return;
     setIsLoading(true);
@@ -57,7 +71,7 @@ export default function AssociateProfilePage() {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) return;
 
-      const [memberRes, reqsRes] = await Promise.all([
+      const [memberRes, reqsRes, payoutRes] = await Promise.all([
         supabase
           .from('team_members')
           .select('*, role:roles(*)')
@@ -68,6 +82,11 @@ export default function AssociateProfilePage() {
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false }),
+        supabase
+          .from('associate_payout_methods')
+          .select('*')
+          .eq('associate_id', user.id)
+          .order('is_primary', { ascending: false }),
       ]);
 
       if (memberRes.data) {
@@ -84,12 +103,56 @@ export default function AssociateProfilePage() {
       if (reqsRes.data) {
         setChangeRequests(reqsRes.data as ProfileChangeRequest[]);
       }
+
+      if (payoutRes.data) {
+        setPayoutMethods(payoutRes.data as AssociatePayoutMethod[]);
+      }
     } catch (err) {
       console.error('Failed to load profile data:', err);
     } finally {
       setIsLoading(false);
     }
   }, [user, profile]);
+
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const handleSetPrimary = async (methodId: string) => {
+    if (!user) return;
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await supabase
+        .from('associate_payout_methods')
+        .update({ is_primary: false })
+        .eq('associate_id', user.id);
+      await supabase
+        .from('associate_payout_methods')
+        .update({ is_primary: true })
+        .eq('id', methodId);
+      await fetchData();
+    } catch (err) {
+      console.error('Failed to set primary payout method:', err);
+    }
+  };
+
+  const handleDeleteMethod = async (methodId: string) => {
+    if (!confirm('Are you sure you want to remove this payout method?')) return;
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await supabase
+        .from('associate_payout_methods')
+        .delete()
+        .eq('id', methodId);
+      await fetchData();
+    } catch (err) {
+      console.error('Failed to delete payout method:', err);
+    }
+  };
 
   useEffect(() => {
     fetchData();
@@ -396,8 +459,190 @@ export default function AssociateProfilePage() {
               </form>
             </CardContent>
           </Card>
+
+          {/* Payout & Banking Configuration Card */}
+          <Card className="border-border/80">
+            <CardHeader className="pb-3 border-b border-border/50 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
+                  <CreditCard className="h-4 w-4 text-primary" />
+                  Payout & Settlement Account (UPI / Bank)
+                </CardTitle>
+                <CardDescription className="text-xs mt-0.5">
+                  Direct deposit destination for verified commission earnings and weekly Friday settlements.
+                </CardDescription>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSelectedPayoutMethod(null);
+                  setIsPayoutModalOpen(true);
+                }}
+                className="gap-1.5 text-xs h-8"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Account
+              </Button>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-3">
+              {payoutMethods.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border/80 p-6 text-center bg-muted/10 space-y-3">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Banknote className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-semibold text-foreground">No Payout Method Linked Yet</h4>
+                    <p className="text-[11px] text-muted-foreground mt-1 max-w-sm mx-auto">
+                      Link your Indian Bank Account (NEFT/RTGS) or UPI ID to receive automatic weekly commission settlements every Friday.
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setSelectedPayoutMethod(null);
+                      setIsPayoutModalOpen(true);
+                    }}
+                    className="gap-1.5 text-xs"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Set Up UPI or Bank Account
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {payoutMethods.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`relative rounded-xl border p-4 transition-all ${
+                        m.is_primary
+                          ? 'border-primary/50 bg-primary/5 shadow-xs'
+                          : 'border-border/70 bg-card hover:border-border'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                              m.method_type === 'upi'
+                                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+                                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            }`}
+                          >
+                            {m.method_type === 'upi' ? (
+                              <QrCode className="h-5 w-5" />
+                            ) : (
+                              <CreditCard className="h-5 w-5" />
+                            )}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-xs text-foreground">
+                                {m.method_type === 'upi'
+                                  ? 'UPI Direct Settlement'
+                                  : m.bank_name || 'Bank Account'}
+                              </span>
+                              {m.is_primary && (
+                                <Badge variant="success" className="text-[10px] py-0 px-2">
+                                  Primary Account
+                                </Badge>
+                              )}
+                            </div>
+
+                            {m.method_type === 'upi' ? (
+                              <div className="mt-1 flex items-center gap-2">
+                                <span className="font-mono text-xs font-semibold text-foreground">
+                                  {m.upi_id}
+                                </span>
+                                <button
+                                  onClick={() => handleCopy(m.upi_id || '', `upi-${m.id}`)}
+                                  className="text-muted-foreground hover:text-foreground p-0.5"
+                                  title="Copy UPI ID"
+                                >
+                                  {copiedId === `upi-${m.id}` ? (
+                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="mt-1 space-y-0.5 text-xs">
+                                <div className="font-mono text-foreground font-semibold">
+                                  {m.masked_account_number || (m.account_number ? `•••• •••• ${m.account_number.slice(-4)}` : '••••')}
+                                </div>
+                                <div className="text-[11px] text-muted-foreground flex items-center gap-2">
+                                  <span>IFSC: <strong className="font-mono text-foreground">{m.ifsc_code}</strong></span>
+                                  <button
+                                    onClick={() => handleCopy(m.ifsc_code || '', `ifsc-${m.id}`)}
+                                    className="text-muted-foreground hover:text-foreground p-0.5"
+                                    title="Copy IFSC"
+                                  >
+                                    {copiedId === `ifsc-${m.id}` ? (
+                                      <Check className="h-3 w-3 text-emerald-600" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            <div className="text-[11px] text-muted-foreground mt-1">
+                              Beneficiary: <span className="text-foreground font-medium">{m.account_holder_name}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {!m.is_primary && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleSetPrimary(m.id)}
+                              className="text-[11px] h-7 px-2 text-muted-foreground hover:text-foreground"
+                            >
+                              Make Primary
+                            </Button>
+                          )}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedPayoutMethod(m);
+                              setIsPayoutModalOpen(true);
+                            }}
+                            className="text-[11px] h-7 px-2"
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteMethod(m.id)}
+                            className="text-[11px] h-7 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
+
+      {/* Payout Method Modal */}
+      <PayoutMethodModal
+        method={selectedPayoutMethod}
+        isOpen={isPayoutModalOpen}
+        onClose={() => setIsPayoutModalOpen(false)}
+        onSaved={fetchData}
+      />
 
       {/* Identity Correction Request Modal */}
       {isRequestModalOpen && (
