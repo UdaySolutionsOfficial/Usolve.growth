@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, CheckCircle2, AlertCircle, Banknote, ShieldCheck, Loader2 } from 'lucide-react';
+import { X, CheckCircle2, AlertCircle, Banknote, ShieldCheck, Loader2, Copy, Check, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -26,11 +26,20 @@ export function CompletePayoutModal({
   const supabase = getSupabaseBrowserClient();
 
   const [txReference, setTxReference] = useState('');
+  const [proofAttachmentUrl, setProofAttachmentUrl] = useState('');
   const [adminNotes, setAdminNotes] = useState('');
+  const [showFullAccount, setShowFullAccount] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   if (!isOpen || !request) return null;
+
+  const handleCopy = (text: string, key: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +51,8 @@ export function CompletePayoutModal({
       return;
     }
 
-    setIsSubmitting(true);    if (!supabase) return;
+    setIsSubmitting(true);
+    if (!supabase) return;
     try {
       const { data, error } = await supabase.rpc('complete_payout_request_transaction', {
         p_request_id: request.id,
@@ -53,6 +63,14 @@ export function CompletePayoutModal({
 
       if (error) throw error;
       if (!data.success) throw new Error(data.error || 'Failed to complete payout.');
+
+      // Also persist proof_attachment_url if provided
+      if (proofAttachmentUrl.trim()) {
+        await supabase
+          .from('payout_requests')
+          .update({ proof_attachment_url: proofAttachmentUrl.trim() })
+          .eq('id', request.id);
+      }
 
       setFeedback({
         type: 'success',
@@ -121,17 +139,85 @@ export function CompletePayoutModal({
             </div>
 
             {request.payout_method && (
-              <div className="border-t border-border/60 pt-2 flex flex-col gap-1">
-                <span className="text-muted-foreground">Destination Account:</span>
-                <div className="font-mono text-[11px] font-semibold text-foreground">
-                  {request.payout_method.method_type === 'upi' ? (
-                    <>UPI ID: {request.payout_method.upi_id}</>
-                  ) : (
-                    <>
-                      {request.payout_method.bank_name || 'Bank'} — {request.payout_method.masked_account_number || '•••• ••••'} ({request.payout_method.ifsc_code})
-                    </>
-                  )}
-                </div>
+              <div className="border-t border-border/60 pt-2 space-y-2">
+                <span className="text-muted-foreground font-semibold">Destination Account:</span>
+
+                {request.payout_method.method_type === 'upi' || request.payout_method.upi_id ? (
+                  <div className="rounded-lg bg-background p-2 border border-border flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] text-muted-foreground font-semibold">UPI ID:</span>
+                      <div className="font-mono text-xs font-bold text-foreground">{request.payout_method.upi_id}</div>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-6 text-[10px] gap-1"
+                      onClick={() => handleCopy(request.payout_method?.upi_id || '', 'upi')}
+                    >
+                      {copiedKey === 'upi' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                      <span>{copiedKey === 'upi' ? 'Copied' : 'Copy'}</span>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="rounded-lg bg-background p-2 border border-border space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] text-muted-foreground font-semibold">Bank:</span>
+                      <span className="text-xs font-semibold text-foreground">{request.payout_method.bank_name || 'Bank'}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-muted-foreground font-semibold">Account No:</span>
+                        <div className="font-mono text-xs font-bold text-foreground">
+                          {showFullAccount
+                            ? (request.payout_method.account_number || request.payout_method.masked_account_number)
+                            : (request.payout_method.masked_account_number || '•••• •••• ••••')}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6 text-muted-foreground"
+                          onClick={() => setShowFullAccount(!showFullAccount)}
+                        >
+                          {showFullAccount ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-6 text-[10px] gap-1"
+                          onClick={() => handleCopy(request.payout_method?.account_number || request.payout_method?.masked_account_number || '', 'acc')}
+                        >
+                          {copiedKey === 'acc' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                          <span>{copiedKey === 'acc' ? 'Copied' : 'Copy'}</span>
+                        </Button>
+                      </div>
+                    </div>
+
+                    {request.payout_method.ifsc_code && (
+                      <div className="flex items-center justify-between pt-1 border-t border-border/40">
+                        <div>
+                          <span className="text-[10px] text-muted-foreground font-semibold">IFSC:</span>
+                          <div className="font-mono text-xs font-bold text-foreground">{request.payout_method.ifsc_code}</div>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-6 text-[10px] gap-1"
+                          onClick={() => handleCopy(request.payout_method?.ifsc_code || '', 'ifsc')}
+                        >
+                          {copiedKey === 'ifsc' ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                          <span>{copiedKey === 'ifsc' ? 'Copied' : 'Copy'}</span>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -156,6 +242,19 @@ export function CompletePayoutModal({
             <p className="mt-1 text-[11px] text-muted-foreground">
               Execute the bank transfer or UPI payment manually, then record the real bank reference here.
             </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-foreground mb-1">
+              Payment Receipt Proof / Screenshot URL (Optional / Recommended)
+            </label>
+            <Input
+              type="url"
+              placeholder="https://drive.google.com/... or image link"
+              value={proofAttachmentUrl}
+              onChange={(e) => setProofAttachmentUrl(e.target.value)}
+              className="text-xs"
+            />
           </div>
 
           <div>

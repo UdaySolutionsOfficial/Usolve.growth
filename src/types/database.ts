@@ -1014,7 +1014,7 @@ export type Database = {
           recipient_id: string;
           title: string;
           message: string;
-          type: 'referral_status' | 'meeting_scheduled' | 'client_approved' | 'system' | 'profile_update';
+          type: AppNotification['type'];
         };
         Update: Partial<AppNotification>;
         Relationships: [];

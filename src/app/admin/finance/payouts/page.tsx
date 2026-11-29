@@ -29,6 +29,7 @@ import { Badge } from '@/components/ui/badge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { CompletePayoutModal } from '@/features/finance/components/complete-payout-modal';
 import { CreatePayoutBatchModal } from '@/features/finance/components/create-payout-batch-modal';
+import { SettleBatchItemModal } from '@/features/finance/components/settle-batch-item-modal';
 import type {
   PayoutRequest,
   PayoutBatch,
@@ -51,7 +52,9 @@ export default function AdminPayoutsPage() {
 
   // Modals
   const [selectedRequest, setSelectedRequest] = useState<(PayoutRequest & { associate?: TeamMember; payout_method?: AssociatePayoutMethod }) | null>(null);
+  const [selectedBatchItem, setSelectedBatchItem] = useState<(PayoutBatchItem & { associate?: TeamMember; payout_method?: AssociatePayoutMethod }) | null>(null);
   const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
+  const [isSettleItemModalOpen, setIsSettleItemModalOpen] = useState(false);
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
 
   // Filters
@@ -171,6 +174,22 @@ export default function AdminPayoutsPage() {
       fetchPayoutsData();
     } catch (err: any) {
       console.error('Failed to complete batch:', err);
+    }
+  };
+
+  // Cancel / Discard a draft batch
+  const handleCancelBatch = async (batchId: string) => {
+    if (!supabase) return;
+    if (!confirm('Are you sure you want to discard this draft batch? All reserved associate balances will immediately return to Available for Payout.')) {
+      return;
+    }
+    try {
+      await supabase.from('payout_batch_items').delete().eq('batch_id', batchId);
+      await supabase.from('payout_batches').delete().eq('id', batchId);
+      setSelectedBatch(null);
+      fetchPayoutsData();
+    } catch (err: any) {
+      console.error('Failed to discard batch:', err);
     }
   };
 
@@ -499,19 +518,34 @@ export default function AdminPayoutsPage() {
                     <span className="text-primary font-semibold hover:underline flex items-center gap-1">
                       <Eye className="h-3.5 w-3.5" /> View Beneficiary Items
                     </span>
-                    {b.status !== 'completed' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-7 text-xs"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleCompleteBatch(b.id);
-                        }}
-                      >
-                        Complete Batch
-                      </Button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {b.status === 'draft' && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 text-xs text-destructive hover:bg-destructive/10"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCancelBatch(b.id);
+                          }}
+                        >
+                          Discard Batch
+                        </Button>
+                      )}
+                      {b.status !== 'completed' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCompleteBatch(b.id);
+                          }}
+                        >
+                          Complete Batch
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -575,21 +609,38 @@ export default function AdminPayoutsPage() {
                             </Badge>
                           </td>
                           <td className="py-2.5 px-3 font-mono text-[11px]">
-                            {item.transaction_reference || '—'}
+                            <div className="flex items-center gap-1.5">
+                              <span>{item.transaction_reference || '—'}</span>
+                              {item.proof_attachment_url && (
+                                <a
+                                  href={item.proof_attachment_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-0.5 text-[10px] text-primary hover:underline font-sans font-semibold bg-primary/10 px-1.5 py-0.5 rounded"
+                                  title="View payment receipt"
+                                >
+                                  Receipt <ExternalLink className="h-2.5 w-2.5" />
+                                </a>
+                              )}
+                            </div>
                           </td>
                           <td className="py-2.5 px-3 text-right">
-                            {item.status !== 'paid' && (
+                            {item.status !== 'paid' ? (
                               <Button
                                 size="sm"
-                                variant="outline"
-                                className="h-6 text-[11px]"
+                                className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1 shadow-sm"
                                 onClick={() => {
-                                  const utr = prompt('Enter Bank UTR / Transfer Reference:');
-                                  if (utr) handleMarkBatchItemPaid(item.id, utr);
+                                  setSelectedBatchItem(item);
+                                  setIsSettleItemModalOpen(true);
                                 }}
                               >
-                                Record UTR
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Settle & Record UTR
                               </Button>
+                            ) : (
+                              <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                                Settled
+                              </Badge>
                             )}
                           </td>
                         </tr>
@@ -632,7 +683,20 @@ export default function AdminPayoutsPage() {
                       {r.currency === 'INR' ? '₹' : '$'}{Number(r.requested_amount).toLocaleString()}
                     </td>
                     <td className="py-3.5 px-4 font-mono font-semibold text-primary">
-                      {r.transaction_reference || 'N/A'}
+                      <div className="flex items-center gap-1.5">
+                        <span>{r.transaction_reference || 'N/A'}</span>
+                        {r.proof_attachment_url && (
+                          <a
+                            href={r.proof_attachment_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-0.5 text-[10px] text-primary hover:underline font-sans font-semibold bg-primary/10 px-1.5 py-0.5 rounded"
+                            title="View payment receipt proof"
+                          >
+                            Receipt <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 font-mono text-muted-foreground">
                       {r.paid_at ? new Date(r.paid_at).toLocaleDateString() : '—'}
@@ -650,7 +714,7 @@ export default function AdminPayoutsPage() {
         </Card>
       )}
 
-      {/* Complete Payout Modal */}
+      {/* Complete Emergency Payout Modal */}
       <CompletePayoutModal
         request={selectedRequest}
         isOpen={isCompleteModalOpen}
@@ -659,6 +723,23 @@ export default function AdminPayoutsPage() {
           setSelectedRequest(null);
         }}
         onCompleted={fetchPayoutsData}
+      />
+
+      {/* Settle Batch Item Modal */}
+      <SettleBatchItemModal
+        item={selectedBatchItem}
+        batch={selectedBatch}
+        isOpen={isSettleItemModalOpen}
+        onClose={() => {
+          setIsSettleItemModalOpen(false);
+          setSelectedBatchItem(null);
+        }}
+        onCompleted={() => {
+          if (selectedBatch) {
+            handleSelectBatch(selectedBatch);
+          }
+          fetchPayoutsData();
+        }}
       />
 
       {/* Create Batch Modal */}

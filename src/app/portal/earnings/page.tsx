@@ -25,6 +25,7 @@ import {
   EyeOff,
   Copy,
   Check,
+  ExternalLink,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -69,6 +70,7 @@ export default function EarningsPage() {
   const [entitlements, setEntitlements] = useState<Array<CommissionEntitlement & { client?: Client }>>([]);
   const [ledgerEntries, setLedgerEntries] = useState<CommissionLedgerEntry[]>([]);
   const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
+  const [batchItems, setBatchItems] = useState<any[]>([]);
   const [payoutMethods, setPayoutMethods] = useState<AssociatePayoutMethod[]>([]);
 
   // Modals
@@ -148,6 +150,14 @@ export default function EarningsPage() {
         .eq('currency', currency)
         .order('created_at', { ascending: false });
 
+      // 4b. Fetch weekly batch payout items
+      const { data: batchData } = await supabase
+        .from('payout_batch_items')
+        .select('*, payout_batches(batch_number, title)')
+        .eq('associate_id', user.id)
+        .eq('currency', currency)
+        .order('created_at', { ascending: false });
+
       // 5. Fetch payout methods
       const { data: methodData } = await supabase
         .from('associate_payout_methods')
@@ -158,6 +168,7 @@ export default function EarningsPage() {
       setEntitlements(enrichedEntitlements);
       setLedgerEntries(ledData || []);
       setPayoutRequests(reqData || []);
+      setBatchItems(batchData || []);
       setPayoutMethods(methodData || []);
     } catch (err) {
       console.error('Error loading associate earnings:', err);
@@ -406,7 +417,7 @@ export default function EarningsPage() {
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
             }`}
           >
-            Payout History ({payoutRequests.length})
+            Payout History ({payoutRequests.length + batchItems.length})
           </button>
           <button
             onClick={() => setActiveTab('methods')}
@@ -592,90 +603,136 @@ export default function EarningsPage() {
         )}
 
         {/* Tab 3: Payout Requests */}
-        {activeTab === 'payouts' && (
-          <Card className="border-border/80 overflow-hidden">
-            <CardHeader className="py-3 px-4 bg-muted/20 border-b border-border/60">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Payout History & Bank Reference Receipts
-                </CardTitle>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsEmergencyModalOpen(true)}
-                  disabled={summary.available_balance <= 0}
-                  className="gap-1 text-xs h-7"
-                >
-                  <Plus className="h-3 w-3" />
-                  Request Mid-Cycle
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="border-b border-border/80 bg-muted/40 text-muted-foreground">
-                      <th className="py-3 px-4 text-left font-medium">Request #</th>
-                      <th className="py-3 px-4 text-left font-medium">Date</th>
-                      <th className="py-3 px-4 text-left font-medium">Reason</th>
-                      <th className="py-3 px-4 text-left font-medium">Status</th>
-                      <th className="py-3 px-4 text-left font-medium">Bank UTR / Ref</th>
-                      <th className="py-3 px-4 text-right font-medium">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60">
-                    {payoutRequests.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="py-12 text-center text-muted-foreground">
-                          <Banknote className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                          <p className="font-medium text-foreground">No payout requests submitted</p>
-                          <p className="text-[11px] mt-0.5">
-                            Standard commission balances are settled automatically every week, or you can request emergency withdrawals whenever needed.
-                          </p>
-                        </td>
+        {activeTab === 'payouts' && (() => {
+          const unifiedPayouts = [
+            ...(payoutRequests || []).map((r) => ({
+              id: r.id,
+              number: r.request_number,
+              date: r.paid_at || r.created_at,
+              type_badge: 'Emergency Payout',
+              reason: r.reason,
+              status: r.status,
+              utr: r.transaction_reference,
+              proof_url: r.proof_attachment_url,
+              amount: r.requested_amount,
+            })),
+            ...(batchItems || []).map((b) => ({
+              id: b.id,
+              number: b.payout_batches?.batch_number || 'WEEKLY-SETTLEMENT',
+              date: b.paid_at || b.created_at,
+              type_badge: 'Weekly Batch',
+              reason: b.notes || (b.payout_batches?.title || 'Weekly Friday Partner Settlement Cycle'),
+              status: b.status,
+              utr: b.transaction_reference,
+              proof_url: b.proof_attachment_url,
+              amount: b.payable_amount,
+            })),
+          ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+          return (
+            <Card className="border-border/80 overflow-hidden">
+              <CardHeader className="py-3 px-4 bg-muted/20 border-b border-border/60">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Payout History & Bank Reference Receipts
+                  </CardTitle>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setIsEmergencyModalOpen(true)}
+                    disabled={summary.available_balance <= 0}
+                    className="gap-1 text-xs h-7"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Request Mid-Cycle
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-border/80 bg-muted/40 text-muted-foreground">
+                        <th className="py-3 px-4 text-left font-medium">Reference #</th>
+                        <th className="py-3 px-4 text-left font-medium">Type</th>
+                        <th className="py-3 px-4 text-left font-medium">Date</th>
+                        <th className="py-3 px-4 text-left font-medium">Description / Reason</th>
+                        <th className="py-3 px-4 text-left font-medium">Status</th>
+                        <th className="py-3 px-4 text-left font-medium">Bank UTR / Ref</th>
+                        <th className="py-3 px-4 text-right font-medium">Amount</th>
                       </tr>
-                    ) : (
-                      payoutRequests.map(req => (
-                        <tr key={req.id} className="hover:bg-muted/30 transition-colors">
-                          <td className="py-3 px-4 font-mono font-medium text-foreground">
-                            {req.request_number}
-                          </td>
-                          <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">
-                            {new Date(req.created_at).toLocaleDateString()}
-                          </td>
-                          <td className="py-3 px-4 text-foreground max-w-xs truncate">
-                            {req.reason}
-                          </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <Badge
-                              variant={
-                                req.status === 'paid'
-                                  ? 'default'
-                                  : req.status === 'rejected'
-                                  ? 'destructive'
-                                  : 'outline'
-                              }
-                              className="text-[10px] capitalize"
-                            >
-                              {req.status}
-                            </Badge>
-                          </td>
-                          <td className="py-3 px-4 font-mono text-muted-foreground">
-                            {req.transaction_reference || '—'}
-                          </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-foreground">
-                            {symbol}{Number(req.requested_amount).toLocaleString()}
+                    </thead>
+                    <tbody className="divide-y divide-border/60">
+                      {unifiedPayouts.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-12 text-center text-muted-foreground">
+                            <Banknote className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                            <p className="font-medium text-foreground">No payout records found</p>
+                            <p className="text-[11px] mt-0.5">
+                              Standard commission balances are settled automatically every week, or you can request emergency withdrawals whenever needed.
+                            </p>
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+                      ) : (
+                        unifiedPayouts.map((item) => (
+                          <tr key={item.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="py-3 px-4 font-mono font-medium text-foreground">
+                              {item.number}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <Badge variant="outline" className="text-[10px] font-mono">
+                                {item.type_badge}
+                              </Badge>
+                            </td>
+                            <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">
+                              {new Date(item.date).toLocaleDateString()}
+                            </td>
+                            <td className="py-3 px-4 text-foreground max-w-xs truncate" title={item.reason}>
+                              {item.reason}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <Badge
+                                variant={
+                                  item.status === 'paid'
+                                    ? 'default'
+                                    : item.status === 'rejected' || item.status === 'failed'
+                                    ? 'destructive'
+                                    : 'outline'
+                                }
+                                className={`text-[10px] capitalize ${item.status === 'paid' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : ''}`}
+                              >
+                                {item.status}
+                              </Badge>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-muted-foreground whitespace-nowrap">
+                              <div className="flex items-center gap-1.5">
+                                <span>{item.utr || '—'}</span>
+                                {item.proof_url && (
+                                  <a
+                                    href={item.proof_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-0.5 text-[10px] text-primary hover:underline font-sans font-semibold bg-primary/10 px-1.5 py-0.5 rounded"
+                                    title="View transfer receipt proof"
+                                  >
+                                    Proof <ExternalLink className="h-2.5 w-2.5" />
+                                  </a>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-bold text-foreground">
+                              {symbol}{Number(item.amount).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })()}
 
         {/* Tab 4: Payout Methods */}
         {activeTab === 'methods' && (
