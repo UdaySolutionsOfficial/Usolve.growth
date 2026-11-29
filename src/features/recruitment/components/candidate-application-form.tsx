@@ -150,6 +150,21 @@ export function CandidateApplicationForm({
           throw new Error(insertError.message);
         }
 
+        // Trigger transactional acknowledgment email
+        try {
+          fetch('/api/email/application-received', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              candidateName: fullName.trim(),
+              candidateEmail: email.trim(),
+              applicationNumber: appNum,
+            }),
+          });
+        } catch (emailErr) {
+          console.warn('Application confirmation email dispatch skipped:', emailErr);
+        }
+
         setSubmittedAppNumber(appNum);
         if (onSuccess) onSuccess(appNum);
       } else {

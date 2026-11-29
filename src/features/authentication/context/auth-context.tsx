@@ -16,7 +16,7 @@ interface AuthContextType {
   isGrowthAssociate: boolean;
   isConfigured: boolean;
   accountStatus: string | null;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: Error | null; user?: User; roles?: Role[] }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchUserData = useCallback(async (currentUser: User) => {
     const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+    if (!supabase) return { profile: null, roles: [] };
 
     try {
       // 1. Fetch user profile
@@ -42,8 +42,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .eq('id', currentUser.id)
         .maybeSingle();
 
+      let currentProfile: Profile | null = null;
       if (!profileError && profileData) {
-        setProfile(profileData as Profile);
+        currentProfile = profileData as Profile;
+        setProfile(currentProfile);
       }
 
       // 2. Fetch assigned roles
@@ -52,14 +54,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .select('role_id, roles (*)')
         .eq('user_id', currentUser.id);
 
+      let mappedRoles: Role[] = [];
       if (!rolesError && userRolesData) {
-        const mappedRoles = userRolesData
+        mappedRoles = userRolesData
           .map((ur: any) => ur.roles)
           .filter(Boolean) as Role[];
         setRoles(mappedRoles);
       }
+
+      return { profile: currentProfile, roles: mappedRoles };
     } catch (err) {
       console.error('Failed to load user credentials/profile:', err);
+      return { profile: null, roles: [] };
     }
   }, []);
 
@@ -119,7 +125,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchUserData]);
 
-  const signIn = async (email: string, password: string): Promise<{ error: Error | null }> => {
+  const signIn = async (
+    email: string,
+    password: string
+  ): Promise<{ error: Error | null; user?: User; roles?: Role[] }> => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
       return {
@@ -140,13 +149,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error };
     }
 
+    let loadedRoles: Role[] = [];
     if (data.user) {
       setUser(data.user);
-      await fetchUserData(data.user);
+      const res = await fetchUserData(data.user);
+      loadedRoles = res.roles;
     }
 
     setIsLoading(false);
-    return { error: null };
+    return { error: null, user: data.user, roles: loadedRoles };
   };
 
   const signOut = async () => {

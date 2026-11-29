@@ -70,6 +70,19 @@ export function AssociateDetailDrawer({
     setIsUpdating(true);
     setActionFeedback(null);
     try {
+      const emailRes = await fetch('/api/email/onboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          candidateName: member.full_name,
+          candidateEmail: member.email,
+          employeeId: member.employee_id,
+          teamMemberId: member.id,
+        }),
+      });
+
+      const emailData = await emailRes.json();
+
       const supabase = getSupabaseBrowserClient();
       if (supabase) {
         await supabase.from('email_delivery_logs').insert({
@@ -82,9 +95,17 @@ export function AssociateDetailDrawer({
           },
         });
       }
-      setActionFeedback(`Onboarding invitation resent to ${member.email}.`);
+
+      if (emailData?.invitationLink) {
+        setActionFeedback(
+          `Onboarding invitation sent to ${member.email}. Setup Link: ${emailData.invitationLink}`
+        );
+      } else {
+        setActionFeedback(`Onboarding invitation resent to ${member.email}.`);
+      }
     } catch (err: any) {
       console.error('Failed to resend invitation:', err);
+      setActionFeedback(`Failed to resend email: ${err.message || 'Network error'}`);
     } finally {
       setIsUpdating(false);
     }

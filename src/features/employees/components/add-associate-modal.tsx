@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { UserPlus, X, Loader2, Send, Shield, KeyRound, Sparkles } from 'lucide-react';
+import { UserPlus, X, Loader2, Send, Shield, KeyRound, Sparkles, CheckCircle2, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -42,6 +42,10 @@ export function AddAssociateModal({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [createdInviteLink, setCreatedInviteLink] = useState<string | null>(null);
+  const [createdEmployeeId, setCreatedEmployeeId] = useState<string | null>(null);
+  const [isCopied, setIsCopied] = useState(false);
+  const [emailDispatched, setEmailDispatched] = useState(false);
 
   useEffect(() => {
     // Load active roles from database
@@ -140,7 +144,31 @@ export function AddAssociateModal({
           });
         }
 
-        // 4. Record email dispatch audit in email_delivery_logs
+        // 4. Trigger official onboarding email & generate single-use invite link
+        let inviteUrl = '';
+        try {
+          const emailRes = await fetch('/api/email/onboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              candidateName: fullName.trim(),
+              candidateEmail: email.trim().toLowerCase(),
+              employeeId: newMember?.employee_id,
+              teamMemberId: newMember?.id,
+            }),
+          });
+          const emailData = await emailRes.json();
+          if (emailData?.invitationLink) {
+            inviteUrl = emailData.invitationLink;
+            setCreatedInviteLink(inviteUrl);
+            setCreatedEmployeeId(newMember?.employee_id || null);
+            setEmailDispatched(Boolean(emailData.emailSent));
+          }
+        } catch (emailErr) {
+          console.warn('Onboarding email dispatch failed:', emailErr);
+        }
+
+        // 5. Record email dispatch audit in email_delivery_logs
         await supabase.from('email_delivery_logs').insert({
           recipient_email: email.trim().toLowerCase(),
           email_type: 'associate_onboarding_invitation',
@@ -151,10 +179,12 @@ export function AddAssociateModal({
             role_id: roleId,
           },
         });
-      }
 
-      onAssociateAdded();
-      onClose();
+        onAssociateAdded();
+        if (!inviteUrl) {
+          onClose();
+        }
+      }
     } catch (err: any) {
       console.error('Failed to create associate account:', err);
       setErrorMessage(err.message || 'Failed to create associate record.');
@@ -162,6 +192,67 @@ export function AddAssociateModal({
       setIsSubmitting(false);
     }
   };
+
+  const handleCopyLink = () => {
+    if (createdInviteLink) {
+      navigator.clipboard.writeText(createdInviteLink);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2500);
+    }
+  };
+
+  if (createdInviteLink) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in-50">
+        <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-elevated text-center space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="h-8 w-8" />
+          </div>
+
+          <div className="space-y-1">
+            <h3 className="text-xl font-bold text-foreground">Associate Onboarding Dispatched!</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">{fullName}</strong> has been registered with Employee ID:{' '}
+              <span className="font-mono font-semibold text-primary">{createdEmployeeId}</span>.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-border/80 bg-muted/30 p-4 text-left space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-foreground">Single-Use Password Setup Link</span>
+              <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                {emailDispatched ? 'Email Sent via Resend' : 'Link Ready for Testing'}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Input
+                readOnly
+                value={createdInviteLink}
+                className="font-mono text-xs bg-background select-all"
+              />
+              <Button size="sm" variant="secondary" onClick={handleCopyLink} className="gap-1.5 shrink-0 text-xs">
+                {isCopied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                {isCopied ? 'Copied' : 'Copy'}
+              </Button>
+            </div>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Open this link in an Incognito / Private window to set the associate&apos;s password and verify the portal activation.
+            </p>
+          </div>
+
+          <Button
+            className="w-full"
+            onClick={() => {
+              setCreatedInviteLink(null);
+              onClose();
+            }}
+          >
+            Done & Return to Team Roster
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in-50">

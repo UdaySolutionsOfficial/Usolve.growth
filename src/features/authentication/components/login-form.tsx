@@ -33,7 +33,7 @@ export function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      const { error } = await signIn(email, password);
+      const { error, roles: freshRoles } = await signIn(email, password);
       if (error) {
         if (error.message.includes('Invalid login credentials')) {
           setErrorMessage('Invalid email or password. Please verify your credentials.');
@@ -50,8 +50,9 @@ export function LoginForm() {
         return;
       }
 
-      // Default role-aware route navigation
-      const hasSuperAdmin = roles.some((r) => r.slug === ROLES.SUPER_ADMIN);
+      // Default role-aware route navigation with freshly fetched roles
+      const userRoles = freshRoles && freshRoles.length > 0 ? freshRoles : roles;
+      const hasSuperAdmin = userRoles.some((r) => r.slug === ROLES.SUPER_ADMIN);
       if (hasSuperAdmin) {
         router.push(ROLE_HOME_ROUTES[ROLES.SUPER_ADMIN]);
       } else {

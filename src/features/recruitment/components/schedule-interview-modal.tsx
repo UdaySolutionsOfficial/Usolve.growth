@@ -80,7 +80,30 @@ export function ScheduleInterviewModal({
           notes: `Interview booked for ${scheduledDateTime.toLocaleDateString()} at ${time} (${timezone}) via ${meetingMode}.`,
         });
 
-        // 4. Log email trigger
+        // 4. Dispatch transactional interview invitation email
+        try {
+          await fetch('/api/email/interview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              candidateName: application.full_name,
+              candidateEmail: application.email,
+              applicationNumber: application.application_number,
+              scheduledAt: scheduledDateTime.toLocaleString('en-IN', {
+                dateStyle: 'full',
+                timeStyle: 'short',
+              }),
+              meetingMode,
+              meetingUrl: meetingUrl || 'https://meet.google.com/usolve-partner-session',
+              timezone,
+              instructions,
+            }),
+          });
+        } catch (emailErr) {
+          console.warn('Interview email dispatch failed:', emailErr);
+        }
+
+        // 5. Log email audit
         await supabase.from('email_delivery_logs').insert({
           recipient_email: application.email,
           email_type: 'interview_invitation',
