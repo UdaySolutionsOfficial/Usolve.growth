@@ -46,6 +46,7 @@ export function AddAssociateModal({
   const [createdEmployeeId, setCreatedEmployeeId] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
   const [emailDispatched, setEmailDispatched] = useState(false);
+  const [resendNotice, setResendNotice] = useState<string | null>(null);
 
   useEffect(() => {
     // Load active roles from database
@@ -163,6 +164,9 @@ export function AddAssociateModal({
             setCreatedInviteLink(inviteUrl);
             setCreatedEmployeeId(newMember?.employee_id || null);
             setEmailDispatched(Boolean(emailData.emailSent));
+            if (emailData?.error) {
+              setResendNotice(emailData.error);
+            }
           }
         } catch (emailErr) {
           console.warn('Onboarding email dispatch failed:', emailErr);
@@ -238,6 +242,14 @@ export function AddAssociateModal({
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               Open this link in an Incognito / Private window to set the associate&apos;s password and verify the portal activation.
             </p>
+            {resendNotice && resendNotice.includes('testing emails to your own email address') && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300 space-y-1">
+                <p className="font-semibold text-[11px]">Resend Testing Domain Notice:</p>
+                <p className="text-[10px] leading-relaxed">
+                  Before verifying a custom domain, Resend delivers emails exclusively to your account owner address (<strong>udaysolutions.us@gmail.com</strong>). For other emails, copy and use the onboarding link above.
+                </p>
+              </div>
+            )}
           </div>
 
           <Button

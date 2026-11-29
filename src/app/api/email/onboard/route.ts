@@ -80,6 +80,7 @@ export async function POST(req: Request) {
       emailSent: result.success && !result.simulated,
       simulated: result.simulated,
       messageId: result.messageId,
+      error: result.error,
       invitationLink,
     });
   } catch (err: any) {
