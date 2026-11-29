@@ -21,6 +21,10 @@ import {
   DollarSign,
   Layers,
   Award,
+  Eye,
+  EyeOff,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -71,6 +75,18 @@ export default function EarningsPage() {
   const [isPayoutMethodModalOpen, setIsPayoutMethodModalOpen] = useState(false);
   const [selectedPayoutMethod, setSelectedPayoutMethod] = useState<AssociatePayoutMethod | null>(null);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [visibleAccountIds, setVisibleAccountIds] = useState<Record<string, boolean>>({});
+
+  const toggleAccountVisibility = (id: string) => {
+    setVisibleAccountIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   // Active tab
   const [activeTab, setActiveTab] = useState<'ledger' | 'entitlements' | 'payouts' | 'methods'>('ledger');
@@ -736,19 +752,79 @@ export default function EarningsPage() {
                     </CardHeader>
                     <CardContent className="space-y-3 pt-2 text-xs">
                       {m.method_type === 'upi' ? (
-                        <div>
-                          <span className="text-muted-foreground">VPA: </span>
-                          <span className="font-mono font-medium text-foreground">{m.upi_id}</span>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 font-mono">
+                            <span className="text-muted-foreground">VPA: </span>
+                            <span className="font-semibold text-foreground">{m.upi_id}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(m.upi_id || '', `upi-${m.id}`)}
+                            className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                            title="Copy UPI ID"
+                          >
+                            {copiedId === `upi-${m.id}` ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
                         </div>
                       ) : (
-                        <div className="space-y-1">
-                          <div>
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
                             <span className="text-muted-foreground">Account: </span>
-                            <span className="font-mono font-medium text-foreground">{m.masked_account_number || '•••• Linked'}</span>
+                            <div className="flex items-center gap-1.5 font-mono font-medium text-foreground">
+                              <span>
+                                {visibleAccountIds[m.id] && m.account_number
+                                  ? m.account_number
+                                  : m.masked_account_number || (m.account_number ? `•••• •••• ${m.account_number.slice(-4)}` : '••••')}
+                              </span>
+                              {m.account_number && (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAccountVisibility(m.id)}
+                                  className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                                  title={visibleAccountIds[m.id] ? 'Hide Account Number' : 'View Account Number'}
+                                >
+                                  {visibleAccountIds[m.id] ? (
+                                    <EyeOff className="h-3.5 w-3.5 text-primary" />
+                                  ) : (
+                                    <Eye className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(m.account_number || m.masked_account_number || '', `acc-${m.id}`)}
+                                className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                                title="Copy Account Number"
+                              >
+                                {copiedId === `acc-${m.id}` ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
+                              </button>
+                            </div>
                           </div>
-                          <div>
+                          <div className="flex items-center justify-between">
                             <span className="text-muted-foreground">IFSC: </span>
-                            <span className="font-mono text-muted-foreground">{m.ifsc_code}</span>
+                            <div className="flex items-center gap-1 font-mono text-muted-foreground">
+                              <span>{m.ifsc_code}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(m.ifsc_code || '', `ifsc-${m.id}`)}
+                                className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                                title="Copy IFSC"
+                              >
+                                {copiedId === `ifsc-${m.id}` ? (
+                                  <Check className="h-3 w-3 text-emerald-600" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                              </button>
+                            </div>
                           </div>
                         </div>
                       )}

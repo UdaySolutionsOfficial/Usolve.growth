@@ -22,6 +22,8 @@ import {
   Copy,
   Check,
   ExternalLink,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +51,11 @@ export function AssociateDetailDrawer({
   const [payoutMethods, setPayoutMethods] = useState<AssociatePayoutMethod[]>([]);
   const [isLoadingPayout, setIsLoadingPayout] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [visibleAccountIds, setVisibleAccountIds] = useState<Record<string, boolean>>({});
+
+  const toggleAccountVisibility = (id: string) => {
+    setVisibleAccountIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   useEffect(() => {
     if (!isOpen || !member) return;
@@ -352,9 +359,39 @@ export function AssociateDetailDrawer({
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-muted-foreground text-[11px]">Account No:</span>
-                          <span className="font-mono font-bold text-foreground">
-                            {pm.masked_account_number || (pm.account_number ? `•••• •••• ${pm.account_number.slice(-4)}` : '••••')}
-                          </span>
+                          <div className="flex items-center gap-1.5 font-mono font-bold text-foreground">
+                            <span>
+                              {visibleAccountIds[pm.id] && pm.account_number
+                                ? pm.account_number
+                                : pm.masked_account_number || (pm.account_number ? `•••• •••• ${pm.account_number.slice(-4)}` : '••••')}
+                            </span>
+                            {pm.account_number && (
+                              <button
+                                type="button"
+                                onClick={() => toggleAccountVisibility(pm.id)}
+                                className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                                title={visibleAccountIds[pm.id] ? 'Hide Account Number' : 'View Full Account Number'}
+                              >
+                                {visibleAccountIds[pm.id] ? (
+                                  <EyeOff className="h-3.5 w-3.5 text-primary" />
+                                ) : (
+                                  <Eye className="h-3.5 w-3.5" />
+                                )}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleCopyField(pm.account_number || pm.masked_account_number || '', `acc-${pm.id}`)}
+                              className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                              title="Copy Full Account Number"
+                            >
+                              {copiedField === `acc-${pm.id}` ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-muted-foreground text-[11px]">IFSC Code:</span>

@@ -24,6 +24,8 @@ import {
   Check,
   Banknote,
   QrCode,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -63,6 +65,11 @@ export default function AssociateProfilePage() {
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
   const [selectedPayoutMethod, setSelectedPayoutMethod] = useState<AssociatePayoutMethod | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [visibleAccountIds, setVisibleAccountIds] = useState<Record<string, boolean>>({});
+
+  const toggleAccountVisibility = (id: string) => {
+    setVisibleAccountIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -567,15 +574,46 @@ export default function AssociateProfilePage() {
                                 </button>
                               </div>
                             ) : (
-                              <div className="mt-1 space-y-0.5 text-xs">
-                                <div className="font-mono text-foreground font-semibold">
-                                  {m.masked_account_number || (m.account_number ? `•••• •••• ${m.account_number.slice(-4)}` : '••••')}
+                              <div className="mt-1 space-y-1 text-xs">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-foreground font-semibold">
+                                    {visibleAccountIds[m.id] && m.account_number
+                                      ? m.account_number
+                                      : m.masked_account_number || (m.account_number ? `•••• •••• ${m.account_number.slice(-4)}` : '••••')}
+                                  </span>
+                                  {m.account_number && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleAccountVisibility(m.id)}
+                                      className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                                      title={visibleAccountIds[m.id] ? 'Hide Account Number' : 'View Account Number'}
+                                    >
+                                      {visibleAccountIds[m.id] ? (
+                                        <EyeOff className="h-3.5 w-3.5 text-primary" />
+                                      ) : (
+                                        <Eye className="h-3.5 w-3.5" />
+                                      )}
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy(m.account_number || m.masked_account_number || '', `acc-${m.id}`)}
+                                    className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                                    title="Copy Account Number"
+                                  >
+                                    {copiedId === `acc-${m.id}` ? (
+                                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                    ) : (
+                                      <Copy className="h-3.5 w-3.5" />
+                                    )}
+                                  </button>
                                 </div>
                                 <div className="text-[11px] text-muted-foreground flex items-center gap-2">
                                   <span>IFSC: <strong className="font-mono text-foreground">{m.ifsc_code}</strong></span>
                                   <button
+                                    type="button"
                                     onClick={() => handleCopy(m.ifsc_code || '', `ifsc-${m.id}`)}
-                                    className="text-muted-foreground hover:text-foreground p-0.5"
+                                    className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
                                     title="Copy IFSC"
                                   >
                                     {copiedId === `ifsc-${m.id}` ? (
