@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { LogIn, Loader2, AlertCircle, Shield } from 'lucide-react';
+import { LogIn, Loader2, AlertCircle, Shield, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { ROLES, ROLE_HOME_ROUTES } from '@/lib/constants/roles';
 export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -119,17 +120,32 @@ export function LoginForm() {
                 Password
               </label>
             </div>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••••••"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isSubmitting}
-              className="text-sm"
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="••••••••••••"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isSubmitting}
+                className="text-sm pr-10"
+              />
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-all duration-200 rounded-md hover:bg-muted/60 active:scale-90"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4 animate-in fade-in zoom-in-75 duration-150" />
+                ) : (
+                  <Eye className="h-4 w-4 animate-in fade-in zoom-in-75 duration-150" />
+                )}
+              </button>
+            </div>
           </div>
         </CardContent>
 

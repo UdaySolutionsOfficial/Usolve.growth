@@ -914,3 +914,26 @@ CREATE POLICY "audit_logs_insert"
     ON public.audit_logs FOR INSERT
     TO authenticated
     WITH CHECK (auth.uid() IS NOT NULL);
+
+-- ==============================================================================
+-- 8. EXPLICIT EXECUTE PRIVILEGES & STORAGE POLICIES
+-- ==============================================================================
+GRANT EXECUTE ON FUNCTION public.get_or_create_associate_conversation(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.send_usolve_message(UUID, UUID, TEXT, TEXT, JSONB) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.mark_conversation_read(UUID, UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.log_audit_event(UUID, TEXT, TEXT, TEXT, JSONB, TEXT, TEXT, TEXT, TEXT) TO authenticated;
+
+-- Message Attachments Storage Bucket & Policies
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('message-attachments', 'message-attachments', false)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "message_attachments_storage_upload" ON storage.objects;
+CREATE POLICY "message_attachments_storage_upload" ON storage.objects
+FOR INSERT TO authenticated
+WITH CHECK (bucket_id = 'message-attachments');
+
+DROP POLICY IF EXISTS "message_attachments_storage_select" ON storage.objects;
+CREATE POLICY "message_attachments_storage_select" ON storage.objects
+FOR SELECT TO authenticated
+USING (bucket_id = 'message-attachments');

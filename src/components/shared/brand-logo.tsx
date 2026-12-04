@@ -9,6 +9,7 @@ interface BrandLogoProps {
   className?: string;
   href?: string;
   size?: 'sm' | 'md' | 'lg';
+  collapsed?: boolean;
 }
 
 export function BrandLogo({
@@ -16,6 +17,7 @@ export function BrandLogo({
   className,
   href,
   size = 'md',
+  collapsed = false,
 }: BrandLogoProps) {
   const [imgError, setImgError] = useState(false);
 
@@ -48,11 +50,39 @@ export function BrandLogo({
     lg: { img: 'h-10 w-10', title: 'text-xl', sub: 'text-xs' },
   }[size];
 
+  if (collapsed) {
+    return (
+      <Link
+        href={getHref()}
+        title={`USolve ${getSubtext()}`}
+        className={cn(
+          'group flex items-center justify-center p-1 rounded-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none',
+          className
+        )}
+      >
+        <div className={cn('relative flex shrink-0 items-center justify-center', dimensions.img)}>
+          {!imgError ? (
+            <img
+              src="/assets/brand/logo-usolve-transparent.png"
+              alt="USolve Official Logo"
+              className="h-full w-full object-contain filter drop-shadow-sm transition-transform group-hover:scale-105"
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center rounded bg-primary text-primary-foreground font-black text-xs">
+              U
+            </div>
+          )}
+        </div>
+      </Link>
+    );
+  }
+
   return (
     <Link
       href={getHref()}
       className={cn(
-        'group flex items-center gap-2.5 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1 select-none',
+        'group flex items-center gap-2.5 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1 select-none overflow-hidden',
         className
       )}
     >
@@ -65,17 +95,17 @@ export function BrandLogo({
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-primary text-primary-foreground font-black text-xs">
+          <div className="flex h-full w-full items-center justify-center rounded bg-primary text-primary-foreground font-black text-xs">
             U
           </div>
         )}
       </div>
 
-      <div className="flex flex-col">
+      <div className="flex flex-col whitespace-nowrap overflow-hidden">
         <span className={cn('font-bold tracking-tight text-foreground leading-tight flex items-center gap-1.5', dimensions.title)}>
           USolve
         </span>
-        <span className={cn('uppercase font-semibold tracking-wider text-muted-foreground leading-none', dimensions.sub)}>
+        <span className={cn('uppercase font-semibold tracking-wider text-muted-foreground leading-none truncate', dimensions.sub)}>
           {getSubtext()}
         </span>
       </div>

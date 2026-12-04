@@ -51,6 +51,7 @@ export function CandidateApplicationForm({
   const [honeypot, setHoneypot] = useState(''); // Anti-bot honeypot
 
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedAppNumber, setSubmittedAppNumber] = useState<string | null>(null);
@@ -88,10 +89,38 @@ export function CandidateApplicationForm({
       );
       return;
     }
+    if (!turnstileToken) {
+      setErrorMessage(
+        'Please complete the Cloudflare security verification before submitting your application.'
+      );
+      return;
+    }
 
     setIsSubmitting(true);
 
     try {
+      // 2.5 Server-side Cloudflare Turnstile Verification
+      const verifyRes = await fetch('/api/turnstile/verify/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: turnstileToken,
+          action: 'candidate_application',
+        }),
+      });
+      const verifyData = await verifyRes.json();
+
+      if (!verifyRes.ok || !verifyData.success) {
+        setTurnstileToken(null);
+        setTurnstileResetKey((k) => k + 1);
+        setErrorMessage(
+          verifyData?.error ||
+            'Security challenge verification failed. Please complete the check again.'
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
       const supabase = getSupabaseBrowserClient();
       const normalizedEmail = email.trim().toLowerCase();
 
@@ -104,6 +133,8 @@ export function CandidateApplicationForm({
           .in('status', ['new', 'under_review', 'shortlisted', 'interview_scheduled']);
 
         if (!checkError && existingApps && existingApps.length > 0) {
+          setTurnstileToken(null);
+          setTurnstileResetKey((k) => k + 1);
           setErrorMessage(
             'An active application under this email address has already been submitted and is currently being reviewed by our team. We will communicate any updates directly to your inbox.'
           );
@@ -175,6 +206,8 @@ export function CandidateApplicationForm({
       }
     } catch (err: any) {
       console.error('Application submission error:', err);
+      setTurnstileToken(null);
+      setTurnstileResetKey((k) => k + 1);
       setErrorMessage(
         err.message ||
           'Failed to record your application. Please check your network and try again.'
@@ -511,6 +544,9 @@ export function CandidateApplicationForm({
           {/* Cloudflare Turnstile Verification Widget */}
           <Turnstile
             onVerify={(token) => setTurnstileToken(token)}
+            onExpire={() => setTurnstileToken(null)}
+            onError={() => setTurnstileToken(null)}
+            resetTrigger={turnstileResetKey}
             action="candidate_application"
           />
 

@@ -104,19 +104,35 @@ export function ProjectFormModal({
         if (updateErr) throw updateErr;
 
         // Log audit
-        await supabase.rpc('log_audit_event', {
-          p_actor_id: user.id,
-          p_action: 'update',
-          p_entity_type: 'project',
-          p_entity_id: project.id,
-          p_new_data: { name, priority, status },
-        });
+        try {
+          await supabase.rpc('log_audit_event', {
+            p_actor_id: user.id,
+            p_action: 'update',
+            p_entity_type: 'project',
+            p_entity_id: project.id,
+            p_metadata: { name, priority, status },
+          });
+        } catch (auditErr) {
+          console.warn('Non-blocking audit log notice:', auditErr);
+        }
       } else {
-        // Generate project number
-        const { data: projectNum, error: numErr } = await supabase.rpc('generate_project_number');
-        if (numErr) throw numErr;
+        // Generate project number via stored procedure or resilient fallback
+        let newProjectNumber = '';
+        try {
+          const { data: projectNum } = await supabase.rpc('generate_project_number');
+          if (projectNum) newProjectNumber = projectNum;
+        } catch (rpcErr) {
+          console.warn('Fallback project number generator:', rpcErr);
+        }
 
-        const newProjectNumber = projectNum || `USV-PRJ-${new Date().getFullYear()}-000001`;
+        if (!newProjectNumber) {
+          const year = new Date().getFullYear();
+          const { count } = await supabase
+            .from('projects')
+            .select('id', { count: 'exact', head: true });
+          const seq = ((count || 0) + 1).toString().padStart(6, '0');
+          newProjectNumber = `USV-PRJ-${year}-${seq}`;
+        }
 
         // Insert new project
         const { data: newProj, error: insertErr } = await supabase
@@ -150,13 +166,17 @@ export function ProjectFormModal({
         }
 
         // Log audit event
-        await supabase.rpc('log_audit_event', {
-          p_actor_id: user.id,
-          p_action: 'create',
-          p_entity_type: 'project',
-          p_entity_id: newProj.id,
-          p_new_data: { project_number: newProjectNumber, name, client_id: clientId },
-        });
+        try {
+          await supabase.rpc('log_audit_event', {
+            p_actor_id: user.id,
+            p_action: 'create',
+            p_entity_type: 'project',
+            p_entity_id: newProj.id,
+            p_metadata: { project_number: newProjectNumber, name, client_id: clientId },
+          });
+        } catch (auditErr) {
+          console.warn('Non-blocking audit log notice:', auditErr);
+        }
       }
 
       onSuccess();

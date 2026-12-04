@@ -1,0 +1,516 @@
+// ==============================================================================
+// USolve Growth Platform — Cloudflare Pages Functions API Router
+// Powers /api/* endpoints alongside Next.js static export (out/) on Cloudflare Pages.
+// ==============================================================================
+
+import { createClient } from '@supabase/supabase-js';
+import {
+  getApplicationReceivedTemplate,
+  getInterviewInvitationTemplate,
+  getOnboardingInvitationTemplate,
+} from '../../src/lib/email/templates';
+
+interface Env {
+  NEXT_PUBLIC_SUPABASE_URL?: string;
+  SUPABASE_URL?: string;
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  CLOUDFLARE_TURNSTILE_SECRET_KEY?: string;
+  NEXTAUTH_SECRET?: string;
+}
+
+interface PagesContext {
+  request: Request;
+  env: Env;
+}
+
+const CLOUDFLARE_SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+const corsHeaders: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+};
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      'Content-Type': 'application/json',
+    },
+  });
+}
+
+async function dispatchResendEmail(
+  env: Env,
+  opts: { to: string | string[]; subject: string; html: string }
+) {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const from = env.RESEND_FROM_EMAIL?.trim() || 'USolve Team <onboarding@resend.dev>';
+  const recipients = Array.isArray(opts.to) ? opts.to : [opts.to];
+
+  if (!apiKey) {
+    return { success: true, simulated: true, messageId: `sim_${Date.now()}` };
+  }
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: recipients,
+        subject: opts.subject,
+        html: opts.html,
+      }),
+    });
+
+    const data = (await res.json()) as { id?: string; message?: string };
+    if (!res.ok) {
+      return {
+        success: false,
+        simulated: false,
+        error: data?.message || 'Failed to dispatch email via Resend.',
+      };
+    }
+    return { success: true, simulated: false, messageId: data.id };
+  } catch (err: any) {
+    return { success: false, simulated: false, error: err?.message || 'Network error during email dispatch.' };
+  }
+}
+
+async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function handleTurnstileVerify(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json()) as { token?: string; action?: string };
+  const { token, action } = body;
+
+  if (!token || typeof token !== 'string' || !token.trim()) {
+    return json(
+      {
+        success: false,
+        error: 'Missing Cloudflare Turnstile verification token. Please complete the security check.',
+      },
+      400
+    );
+  }
+
+  const secretKey = env.TURNSTILE_SECRET_KEY?.trim() || env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim();
+  if (!secretKey) {
+    return json({ success: true, simulated: true });
+  }
+
+  const remoteIp =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    undefined;
+
+  const formData = new URLSearchParams({
+    secret: secretKey,
+    response: token.trim(),
+  });
+  if (remoteIp) formData.set('remoteip', remoteIp);
+
+  const verifyRes = await fetch(CLOUDFLARE_SITEVERIFY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formData,
+  });
+
+  const verifyData = (await verifyRes.json()) as {
+    success: boolean;
+    hostname?: string;
+    action?: string;
+    challenge_ts?: string;
+    'error-codes'?: string[];
+  };
+
+  if (!verifyData.success) {
+    return json(
+      {
+        success: false,
+        error: 'Security challenge failed or expired. Please verify again before submitting.',
+        errorCodes: verifyData['error-codes'] || [],
+      },
+      403
+    );
+  }
+
+  if (action && verifyData.action && verifyData.action !== action) {
+    return json(
+      {
+        success: false,
+        error: 'Security challenge action mismatch. Please refresh and try again.',
+      },
+      403
+    );
+  }
+
+  return json({
+    success: true,
+    hostname: verifyData.hostname,
+    action: verifyData.action,
+    challenge_ts: verifyData.challenge_ts,
+  });
+}
+
+async function handleSetupCandidate(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json()) as { email?: string; employeeId?: string; password?: string };
+  const { email, employeeId, password } = body;
+
+  if (!email || !password || password.length < 8) {
+    return json({ error: 'Valid email and password (minimum 8 characters) are required.' }, 400);
+  }
+
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl) return json({ error: 'Supabase URL is not configured.' }, 500);
+  if (!serviceRoleKey) {
+    return json({ error: 'Missing SUPABASE_SERVICE_ROLE_KEY in environment variables.' }, 500);
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey);
+
+  let member: {
+    id: string;
+    employee_id: string;
+    full_name: string;
+    email: string;
+    role_id: string;
+    account_status: string;
+  } | null = null;
+
+  const { data: memberByEmail } = await adminClient
+    .from('team_members')
+    .select('id, employee_id, full_name, email, role_id, account_status')
+    .ilike('email', email.trim())
+    .maybeSingle();
+
+  if (memberByEmail) {
+    member = memberByEmail;
+  } else if (employeeId) {
+    const { data: memberById } = await adminClient
+      .from('team_members')
+      .select('id, employee_id, full_name, email, role_id, account_status')
+      .eq('employee_id', employeeId.trim())
+      .maybeSingle();
+    if (memberById) member = memberById;
+  }
+
+  if (!member) {
+    return json({ error: 'No associate invitation record found for this email address.' }, 404);
+  }
+  if (member.account_status === 'active') {
+    return json({ error: 'This account has already been activated. Please sign in directly.' }, 400);
+  }
+
+  const {
+    data: { users },
+  } = await adminClient.auth.admin.listUsers();
+  const existingUser = users.find((u) => u.email?.toLowerCase() === email.trim().toLowerCase());
+
+  let authUserId: string | null = null;
+  if (existingUser) {
+    const { error: updateErr } = await adminClient.auth.admin.updateUserById(existingUser.id, {
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: member.full_name, employee_id: member.employee_id },
+    });
+    if (updateErr) throw updateErr;
+    authUserId = existingUser.id;
+  } else {
+    const { data: newUser, error: createErr } = await adminClient.auth.admin.createUser({
+      email: email.trim().toLowerCase(),
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: member.full_name, employee_id: member.employee_id },
+    });
+    if (createErr) throw createErr;
+    authUserId = newUser.user.id;
+  }
+
+  if (authUserId) {
+    const { data: roleData } = await adminClient
+      .from('roles')
+      .select('id')
+      .eq('slug', 'growth_associate')
+      .single();
+
+    if (roleData?.id) {
+      await adminClient
+        .from('user_roles')
+        .upsert({ user_id: authUserId, role_id: roleData.id }, { onConflict: 'user_id,role_id' });
+    }
+
+    const now = new Date().toISOString();
+    await adminClient
+      .from('team_members')
+      .update({ account_status: 'active', date_of_joining: now, user_id: authUserId })
+      .eq('id', member.id);
+
+    await adminClient.from('profiles').upsert(
+      {
+        id: authUserId,
+        full_name: member.full_name,
+        display_name: member.full_name.split(' ')[0],
+        account_status: 'active',
+      },
+      { onConflict: 'id' }
+    );
+  }
+
+  return json({
+    success: true,
+    message: 'Account activated successfully! You may now sign in to your Associate Portal.',
+  });
+}
+
+async function handleEmailApplicationReceived(request: Request, env: Env): Promise<Response> {
+  const { candidateName, candidateEmail, applicationNumber } = (await request.json()) as {
+    candidateName?: string;
+    candidateEmail?: string;
+    applicationNumber?: string;
+  };
+
+  if (!candidateEmail || !candidateName || !applicationNumber) {
+    return json({ error: 'Candidate email, name, and application number are required.' }, 400);
+  }
+
+  const html = getApplicationReceivedTemplate({ candidateName, applicationNumber });
+  const result = await dispatchResendEmail(env, {
+    to: candidateEmail,
+    subject: `Application Received: USolve Growth Associate Program (${applicationNumber})`,
+    html,
+  });
+
+  return json(result);
+}
+
+async function handleEmailInterview(request: Request, env: Env): Promise<Response> {
+  const {
+    candidateName,
+    candidateEmail,
+    applicationNumber = 'APP-2026',
+    scheduledAt = 'Upcoming Session',
+    meetingMode = 'google_meet',
+    meetingUrl = 'https://meet.google.com/usolve-partner-session',
+    timezone = 'Asia/Kolkata',
+    instructions = '',
+  } = (await request.json()) as Record<string, string>;
+
+  if (!candidateEmail || !candidateName) {
+    return json({ error: 'Candidate email and name are required.' }, 400);
+  }
+
+  const html = getInterviewInvitationTemplate({
+    candidateName,
+    applicationNumber,
+    scheduledAt,
+    meetingMode,
+    meetingUrl,
+    timezone,
+    instructions,
+  });
+
+  const result = await dispatchResendEmail(env, {
+    to: candidateEmail,
+    subject: `USolve Selection Meeting Invitation — ${candidateName}`,
+    html,
+  });
+
+  return json(result);
+}
+
+async function handleEmailOnboard(request: Request, env: Env): Promise<Response> {
+  const { candidateName, candidateEmail, employeeId } = (await request.json()) as {
+    candidateName?: string;
+    candidateEmail?: string;
+    employeeId?: string;
+  };
+
+  if (!candidateEmail || !candidateName || !employeeId) {
+    return json({ error: 'Candidate email, name, and employee ID are required.' }, 400);
+  }
+
+  const reqUrl = new URL(request.url);
+  const origin = reqUrl.origin;
+
+  let invitationLink = `${origin}/setup-account?email=${encodeURIComponent(
+    candidateEmail
+  )}&employeeId=${encodeURIComponent(employeeId)}`;
+
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (supabaseUrl && serviceRoleKey) {
+    try {
+      const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
+      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
+        type: 'invite',
+        email: candidateEmail,
+        options: {
+          redirectTo: `${origin}/setup-account`,
+          data: { full_name: candidateName, employee_id: employeeId },
+        },
+      });
+      if (!linkError && linkData?.properties?.action_link) {
+        invitationLink = linkData.properties.action_link;
+      }
+    } catch {}
+  }
+
+  const tokenSecret = env.NEXTAUTH_SECRET || serviceRoleKey || 'usolve_secure_onboarding_token_key';
+  const token = await hmacSha256Hex(tokenSecret, `${candidateEmail}:${employeeId}`);
+  if (!invitationLink.includes('token_hash') && !invitationLink.includes('access_token')) {
+    invitationLink += `&token=${token}`;
+  }
+
+  const html = getOnboardingInvitationTemplate({
+    candidateName,
+    employeeId,
+    email: candidateEmail,
+    invitationLink,
+  });
+
+  const result = await dispatchResendEmail(env, {
+    to: candidateEmail,
+    subject: 'Official Invitation: Set Up Your USolve Growth Associate Account',
+    html,
+  });
+
+  return json({
+    success: true,
+    emailSent: result.success && !result.simulated,
+    simulated: result.simulated,
+    messageId: result.messageId,
+    error: result.error,
+    invitationLink,
+  });
+}
+
+async function handleNotificationsDispatch(request: Request, env: Env): Promise<Response> {
+  const { type, senderId, senderType, associateId, preview } = (await request.json()) as {
+    type?: string;
+    senderId?: string;
+    senderType?: string;
+    associateId?: string;
+    preview?: string;
+  };
+
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return json({ error: 'Supabase credentials are not configured on server.' }, 500);
+  }
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+  if (type === 'new_message') {
+    const cleanPreview = (preview || 'Sent an attachment').trim().substring(0, 120);
+
+    if (senderType === 'associate') {
+      let senderName = 'Growth Associate';
+      if (senderId) {
+        const { data: member } = await supabase
+          .from('team_members')
+          .select('full_name')
+          .eq('user_id', senderId)
+          .maybeSingle();
+        if (member?.full_name) senderName = member.full_name;
+      }
+
+      const { data: adminRoles } = await supabase
+        .from('user_roles')
+        .select('user_id, role:roles(slug)')
+        .in('role.slug', ['super_admin', 'admin']);
+
+      const adminUserIds = Array.from(
+        new Set(
+          (adminRoles || [])
+            .map((r: any) => r.user_id)
+            .filter((uid: string) => uid && uid !== senderId)
+        )
+      );
+
+      if (adminUserIds.length > 0) {
+        const notifs = adminUserIds.map((adminId) => ({
+          recipient_id: adminId,
+          title: `💬 New Message from ${senderName}`,
+          message: `"${cleanPreview}"`,
+          type: 'system',
+        }));
+        await supabase.from('notifications').insert(notifs);
+      }
+    } else if (associateId && associateId !== senderId) {
+      await supabase.from('notifications').insert({
+        recipient_id: associateId,
+        title: '💬 New Message from USolve Operations',
+        message: `"${cleanPreview}"`,
+        type: 'system',
+      });
+    }
+
+    return json({ success: true });
+  }
+
+  return json({ error: 'Unsupported notification type.' }, 400);
+}
+
+export async function onRequest(context: PagesContext): Promise<Response> {
+  const { request, env } = context;
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
+  if (request.method !== 'POST') {
+    return json({ error: 'Method not allowed.' }, 405);
+  }
+
+  try {
+    const url = new URL(request.url);
+    const normalizedPath = url.pathname.replace(/\/+$/, '');
+
+    switch (normalizedPath) {
+      case '/api/turnstile/verify':
+        return await handleTurnstileVerify(request, env);
+      case '/api/auth/setup-candidate':
+        return await handleSetupCandidate(request, env);
+      case '/api/email/application-received':
+        return await handleEmailApplicationReceived(request, env);
+      case '/api/email/interview':
+        return await handleEmailInterview(request, env);
+      case '/api/email/onboard':
+        return await handleEmailOnboard(request, env);
+      case '/api/notifications/dispatch':
+        return await handleNotificationsDispatch(request, env);
+      default:
+        return json({ error: `Unknown API route: ${normalizedPath}` }, 404);
+    }
+  } catch (err: any) {
+    console.error('Cloudflare Pages Function error:', err);
+    return json({ error: err?.message || 'Internal server error.' }, 500);
+  }
+}

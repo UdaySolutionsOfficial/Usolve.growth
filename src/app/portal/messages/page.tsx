@@ -25,22 +25,32 @@ export default function AssociateMessagesPage() {
 
     try {
       // 1. Get or create conversation via stored procedure
-      const { data: convId, error: rpcErr } = await supabase.rpc(
+      const { data: convResult, error: rpcErr } = await supabase.rpc(
         'get_or_create_associate_conversation',
         { p_associate_id: user.id }
       );
 
       if (rpcErr) throw rpcErr;
-      if (!convId) throw new Error('Could not initialize conversation session.');
+      if (!convResult) throw new Error('Could not initialize conversation session.');
 
-      // 2. Fetch full conversation record
-      const { data: convData, error: convErr } = await supabase
-        .from('conversations')
-        .select('*')
-        .eq('id', convId)
-        .single();
+      const targetId = typeof convResult === 'string' ? convResult : (convResult as any)?.id;
+      if (!targetId) throw new Error('Invalid conversation identifier received.');
 
-      if (convErr) throw convErr;
+      // 2. Fetch full conversation record (or use convResult if full)
+      let convData: Conversation | null = null;
+      if (typeof convResult === 'object' && convResult !== null && (convResult as any).id) {
+        convData = convResult as Conversation;
+      } else {
+        const { data, error: convErr } = await supabase
+          .from('conversations')
+          .select('*')
+          .eq('id', targetId)
+          .single();
+
+        if (convErr) throw convErr;
+        convData = data;
+      }
+
       setConversation(convData);
 
       // 3. Fetch associate profile
@@ -55,7 +65,12 @@ export default function AssociateMessagesPage() {
       }
     } catch (err: any) {
       console.error('Error initializing associate messaging:', err);
-      setError(err?.message || 'Failed to connect to USolve support.');
+      const isSchemaCacheError = err?.message?.includes('schema cache') || err?.message?.includes('get_or_create_associate_conversation');
+      setError(
+        isSchemaCacheError
+          ? 'Messaging service database migration is pending execution. Please ensure the Phase 5 messaging migration has been run in the Supabase SQL Editor.'
+          : err?.message || 'Failed to connect to USolve support.'
+      );
     } finally {
       setIsLoading(false);
     }

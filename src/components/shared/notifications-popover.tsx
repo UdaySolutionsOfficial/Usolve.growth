@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Bell,
   CheckCircle2,
@@ -11,6 +12,9 @@ import {
   Check,
   X,
   ExternalLink,
+  MessageSquare,
+  ChevronRight,
+  Volume2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +24,7 @@ import { useAuth } from '@/features/authentication/hooks/use-auth';
 import { playNotificationSound } from '@/lib/sound';
 
 export function NotificationsPopover() {
+  const router = useRouter();
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -135,7 +140,11 @@ export function NotificationsPopover() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  const getIcon = (type: string) => {
+  const getIcon = (type: string, title?: string) => {
+    const lowerTitle = (title || '').toLowerCase();
+    if (type === 'message' || lowerTitle.includes('message') || lowerTitle.includes('💬')) {
+      return <MessageSquare className="h-4 w-4 text-blue-500 shrink-0" />;
+    }
     switch (type) {
       case 'client_approved':
       case 'success':
@@ -150,6 +159,67 @@ export function NotificationsPopover() {
         return <Sparkles className="h-4 w-4 text-amber-500 shrink-0" />;
       default:
         return <Info className="h-4 w-4 text-muted-foreground shrink-0" />;
+    }
+  };
+
+  const handleNotificationClick = async (n: AppNotification) => {
+    if (!n.is_read) {
+      await markSingleAsRead(n.id);
+    }
+    setIsOpen(false);
+
+    const title = (n.title || '').toLowerCase();
+    const msg = (n.message || '').toLowerCase();
+    const isAdmin = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+
+    // 1. Message notification -> open chat
+    if (title.includes('message') || title.includes('💬') || msg.includes('usolve connect') || msg.includes('chat')) {
+      if (isAdmin) {
+        router.push('/admin/messages');
+      } else {
+        router.push('/portal/messages');
+      }
+      return;
+    }
+
+    // 2. Payout / Settlement / Emergency payout notification
+    if (title.includes('payout') || title.includes('settled') || title.includes('batch') || title.includes('emergency')) {
+      if (isAdmin) {
+        router.push('/admin/finance/payouts');
+      } else {
+        router.push('/portal/earnings');
+      }
+      return;
+    }
+
+    // 3. Commission notification
+    if (title.includes('commission')) {
+      if (isAdmin) {
+        router.push('/admin/finance/commissions');
+      } else {
+        router.push('/portal/earnings');
+      }
+      return;
+    }
+
+    // 4. Client payment verified
+    if (title.includes('payment') || title.includes('verified')) {
+      if (isAdmin) {
+        router.push('/admin/finance/payments');
+      } else {
+        router.push('/portal/earnings');
+      }
+      return;
+    }
+
+    // 5. CRM / Prospect / Referral
+    if (title.includes('referral') || title.includes('prospect') || title.includes('client') || title.includes('meeting')) {
+      if (isAdmin) {
+        router.push('/admin/crm');
+      } else {
+        router.push('/portal/prospects');
+      }
+      return;
     }
   };
 
@@ -185,15 +255,29 @@ export function NotificationsPopover() {
                 </Badge>
               )}
             </div>
-            {unreadCount > 0 && (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={markAllAsRead}
-                className="text-[11px] text-primary hover:underline font-medium"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  playNotificationSound();
+                }}
+                title="Test USolve notification chime"
+                className="text-muted-foreground hover:text-primary transition-colors p-1 rounded-md hover:bg-muted/80 flex items-center gap-1 text-[11px]"
               >
-                Mark all read
+                <Volume2 className="h-3.5 w-3.5" />
+                <span className="text-[10px] hidden sm:inline">Chime</span>
               </button>
-            )}
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={markAllAsRead}
+                  className="text-[11px] text-primary hover:underline font-medium"
+                >
+                  Mark all read
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="mt-3 space-y-2 max-h-72 overflow-y-auto">
@@ -209,25 +293,27 @@ export function NotificationsPopover() {
               notifications.map((n) => (
                 <div
                   key={n.id}
-                  onClick={() => !n.is_read && markSingleAsRead(n.id)}
-                  className={`p-3 rounded-lg border text-xs transition-colors flex items-start gap-2.5 cursor-pointer ${
+                  onClick={() => handleNotificationClick(n)}
+                  className={`p-3 rounded-lg border text-xs transition-all flex items-start gap-2.5 cursor-pointer group ${
                     n.is_read
-                      ? 'border-border/40 bg-background/50 text-muted-foreground'
-                      : 'border-primary/20 bg-primary/5 text-foreground font-medium'
+                      ? 'border-border/40 bg-background/50 text-muted-foreground hover:bg-muted/40 hover:border-border'
+                      : 'border-primary/20 bg-primary/5 text-foreground font-medium hover:bg-primary/10 hover:border-primary/40'
                   }`}
+                  title="Click to view details"
                 >
-                  <div className="mt-0.5">{getIcon(n.type)}</div>
-                  <div className="flex-1 space-y-0.5">
+                  <div className="mt-0.5">{getIcon(n.type, n.title)}</div>
+                  <div className="flex-1 space-y-0.5 min-w-0">
                     <div className="text-[11px] font-semibold text-foreground flex items-center justify-between">
-                      <span>{n.title}</span>
-                      <span className="text-[9px] text-muted-foreground font-normal">
+                      <span className="truncate">{n.title}</span>
+                      <span className="text-[9px] text-muted-foreground font-normal shrink-0 ml-1">
                         {new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    <p className="text-[11px] leading-relaxed text-muted-foreground line-clamp-2">
                       {n.message}
                     </p>
                   </div>
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-primary shrink-0 mt-1 transition-colors" />
                 </div>
               ))
             )}

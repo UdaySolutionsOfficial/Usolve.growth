@@ -17,6 +17,7 @@ export function ContactForm() {
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -33,9 +34,31 @@ export function ContactForm() {
       return;
     }
 
+    if (!turnstileToken) {
+      setErrorMessage('Please complete the Cloudflare security check before submitting.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
+      // Server-side Cloudflare Turnstile verification
+      const verifyRes = await fetch('/api/turnstile/verify/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: turnstileToken,
+          action: 'business_inquiry',
+        }),
+      });
+      const verifyData = await verifyRes.json();
+
+      if (!verifyRes.ok || !verifyData.success) {
+        setTurnstileToken(null);
+        setTurnstileResetKey((k) => k + 1);
+        throw new Error(verifyData?.error || 'Security challenge failed. Please try again.');
+      }
+
       const supabase = getSupabaseBrowserClient();
       if (supabase) {
         const { error } = await supabase.from('website_inquiries').insert({
@@ -53,6 +76,8 @@ export function ContactForm() {
       setIsSuccess(true);
     } catch (err: any) {
       console.error('Contact form submission error:', err);
+      setTurnstileToken(null);
+      setTurnstileResetKey((k) => k + 1);
       setErrorMessage(
         err.message || 'Failed to submit inquiry. Please try again or email us directly at contact@usolve.in.'
       );
@@ -192,7 +217,13 @@ export function ContactForm() {
         />
       </div>
 
-      <Turnstile onVerify={(t) => setTurnstileToken(t)} action="business_inquiry" />
+      <Turnstile
+        onVerify={(t) => setTurnstileToken(t)}
+        onExpire={() => setTurnstileToken(null)}
+        onError={() => setTurnstileToken(null)}
+        resetTrigger={turnstileResetKey}
+        action="business_inquiry"
+      />
 
       <Button type="submit" size="lg" className="w-full gap-2 shadow-sm" disabled={isSubmitting}>
         {isSubmitting ? (

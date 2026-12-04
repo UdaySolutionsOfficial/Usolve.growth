@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Search, MessageSquare, Filter, RefreshCw, UserCheck, Clock, Shield } from 'lucide-react';
+import { Search, MessageSquare, Filter, RefreshCw, UserCheck, Clock, Shield, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,7 @@ interface ConversationListProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onRefresh: () => void;
+  onStartNewChat?: () => void;
 }
 
 export function ConversationList({
@@ -33,6 +34,7 @@ export function ConversationList({
   searchQuery,
   onSearchChange,
   onRefresh,
+  onStartNewChat,
 }: ConversationListProps) {
   // Filter logic
   const filteredConversations = conversations.filter((conv) => {
@@ -44,12 +46,15 @@ export function ConversationList({
     const matchesSearch = !query || name.includes(query) || email.includes(query);
     if (!matchesSearch) return false;
 
-    if (filter === 'unread') return conv.admin_unread_count > 0;
+    if (filter === 'unread') return conv.id !== selectedId && (conv.admin_unread_count || 0) > 0;
     if (filter === 'active') return conv.status === 'active';
     return true;
   });
 
-  const totalUnread = conversations.reduce((acc, c) => acc + (c.admin_unread_count || 0), 0);
+  const totalUnread = conversations.reduce(
+    (acc, c) => acc + (c.id === selectedId ? 0 : (c.admin_unread_count || 0)),
+    0
+  );
 
   const formatTime = (isoString?: string) => {
     if (!isoString) return '';
@@ -86,16 +91,30 @@ export function ConversationList({
               </Badge>
             )}
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onRefresh}
-            disabled={isLoading}
-            className="h-8 w-8 p-0"
-            title="Refresh conversations"
-          >
-            <RefreshCw className={cn('h-4 w-4', isLoading && 'animate-spin')} />
-          </Button>
+          <div className="flex items-center space-x-1.5">
+            {onStartNewChat && (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={onStartNewChat}
+                className="h-8 px-2.5 text-xs font-semibold gap-1.5 shadow-sm"
+                title="Start new conversation with associate"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>New Chat</span>
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onRefresh}
+              disabled={isLoading}
+              className="h-8 w-8 p-0"
+              title="Refresh conversations"
+            >
+              <RefreshCw className={cn('h-4 w-4', isLoading && 'animate-spin')} />
+            </Button>
+          </div>
         </div>
 
         {/* Search */}
@@ -163,18 +182,30 @@ export function ConversationList({
             <p className="text-sm">Loading conversations...</p>
           </div>
         ) : filteredConversations.length === 0 ? (
-          <div className="p-8 text-center text-muted-foreground space-y-2">
+          <div className="p-8 text-center text-muted-foreground space-y-3">
             <MessageSquare className="h-8 w-8 mx-auto text-muted-foreground/60" />
-            <p className="text-sm font-medium">No conversations found</p>
-            <p className="text-xs">
-              {searchQuery ? 'Try matching another name or keyword' : 'Threads are created as associates initiate contact.'}
+            <p className="text-sm font-semibold text-foreground">No conversations active</p>
+            <p className="text-xs leading-relaxed max-w-xs mx-auto">
+              {searchQuery
+                ? 'No associate matches your search filter.'
+                : 'Connect directly with any registered associate to discuss prospects, earnings, or operational updates.'}
             </p>
+            {onStartNewChat && !searchQuery && (
+              <Button
+                size="sm"
+                onClick={onStartNewChat}
+                className="mt-2 text-xs font-semibold gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Connect with Associate</span>
+              </Button>
+            )}
           </div>
         ) : (
           filteredConversations.map((conv) => {
             const associate = associatesMap[conv.associate_id];
             const isSelected = conv.id === selectedId;
-            const hasUnread = conv.admin_unread_count > 0;
+            const hasUnread = !isSelected && (conv.admin_unread_count || 0) > 0;
 
             return (
               <button

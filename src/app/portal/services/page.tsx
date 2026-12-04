@@ -233,9 +233,9 @@ export default function PortalServicesPage() {
                         </div>
                       </div>
 
-                      <Button asChild size="sm" variant="outline" className="h-8 gap-1 text-[11px]">
-                        <Link href={`/portal/prospects?service=${svc.slug}`}>
-                          Pitch This
+                      <Button asChild size="sm" variant="outline" className="h-8 gap-1.5 text-[11px] whitespace-nowrap shrink-0">
+                        <Link href={`/portal/prospects?service=${svc.slug}`} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                          <span>Pitch This</span>
                           <ArrowRight className="h-3 w-3" />
                         </Link>
                       </Button>

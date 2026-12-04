@@ -27,6 +27,7 @@ import { ProjectFormModal } from '@/features/projects/components/project-form-mo
 import { ProjectDetailDrawer } from '@/features/projects/components/project-detail-drawer';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { cn } from '@/lib/utils/cn';
 import type { Project, Client, TeamMember, ProjectStatus } from '@/types/database';
 
 export default function AdminProjectsPage() {
@@ -151,6 +152,27 @@ export default function AdminProjectsPage() {
   const handleEdit = (p: Project) => {
     setEditingProject(p);
     setIsFormOpen(true);
+  };
+
+  const getProjectProgress = (p: Project) => {
+    switch (p.status) {
+      case 'completed':
+        return 100;
+      case 'client_review':
+        return 85;
+      case 'revision':
+        return 70;
+      case 'in_progress':
+        return 50;
+      case 'planning':
+        return 20;
+      case 'on_hold':
+        return 35;
+      case 'cancelled':
+        return 0;
+      default:
+        return 25;
+    }
   };
 
   return (
@@ -331,13 +353,20 @@ export default function AdminProjectsPage() {
                         </td>
                         <td className="p-3">
                           <div className="w-24">
-                            <div className="flex justify-between text-[10px] mb-0.5">
-                              <span>{75}%</span>
+                            <div className="flex justify-between text-[10px] mb-0.5 font-mono">
+                              <span className="font-semibold text-foreground">{getProjectProgress(p)}%</span>
                             </div>
-                            <div className="w-full bg-muted rounded-full h-1">
+                            <div className="w-full bg-muted/60 rounded-full h-1.5 overflow-hidden">
                               <div
-                                className="bg-primary h-1 rounded-full"
-                                style={{ width: `${75}%` }}
+                                className={cn(
+                                  "h-1.5 rounded-full transition-all duration-300",
+                                  p.status === 'completed'
+                                    ? 'bg-emerald-500'
+                                    : p.status === 'client_review' || p.status === 'revision'
+                                    ? 'bg-amber-500'
+                                    : 'bg-primary'
+                                )}
+                                style={{ width: `${getProjectProgress(p)}%` }}
                               />
                             </div>
                           </div>
@@ -348,7 +377,7 @@ export default function AdminProjectsPage() {
                                 month: 'short',
                                 day: 'numeric',
                               })
-                            : 'â€”'}
+                            : '—'}
                         </td>
                         <td className="p-3">
                           {p.associate_visible ? (

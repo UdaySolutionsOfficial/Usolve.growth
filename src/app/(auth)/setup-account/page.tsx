@@ -14,6 +14,8 @@ import {
   ShieldAlert,
   LogOut,
   UserCheck,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +42,8 @@ function SetupAccountContent() {
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -236,30 +240,62 @@ function SetupAccountContent() {
             <label className="text-xs font-semibold text-foreground uppercase tracking-wider" htmlFor="password">
               New Password <span className="text-destructive">*</span>
             </label>
-            <Input
-              id="password"
-              type="password"
-              required
-              placeholder="At least 8 characters..."
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isSubmitting}
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                placeholder="At least 8 characters..."
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isSubmitting}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-all duration-200 rounded-md hover:bg-muted/60 active:scale-90"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4 animate-in fade-in zoom-in-75 duration-150" />
+                ) : (
+                  <Eye className="h-4 w-4 animate-in fade-in zoom-in-75 duration-150" />
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground uppercase tracking-wider" htmlFor="confirmPassword">
               Confirm Password <span className="text-destructive">*</span>
             </label>
-            <Input
-              id="confirmPassword"
-              type="password"
-              required
-              placeholder="Re-enter password..."
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={isSubmitting}
-            />
+            <div className="relative">
+              <Input
+                id="confirmPassword"
+                type={showConfirm ? 'text' : 'password'}
+                required
+                placeholder="Re-enter password..."
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={isSubmitting}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={() => setShowConfirm(!showConfirm)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-all duration-200 rounded-md hover:bg-muted/60 active:scale-90"
+                aria-label={showConfirm ? 'Hide password' : 'Show password'}
+              >
+                {showConfirm ? (
+                  <EyeOff className="h-4 w-4 animate-in fade-in zoom-in-75 duration-150" />
+                ) : (
+                  <Eye className="h-4 w-4 animate-in fade-in zoom-in-75 duration-150" />
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="p-3 rounded-xl border border-border/60 bg-muted/20 text-[11px] text-muted-foreground flex items-center gap-2">

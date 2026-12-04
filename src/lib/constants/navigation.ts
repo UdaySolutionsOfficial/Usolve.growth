@@ -48,7 +48,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     href: '/admin/performance',
     icon: TrendingUp,
     description: 'Quarterly review cycles, delivery SLAs, and KPI scoring.',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
   {
     title: 'Role & Permissions',
@@ -132,7 +132,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     href: '/admin/settings',
     icon: Settings,
     description: 'Platform defaults, security posture, and company configuration.',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
 ];
 

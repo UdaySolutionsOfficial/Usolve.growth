@@ -15,6 +15,7 @@ import {
   Clock,
   Filter,
   CheckCheck,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -333,9 +334,9 @@ export default function AdminNotificationsPage() {
               <button
                 type="button"
                 onClick={() => setShowBroadcastModal(false)}
-                className="text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-muted/50"
               >
-                âœ•
+                <X className="h-4 w-4" />
               </button>
             </div>
 

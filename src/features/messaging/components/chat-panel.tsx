@@ -33,12 +33,14 @@ import type {
   Prospect,
   CrmMeeting,
 } from '@/types/database';
+import { playNotificationSound } from '@/lib/sound';
 
 interface ChatPanelProps {
   conversation: Conversation;
   associateProfile?: TeamMember | null;
   isAdminView?: boolean;
   onBack?: () => void;
+  onMarkAsRead?: (conversationId: string) => void;
 }
 
 export function ChatPanel({
@@ -46,6 +48,7 @@ export function ChatPanel({
   associateProfile,
   isAdminView = false,
   onBack,
+  onMarkAsRead,
 }: ChatPanelProps) {
   const { user } = useAuth();
   const supabase = getSupabaseBrowserClient();
@@ -118,6 +121,7 @@ export function ChatPanel({
           p_conversation_id: conversation.id,
           p_user_id: user.id,
         });
+        onMarkAsRead?.(conversation.id);
       }
     } catch (err) {
       console.error('Failed to load conversation messages:', err);
@@ -125,7 +129,7 @@ export function ChatPanel({
       setIsLoading(false);
       setTimeout(scrollToBottom, 100);
     }
-  }, [supabase, conversation.id, user]);
+  }, [supabase, conversation.id, user, onMarkAsRead]);
 
   useEffect(() => {
     fetchMessages();
@@ -152,12 +156,14 @@ export function ChatPanel({
             return [...prev, { ...newMsg, attachments: [] }];
           });
 
-          // Mark as read if user is viewing
+          // Mark as read and play signature sound if user is viewing
           if (user && newMsg.sender_id !== user.id) {
+            playNotificationSound();
             supabase.rpc('mark_conversation_read', {
               p_conversation_id: conversation.id,
               p_user_id: user.id,
             });
+            onMarkAsRead?.(conversation.id);
           }
 
           setTimeout(scrollToBottom, 100);
@@ -168,7 +174,7 @@ export function ChatPanel({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase, conversation.id, user]);
+  }, [supabase, conversation.id, user, onMarkAsRead]);
 
   // 3. Load quick templates and CRM items for admin
   useEffect(() => {
@@ -252,6 +258,23 @@ export function ChatPanel({
 
         setSelectedFile(null);
       }
+
+      // 3. Dispatch real-time in-app notification to the recipient
+      const previewText = textToSend || (selectedFile ? `Attachment: ${selectedFile.name}` : 'Sent a file');
+      fetch('/api/notifications/dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'new_message',
+          conversationId: conversation.id,
+          senderId: user.id,
+          senderType: isAdminView ? 'admin' : 'associate',
+          associateId: conversation.associate_id,
+          preview: previewText,
+        }),
+      }).catch((dispatchErr) => {
+        console.warn('Background notification dispatch notice:', dispatchErr);
+      });
 
       setInputText('');
       fetchMessages();

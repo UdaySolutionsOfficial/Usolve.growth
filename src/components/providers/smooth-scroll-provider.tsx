@@ -30,6 +30,16 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, [pathname]);
 
   useEffect(() => {
+    // Only run Lenis on public marketing/landing pages, never inside /admin or /portal dashboards
+    const isDashboard = pathname?.startsWith('/admin') || pathname?.startsWith('/portal');
+    if (isDashboard) {
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
+      return;
+    }
+
     // Respect user's reduced-motion preference
     if (
       typeof window !== 'undefined' &&
@@ -48,6 +58,14 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       wheelMultiplier: 0.95,
       touchMultiplier: 1.4,
       infinite: false,
+      prevent: (node: HTMLElement) => {
+        return !!(
+          node?.hasAttribute?.('data-lenis-prevent') ||
+          node?.closest?.('[data-lenis-prevent]') ||
+          node?.closest?.('[role="dialog"]') ||
+          node?.closest?.('.fixed')
+        );
+      },
     });
 
     lenisRef.current = lenis;
@@ -87,7 +105,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [pathname]);
 
   const scrollTo = (
     target: string | number | HTMLElement,

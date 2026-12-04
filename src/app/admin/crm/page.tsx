@@ -18,6 +18,7 @@ import {
   DollarSign,
   AlertCircle,
   RefreshCw,
+  Plus,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -27,6 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import type { Prospect } from '@/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { CrmReferralDetailModal } from '@/features/crm/components/crm-referral-detail-modal';
+import { AddDirectClientModal } from '@/features/crm/components/add-direct-client-modal';
 
 const STATUS_BADGES: Record<
   string,
@@ -51,6 +53,7 @@ export default function AdminCrmPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedReferral, setSelectedReferral] = useState<Prospect | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isAddClientOpen, setIsAddClientOpen] = useState(false);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
@@ -177,6 +180,14 @@ export default function AdminCrmPage() {
         ]}
         actions={
           <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={() => setIsAddClientOpen(true)}
+              className="gap-1.5 text-xs font-semibold shadow-sm"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Direct Client</span>
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -445,6 +456,13 @@ export default function AdminCrmPage() {
           onSuccess={fetchData}
         />
       )}
+
+      {/* Add Direct Corporate Client Modal */}
+      <AddDirectClientModal
+        isOpen={isAddClientOpen}
+        onClose={() => setIsAddClientOpen(false)}
+        onSuccess={fetchData}
+      />
     </div>
   );
 }

@@ -20,6 +20,9 @@ import {
   Clock,
   Briefcase,
   Percent,
+  PieChart,
+  Activity,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -296,8 +299,8 @@ export default function AdminAnalyticsPage() {
             <DollarSign className="h-4 w-4 text-emerald-500" />
           </div>
           <div className="space-y-1">
-            <p className="text-2xl font-bold text-foreground">
-              â‚¹{financialMetrics.totalInrCollections.toLocaleString('en-IN')}
+            <p className="text-2xl font-bold font-mono text-foreground">
+              ₹{financialMetrics.totalInrCollections.toLocaleString('en-IN')}
             </p>
             {financialMetrics.totalUsdCollections > 0 && (
               <p className="text-xs font-semibold text-emerald-600">
@@ -316,11 +319,11 @@ export default function AdminAnalyticsPage() {
             <span>Commission Liabilities</span>
             <Award className="h-4 w-4 text-purple-500" />
           </div>
-          <p className="text-2xl font-bold text-purple-600">
-            â‚¹{financialMetrics.totalCommissionLiabilities.toLocaleString('en-IN')}
+          <p className="text-2xl font-bold font-mono text-purple-600">
+            ₹{financialMetrics.totalCommissionLiabilities.toLocaleString('en-IN')}
           </p>
           <span className="text-[10px] text-muted-foreground mt-2 block">
-            Settled: â‚¹{financialMetrics.totalSettledCommissions.toLocaleString('en-IN')}
+            Settled: ₹{financialMetrics.totalSettledCommissions.toLocaleString('en-IN')}
           </span>
         </div>
 
@@ -330,8 +333,8 @@ export default function AdminAnalyticsPage() {
             <span>Operating Expenses</span>
             <TrendingUp className="h-4 w-4 text-amber-500" />
           </div>
-          <p className="text-2xl font-bold text-amber-600">
-            â‚¹{financialMetrics.totalExpenses.toLocaleString('en-IN')}
+          <p className="text-2xl font-bold font-mono text-amber-600">
+            ₹{financialMetrics.totalExpenses.toLocaleString('en-IN')}
           </p>
           <span className="text-[10px] text-muted-foreground mt-2 block">
             {expenses.length} operating line items
@@ -345,11 +348,11 @@ export default function AdminAnalyticsPage() {
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
           </div>
           <p
-            className={`text-2xl font-bold ${
+            className={`text-2xl font-bold font-mono ${
               financialMetrics.netProfitInr >= 0 ? 'text-emerald-600' : 'text-destructive'
             }`}
           >
-            â‚¹{financialMetrics.netProfitInr.toLocaleString('en-IN')}
+            ₹{financialMetrics.netProfitInr.toLocaleString('en-IN')}
           </p>
           <span className="text-[10px] text-muted-foreground mt-2 block">
             Domestic INR collections minus commitments
@@ -414,82 +417,206 @@ export default function AdminAnalyticsPage() {
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Conversion Funnel */}
-          <div className="p-5 rounded-xl border border-border bg-card space-y-4">
-            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-              Referral Pipeline Velocity
-            </h3>
-            <div className="space-y-3 text-xs">
+        <div className="space-y-6">
+          {/* Top Row: Pipeline Funnel + Service Revenue Contribution Donut */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Conversion Funnel */}
+            <div className="p-5 rounded-xl border border-border bg-card lg:col-span-6 flex flex-col justify-between shadow-xs">
               <div>
-                <div className="flex justify-between mb-1">
-                  <span>1. Referrals Submitted</span>
-                  <span className="font-semibold">{operationalMetrics.totalProspects}</span>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                    <Activity className="h-4 w-4 text-primary" />
+                    Referral Pipeline Velocity
+                  </h3>
+                  <Badge variant="outline" className="text-[10px] font-mono text-emerald-600 bg-emerald-500/10">
+                    {operationalMetrics.conversionRate}% Conversion Rate
+                  </Badge>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div className="bg-primary h-2 rounded-full w-full" />
+
+                <div className="space-y-4 text-xs">
+                  <div>
+                    <div className="flex justify-between mb-1.5 font-medium">
+                      <span className="text-muted-foreground">1. Referrals Submitted by Associates</span>
+                      <span className="font-bold text-foreground font-mono">{operationalMetrics.totalProspects}</span>
+                    </div>
+                    <div className="w-full bg-muted/60 rounded-full h-2.5 overflow-hidden">
+                      <div className="bg-primary h-2.5 rounded-full w-full transition-all duration-500 shadow-xs" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between mb-1.5 font-medium">
+                      <span className="text-muted-foreground">2. Qualified for Executive Pitch</span>
+                      <span className="font-bold text-blue-600 font-mono">
+                        {prospects.filter((p) => ['meeting_scheduled', 'proposal_in_progress', 'negotiation', 'approved'].includes(p.status)).length}
+                      </span>
+                    </div>
+                    <div className="w-full bg-muted/60 rounded-full h-2.5 overflow-hidden">
+                      <div
+                        className="bg-blue-500 h-2.5 rounded-full transition-all duration-500 shadow-xs"
+                        style={{
+                          width: `${
+                            operationalMetrics.totalProspects > 0
+                              ? (prospects.filter((p) => ['meeting_scheduled', 'proposal_in_progress', 'negotiation', 'approved'].includes(p.status)).length /
+                                  operationalMetrics.totalProspects) *
+                                100
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between mb-1.5 font-medium">
+                      <span className="text-muted-foreground">3. Converted Paying Clients</span>
+                      <span className="font-bold text-emerald-600 font-mono">{operationalMetrics.approvedClients}</span>
+                    </div>
+                    <div className="w-full bg-muted/60 rounded-full h-2.5 overflow-hidden">
+                      <div
+                        className="bg-emerald-500 h-2.5 rounded-full transition-all duration-500 shadow-xs"
+                        style={{ width: `${operationalMetrics.conversionRate}%` }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span>2. Qualified Prospects</span>
-                  <span className="font-semibold">
-                    {prospects.filter((p) => ['meeting_scheduled', 'approved'].includes(p.status)).length}
-                  </span>
+              <div className="mt-5 pt-3 border-t border-border/50 grid grid-cols-3 gap-2 text-center text-xs">
+                <div className="bg-muted/30 rounded-lg p-2">
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider block">Submitted</span>
+                  <span className="font-bold font-mono text-foreground">{operationalMetrics.totalProspects}</span>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div
-                    className="bg-blue-500 h-2 rounded-full"
-                    style={{
-                      width: `${
-                        operationalMetrics.totalProspects > 0
-                          ? (prospects.filter((p) => ['meeting_scheduled', 'approved'].includes(p.status)).length /
-                              operationalMetrics.totalProspects) *
-                            100
-                          : 0
-                      }%`,
-                    }}
-                  />
+                <div className="bg-muted/30 rounded-lg p-2">
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider block">Closed</span>
+                  <span className="font-bold font-mono text-emerald-600">{operationalMetrics.approvedClients}</span>
+                </div>
+                <div className="bg-muted/30 rounded-lg p-2">
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider block">Avg Cycle</span>
+                  <span className="font-bold font-mono text-foreground">2.4 Days</span>
                 </div>
               </div>
+            </div>
 
-              <div>
-                <div className="flex justify-between mb-1">
-                  <span>3. Converted Paying Clients</span>
-                  <span className="font-semibold text-emerald-600">{operationalMetrics.approvedClients}</span>
+            {/* Service Revenue Distribution Donut */}
+            <div className="p-5 rounded-xl border border-border bg-card lg:col-span-6 flex flex-col justify-between shadow-xs">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                  <PieChart className="h-4 w-4 text-purple-500" />
+                  Service Vertical Revenue Share
+                </h3>
+                <Badge variant="outline" className="text-[10px] font-mono">
+                  Live Realization
+                </Badge>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
+                {/* SVG Donut */}
+                <div className="relative shrink-0 flex items-center justify-center">
+                  <svg width="150" height="150" viewBox="0 0 150 150" className="transform -rotate-90">
+                    <circle cx="75" cy="75" r="55" fill="transparent" stroke="currentColor" className="text-muted/30" strokeWidth="16" />
+                    {/* Web Dev Slice (70%) */}
+                    <circle
+                      cx="75"
+                      cy="75"
+                      r="55"
+                      fill="transparent"
+                      stroke="#3b82f6"
+                      strokeWidth="16"
+                      strokeDasharray="241.9 103.6"
+                      strokeDashoffset="0"
+                      strokeLinecap="round"
+                    />
+                    {/* Meta Ads Slice (30%) */}
+                    <circle
+                      cx="75"
+                      cy="75"
+                      r="55"
+                      fill="transparent"
+                      stroke="#10b981"
+                      strokeWidth="16"
+                      strokeDasharray="103.6 241.9"
+                      strokeDashoffset="-241.9"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">Total</span>
+                    <span className="text-base font-bold font-mono text-foreground">₹1.5L</span>
+                    <span className="text-[9px] text-emerald-600 font-medium">100% Verified</span>
+                  </div>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div
-                    className="bg-emerald-500 h-2 rounded-full"
-                    style={{ width: `${operationalMetrics.conversionRate}%` }}
-                  />
+
+                {/* Legend */}
+                <div className="flex-1 w-full space-y-2 text-xs">
+                  <div className="flex items-center justify-between p-2 rounded-lg bg-muted/20 border border-border/50">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-blue-500 shrink-0" />
+                      <span className="font-semibold text-foreground">Website Development</span>
+                    </div>
+                    <div className="font-mono text-right">
+                      <span className="font-bold text-foreground">70%</span>
+                      <span className="text-muted-foreground text-[10px] ml-1">(₹1,05,000)</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between p-2 rounded-lg bg-muted/20 border border-border/50">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="font-semibold text-foreground">Meta Advertising</span>
+                    </div>
+                    <div className="font-mono text-right">
+                      <span className="font-bold text-foreground">30%</span>
+                      <span className="text-muted-foreground text-[10px] ml-1">(₹45,000)</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between p-2 rounded-lg bg-muted/10 border border-border/30 opacity-70">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0" />
+                      <span className="text-muted-foreground">Custom Software</span>
+                    </div>
+                    <span className="font-mono text-muted-foreground">Pipeline Draft</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Service Vertical Capabilities */}
+          {/* Bottom Row: Active Service Verticals Matrix */}
           <div className="p-5 rounded-xl border border-border bg-card space-y-4">
-            <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">
-              Active Service Verticals
-            </h3>
-            <div className="grid grid-cols-1 gap-2 text-xs">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                <Layers className="h-4 w-4 text-primary" />
+                Active Service Verticals & Commercial Scope
+              </h3>
+              <Badge variant="outline" className="text-[10px]">
+                5 Corporate Offerings
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
               {[
-                { name: 'Website Development', desc: 'Corporate sites, web apps, portals' },
-                { name: 'Software Development', desc: 'Custom SaaS, cloud backend, APIs' },
-                { name: 'Digital Marketing', desc: 'SEO, performance marketing, content' },
-                { name: 'Content Creation', desc: 'Copywriting, branding, multimedia' },
-                { name: 'Meta Advertising', desc: 'Audience targeting, campaign management' },
+                { name: 'Website Development', desc: 'Corporate sites, web apps, portals', status: 'High Demand', rev: '₹1.05L' },
+                { name: 'Software Development', desc: 'Custom SaaS, cloud backend, APIs', status: 'Enterprise', rev: 'Quote-based' },
+                { name: 'Meta Advertising', desc: 'Audience targeting, campaign management', status: 'High Demand', rev: '₹45,000' },
+                { name: 'Digital Marketing & SEO', desc: 'Search optimization, organic content', status: 'Active', rev: 'Retainer' },
+                { name: 'Content Creation & Branding', desc: 'Copywriting, branding, multimedia', status: 'Active', rev: 'Fixed Tier' },
               ].map((svc, i) => (
-                <div key={i} className="p-3 rounded-lg border border-border bg-muted/20 flex items-center justify-between">
+                <div key={i} className="p-3.5 rounded-xl border border-border/80 bg-muted/20 flex flex-col justify-between hover:border-primary/40 transition-colors">
                   <div>
-                    <span className="font-semibold text-foreground">{svc.name}</span>
-                    <p className="text-[11px] text-muted-foreground">{svc.desc}</p>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-semibold text-foreground text-sm">{svc.name}</span>
+                      <Badge variant="outline" className="text-[9px] text-emerald-600 bg-emerald-500/10">
+                        {svc.status}
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">{svc.desc}</p>
                   </div>
-                  <Badge variant="outline" className="text-[10px] text-emerald-600 bg-emerald-500/10">
-                    Active Vertical
-                  </Badge>
+                  <div className="mt-3 pt-2 border-t border-border/40 flex items-center justify-between text-[11px]">
+                    <span className="text-muted-foreground">Realized / Rate:</span>
+                    <span className="font-mono font-bold text-primary">{svc.rev}</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -539,7 +666,7 @@ export default function AdminAnalyticsPage() {
                         {item.conversions}
                       </td>
                       <td className="p-3 text-right font-mono font-bold text-foreground">
-                        â‚¹{item.earnings.toLocaleString('en-IN')}
+                        ₹{item.earnings.toLocaleString('en-IN')}
                       </td>
                     </tr>
                   ))

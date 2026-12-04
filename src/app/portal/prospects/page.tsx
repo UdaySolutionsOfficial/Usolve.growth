@@ -157,13 +157,13 @@ function ProspectsContent() {
           { label: 'My Prospects' },
         ]}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={fetchData}
               disabled={isLoading}
-              className="gap-1.5 text-xs"
+              className="gap-1.5 text-xs whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               Refresh
@@ -174,7 +174,7 @@ function ProspectsContent() {
                 setSelectedForEdit(null);
                 setIsModalOpen(true);
               }}
-              className="gap-1.5 text-xs shadow-sm"
+              className="gap-1.5 text-xs shadow-sm whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4" />
               Submit New Referral

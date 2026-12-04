@@ -20,11 +20,16 @@ import {
   Plus,
   Video,
   ExternalLink,
+  Wallet,
+  CreditCard,
+  ArrowUpRight,
+  UserCheck,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import type { Prospect, ProspectStatus, CrmInternalNote } from '@/types/database';
+import type { Prospect, ProspectStatus, CrmInternalNote, TeamMember } from '@/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
 import { CrmMeetingModal } from '@/features/crm/components/crm-meeting-modal';
@@ -66,9 +71,76 @@ export function CrmReferralDetailModal({
   const [isMeetingModalOpen, setIsMeetingModalOpen] = useState(false);
   const [isApprovalModalOpen, setIsApprovalModalOpen] = useState(false);
 
+  // Financial, Referrer & Timeline Details State
+  const [clientCommercial, setClientCommercial] = useState<any | null>(null);
+  const [clientPayments, setClientPayments] = useState<any[]>([]);
+  const [referrerMember, setReferrerMember] = useState<TeamMember | null>(null);
+  const [timelineEvents, setTimelineEvents] = useState<any[]>([]);
+  const [isLoadingFinancials, setIsLoadingFinancials] = useState(false);
+
+  const fetchClientFinancialsAndReferrer = async () => {
+    if (!prospect) return;
+    setIsLoadingFinancials(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+
+      // 1. Fetch linked client record if approved/converted
+      const { data: client } = await supabase
+        .from('clients')
+        .select('*')
+        .eq('original_prospect_id', prospect.id)
+        .maybeSingle();
+
+      if (client) {
+        // Fetch commercials
+        const { data: comm } = await supabase
+          .from('client_commercials')
+          .select('*')
+          .eq('client_id', client.id)
+          .maybeSingle();
+        setClientCommercial(comm);
+
+        // Fetch verified/recorded payments
+        const { data: payments } = await supabase
+          .from('client_payments')
+          .select('*')
+          .eq('client_id', client.id)
+          .order('received_at', { ascending: false });
+        setClientPayments(payments || []);
+      } else {
+        setClientCommercial(null);
+        setClientPayments([]);
+      }
+
+      // 2. Fetch full referrer details
+      if (prospect.referrer_id) {
+        const { data: member } = await supabase
+          .from('team_members')
+          .select('*, role:roles(name, slug)')
+          .eq('user_id', prospect.referrer_id)
+          .maybeSingle();
+        setReferrerMember(member);
+      }
+
+      // 3. Fetch all referral timeline events with full timestamps
+      const { data: events } = await supabase
+        .from('referral_events')
+        .select('*')
+        .eq('prospect_id', prospect.id)
+        .order('created_at', { ascending: false });
+      setTimelineEvents(events || []);
+    } catch (err) {
+      console.error('Failed to load lead financials/referrer:', err);
+    } finally {
+      setIsLoadingFinancials(false);
+    }
+  };
+
   useEffect(() => {
     if (isOpen && prospect) {
       fetchInternalNotes();
+      fetchClientFinancialsAndReferrer();
     }
   }, [isOpen, prospect]);
 
@@ -270,24 +342,139 @@ export function CrmReferralDetailModal({
               </div>
             </div>
 
+            {/* Financial Agreement & Settlement Overview Card */}
+            {(clientCommercial || clientPayments.length > 0) && (
+              <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                    <Wallet className="h-4 w-4" />
+                    <span>Commercial Deal & Verified Collections</span>
+                  </div>
+                  <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-500/30 bg-emerald-500/10">
+                    {clientCommercial?.agreed_project_amount
+                      ? `${Math.min(100, Math.round(((clientPayments.filter(p => p.status === 'verified').reduce((s, p) => s + (Number(p.amount) || 0), 0)) / clientCommercial.agreed_project_amount) * 100))}% Collected`
+                      : 'Client Commercial Active'}
+                  </Badge>
+                </div>
+
+                {clientCommercial?.agreed_project_amount && (
+                  <>
+                    <div className="grid grid-cols-3 gap-2.5 pt-1">
+                      <div className="p-2.5 rounded-lg bg-background/80 border border-border/60">
+                        <span className="text-[10px] text-muted-foreground uppercase font-semibold block">Total Project Cost</span>
+                        <span className="text-sm font-bold text-foreground">
+                          {clientCommercial.currency === 'USD' ? '$' : '₹'}{clientCommercial.agreed_project_amount.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-semibold block">Verified Paid</span>
+                        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                          {clientCommercial.currency === 'USD' ? '$' : '₹'}
+                          {clientPayments.filter(p => p.status === 'verified').reduce((s, p) => s + (Number(p.amount) || 0), 0).toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                        <span className="text-[10px] text-amber-600 dark:text-amber-400 uppercase font-semibold block">Outstanding Balance</span>
+                        <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+                          {clientCommercial.currency === 'USD' ? '$' : '₹'}
+                          {Math.max(0, clientCommercial.agreed_project_amount - clientPayments.filter(p => p.status === 'verified').reduce((s, p) => s + (Number(p.amount) || 0), 0)).toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1">
+                      <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 transition-all duration-500 rounded-full"
+                          style={{
+                            width: `${Math.min(100, Math.round(((clientPayments.filter(p => p.status === 'verified').reduce((s, p) => s + (Number(p.amount) || 0), 0)) / clientCommercial.agreed_project_amount) * 100))}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* Verified Payments Table */}
+                {clientPayments.length > 0 && (
+                  <div className="space-y-1.5 pt-1">
+                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                      Client Payment Transactions
+                    </span>
+                    <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                      {clientPayments.map((p) => (
+                        <div key={p.id} className="p-2 rounded-lg bg-background/80 border border-border/60 flex items-center justify-between text-[11px]">
+                          <div>
+                            <div className="font-semibold text-foreground flex items-center gap-1.5">
+                              <span>{p.payment_number}</span>
+                              <Badge variant="outline" className="text-[9px] uppercase font-mono py-0 h-4">
+                                {p.payment_method}
+                              </Badge>
+                            </div>
+                            <div className="text-[10px] text-muted-foreground mt-0.5">
+                              Ref: {p.transaction_reference} • {new Date(p.verified_at || p.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <span className="font-bold text-foreground block">
+                              {p.currency === 'USD' ? '$' : '₹'}{Number(p.amount).toLocaleString()}
+                            </span>
+                            <Badge variant={p.status === 'verified' ? 'success' : 'secondary'} className="text-[9px] py-0 px-1.5 h-3.5">
+                              {p.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Associate Attribution Card */}
-            <div className="p-3.5 rounded-xl border border-primary/20 bg-primary/5 space-y-1">
+            <div className="p-3.5 rounded-xl border border-primary/20 bg-primary/5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <UserCheck className="h-3.5 w-3.5" />
                   Referral Source & Attribution
                 </span>
                 <span className="text-[11px] text-muted-foreground">
-                  Forwarded {prospect.forwarded_at ? new Date(prospect.forwarded_at).toLocaleDateString() : 'N/A'}
+                  Forwarded {prospect.forwarded_at ? new Date(prospect.forwarded_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Direct Acquisition'}
                 </span>
               </div>
-              <div className="flex items-center gap-2 pt-1">
-                <User className="h-4 w-4 text-primary" />
-                <span className="font-semibold text-foreground">
-                  {prospect.referrer_name || 'USolve Growth Associate'}
-                </span>
-                {prospect.referrer_employee_id && (
-                  <Badge variant="outline" className="font-mono text-[10px]">
-                    {prospect.referrer_employee_id}
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs shrink-0">
+                    {(referrerMember?.full_name || prospect.referrer_name || 'GA').substring(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-foreground text-xs">
+                        {referrerMember?.full_name || prospect.referrer_name || 'Direct / USolve Internal'}
+                      </span>
+                      {(referrerMember?.employee_id || prospect.referrer_employee_id) && (
+                        <Badge variant="outline" className="font-mono text-[10px] py-0">
+                          {referrerMember?.employee_id || prospect.referrer_employee_id}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5">
+                      <span>{referrerMember?.email || 'Corporate Lead'}</span>
+                      {referrerMember?.phone && (
+                        <>
+                          <span>•</span>
+                          <span className="font-mono">{referrerMember.phone}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {referrerMember && (
+                  <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-500/30 bg-emerald-500/10 shrink-0">
+                    {referrerMember.account_status || 'Active Associate'}
                   </Badge>
                 )}
               </div>
@@ -447,23 +634,39 @@ export function CrmReferralDetailModal({
               </div>
             </div>
 
-            {/* Referral Audit Timeline */}
+            {/* Referral Audit Timeline with Detailed Timestamps */}
             <div className="rounded-xl border border-border/80 bg-background/50 p-4 space-y-2.5">
-              <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground">
-                Referral History Timeline
-              </h3>
-              <div className="space-y-2 max-h-56 overflow-y-auto">
-                {prospect.events && prospect.events.length > 0 ? (
-                  prospect.events.map((evt) => (
-                    <div key={evt.id} className="text-[11px] p-2 rounded-lg border border-border/40 bg-muted/10 space-y-0.5">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-foreground text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-primary" />
+                  Referral History Timeline
+                </h3>
+                <span className="text-[10px] text-muted-foreground">
+                  {(timelineEvents.length > 0 ? timelineEvents : prospect.events || []).length} Milestones
+                </span>
+              </div>
+              <div className="space-y-2 max-h-72 overflow-y-auto">
+                {(timelineEvents.length > 0 ? timelineEvents : prospect.events || []).length > 0 ? (
+                  (timelineEvents.length > 0 ? timelineEvents : prospect.events || []).map((evt: any) => (
+                    <div key={evt.id} className="text-[11px] p-2.5 rounded-lg border border-border/50 bg-muted/20 space-y-1">
                       <div className="flex items-center justify-between text-muted-foreground">
-                        <span className="font-semibold text-foreground capitalize">
-                          {evt.event_type.replace('_', ' ')}
+                        <span className="font-semibold text-foreground capitalize flex items-center gap-1">
+                          <Sparkles className="h-3 w-3 text-primary" />
+                          {evt.event_type.replace(/_/g, ' ')}
                         </span>
-                        <span>{new Date(evt.created_at).toLocaleDateString()}</span>
+                        <span className="text-[10px] font-mono text-muted-foreground">
+                          {new Date(evt.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                        </span>
                       </div>
+                      {evt.previous_status && evt.new_status && (
+                        <div className="text-[10px] text-muted-foreground flex items-center gap-1 pt-0.5">
+                          <span className="font-mono capitalize">{evt.previous_status.replace(/_/g, ' ')}</span>
+                          <span>&rarr;</span>
+                          <span className="font-mono text-primary font-semibold capitalize">{evt.new_status.replace(/_/g, ' ')}</span>
+                        </div>
+                      )}
                       {evt.public_notes && (
-                        <p className="text-muted-foreground text-[10px]">{evt.public_notes}</p>
+                        <p className="text-muted-foreground text-[10px] leading-relaxed pt-0.5">{evt.public_notes}</p>
                       )}
                     </div>
                   ))

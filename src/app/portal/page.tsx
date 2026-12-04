@@ -97,14 +97,16 @@ export default function PortalDashboardPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-            <Button asChild size="sm" className="gap-2 shadow-sm">
-              <Link href="/portal/prospects">
+            <Button asChild size="sm" className="gap-2 shadow-sm whitespace-nowrap shrink-0">
+              <Link href="/portal/prospects" className="inline-flex items-center gap-2 whitespace-nowrap">
                 <Target className="h-4 w-4" />
-                Submit New Referral
+                <span>Submit New Referral</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/portal/services">View Service Pitch Kit</Link>
+            <Button asChild variant="outline" size="sm" className="whitespace-nowrap shrink-0">
+              <Link href="/portal/services" className="inline-flex items-center gap-2 whitespace-nowrap">
+                <span>View Service Pitch Kit</span>
+              </Link>
             </Button>
           </div>
         </div>
