@@ -11,13 +11,56 @@ const StardustCursor = dynamic(() => import('@/components/ui/stardust-cursor'), 
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    default: `${siteConfig.name} Growth Platform — Refer & Earn Remote Opportunities & Digital Solutions`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  applicationName: 'USolve Growth Platform',
+  authors: [{ name: 'Uday Kiran', url: siteConfig.mainSiteUrl }],
+  creator: siteConfig.fullName,
+  publisher: siteConfig.fullName,
+  keywords: siteConfig.defaultKeywords,
+  alternates: {
+    canonical: `${siteConfig.url}/`,
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: `${siteConfig.url}/`,
+    siteName: 'USolve Growth Platform',
+    title: `${siteConfig.name} — Refer & Earn Remote Opportunities & Digital Solutions`,
+    description: siteConfig.description,
+    images: [
+      {
+        url: siteConfig.ogImage,
+        width: 1920,
+        height: 1080,
+        alt: 'USolve — Where Code Meets Creativity | Website Development, Custom Software & Growth Associate Program',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${siteConfig.name} Growth Platform — Remote Referral Income & Software Solutions`,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   icons: {
     icon: '/favicon.ico',
+    apple: '/assets/brand/logo-usolve-transparent.png',
   },
 };
 

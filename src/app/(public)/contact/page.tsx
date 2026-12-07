@@ -1,15 +1,25 @@
 import React, { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { Mail, MapPin, Phone, ShieldCheck, Clock, MessageSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { ContactForm } from '@/features/inquiries/components/contact-form';
 import { Skeleton } from '@/components/ui/skeleton';
+import { createPageMetadata } from '@/config/site';
 
-export const metadata = {
-  title: 'Contact USolve | Enterprise Solutions & Inquiries',
+export const metadata: Metadata = createPageMetadata({
+  title: 'Contact USolve — Website & Software Development Inquiries (Rajahmundry / India)',
   description:
-    'Initiate a conversation with USolve. Submit your website, software development, digital marketing, or Meta advertising inquiries.',
-};
+    'Get a custom quote for budget-friendly website development, bespoke software, SEO, or Meta advertising from USolve Business Solutions (Rajahmundry, Andhra Pradesh, India).',
+  path: '/contact/',
+  keywords: [
+    'contact USolve',
+    'hire website developer Rajahmundry',
+    'affordable software company Andhra Pradesh',
+    'website quotation India',
+    'Uday Solutions contact',
+  ],
+});
 
 export default function ContactPage() {
   return (
@@ -82,10 +92,10 @@ export default function ContactPage() {
                       Operations Hub
                     </h3>
                     <p className="text-sm font-medium text-foreground mt-0.5">
-                      India (ap-south-1 Cloud Infrastructure)
+                      Rajahmundry, Andhra Pradesh, India
                     </p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
-                      Serving national and international client deployments.
+                      Serving local businesses, pan-India &amp; global client deployments.
                     </p>
                   </div>
                 </div>

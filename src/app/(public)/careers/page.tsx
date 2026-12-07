@@ -1,10 +1,26 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Users, Sparkles, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/shared/page-header';
 import { Badge } from '@/components/ui/badge';
+import { createPageMetadata } from '@/config/site';
+
+export const metadata: Metadata = createPageMetadata({
+  title: 'Careers & Remote Growth Associate Opportunities — Join USolve',
+  description:
+    'Explore remote commission-based Growth Associate opportunities for students, homemakers, and freelancers plus engineering & creative roles at USolve (Uday Solutions).',
+  path: '/careers/',
+  keywords: [
+    'USolve careers',
+    'Uday Solutions jobs',
+    'remote part time jobs India',
+    'growth associate jobs work from home',
+    'software engineering careers Rajahmundry',
+  ],
+});
 
 export default function CareersPage() {
   return (

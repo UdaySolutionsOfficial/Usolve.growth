@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -14,12 +15,21 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { createPageMetadata } from '@/config/site';
 
-export const metadata = {
-  title: 'About USolve | Engineering Digital Growth',
+export const metadata: Metadata = createPageMetadata({
+  title: 'About USolve (Uday Solutions) — Digital Engineering & Partner Network',
   description:
-    'Learn about USolve philosophy, technology integration, client collaboration, and our worldwide Growth Associate referral network.',
-};
+    'Founded in India (Rajahmundry, Andhra Pradesh), USolve (Uday Solutions) builds budget-friendly websites, custom software, and performance marketing alongside our worldwide Growth Associate referral network.',
+  path: '/about/',
+  keywords: [
+    'About USolve',
+    'Uday Solutions',
+    'Uday Kiran USolve',
+    'software company in Rajahmundry',
+    'USolve partner network India',
+  ],
+});
 
 export default function AboutPage() {
   const values = [

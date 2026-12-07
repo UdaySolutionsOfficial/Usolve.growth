@@ -1,0 +1,19 @@
+# USolve Growth Platform (USolve / Uday Solutions)
+
+> Official Growth Associate Referral Partner Platform & Digital Engineering Portal by USolve Business Solutions (Uday Solutions), headquartered in Rajahmundry, Andhra Pradesh, India, serving clients and remote partners across India and worldwide.
+
+Main Corporate Website: https://usolve.in/
+Growth Platform & Associate Program: https://growth.usolve.in/
+Contact Email: contact@usolve.in
+
+## Key Pages
+- [Home & Commission Overview](https://growth.usolve.in/): Overview of the USolve Growth Associate program, commission calculator (₹1,500 standard, ₹2,000 retroactive milestone at 5 clients = ₹10,000), and live referral model.
+- [Apply as a Growth Associate](https://growth.usolve.in/join-us/): Zero-fee registration form for flexible part-time, remote, commission-based referral partners (open to college students, homemakers, freelancers, and working professionals in India & globally).
+- [Enterprise & Budget-Friendly Services](https://growth.usolve.in/services/): Website Development, Custom Software Engineering, Digital Marketing & SEO, Content Creation, and Meta Advertising.
+- [How It Works](https://growth.usolve.in/how-it-works/): Step-by-step workflow from online signup and onboarding to client referral submission and direct bank/UPI payouts.
+- [Verified Work & Portfolio](https://growth.usolve.in/work/): Real software, web platform, IoT bus tracking, and e-commerce projects engineered by USolve.
+- [Frequently Asked Questions](https://growth.usolve.in/faq/): Clear answers on commission rules, eligibility for students/homemakers, weekly payouts, and fixed-milestone client delivery.
+- [Contact & Inquiries](https://growth.usolve.in/contact/): Submit project inquiries for websites, software, or Meta advertising.
+
+## Extended AI Knowledge Base
+- [Full Context & Q&A Reference](https://growth.usolve.in/llms-full.txt): Detailed factual guide for Answer Engines and AI Search tools (GEO/AEO).

@@ -1,11 +1,14 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle } from 'lucide-react';
+import { createPageMetadata } from '@/config/site';
 
-export const metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'Terms of Service | USolve',
-  description: 'General terms of service governing use of the USolve website and platforms.',
-};
+  description: 'General terms of service governing use of the USolve website and Growth Platform.',
+  path: '/terms/',
+});
 
 export default function TermsPage() {
   return (

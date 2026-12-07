@@ -1,11 +1,14 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { Badge } from '@/components/ui/badge';
 import { ShieldCheck, AlertCircle } from 'lucide-react';
+import { createPageMetadata } from '@/config/site';
 
-export const metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'Privacy Policy | USolve',
-  description: 'USolve privacy policy detailing data handling, candidate storage, and cookies.',
-};
+  description: 'USolve privacy policy detailing data handling, candidate storage, and Cloudflare Turnstile security.',
+  path: '/privacy-policy/',
+});
 
 export default function PrivacyPolicyPage() {
   return (

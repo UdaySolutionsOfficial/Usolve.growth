@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   Globe,
@@ -15,14 +16,84 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { PageHeader } from '@/components/shared/page-header';
+import { createPageMetadata } from '@/config/site';
 
-export const metadata = {
-  title: 'Services & Capabilities | USolve',
+export const metadata: Metadata = createPageMetadata({
+  title: 'Website Development, Custom Software & Digital Marketing Services',
   description:
-    'Explore USolve enterprise disciplines: Website Development, Custom Software Engineering, Digital Marketing, Content Creation, and Meta Advertising.',
-};
+    'Budget-friendly and enterprise technology solutions from USolve (Uday Solutions) in Rajahmundry, Andhra Pradesh & India: Next.js websites, custom SaaS software, technical SEO, content creation, and Meta ads.',
+  path: '/services/',
+  keywords: [
+    'website development company in Rajahmundry',
+    'budget friendly website design India',
+    'custom software development Andhra Pradesh',
+    'Next.js SaaS development India',
+    'digital marketing SEO agency Rajahmundry',
+    'Meta advertising management India',
+  ],
+});
 
 export default function ServicesPage() {
+  const servicesJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    serviceType: 'Software Engineering, Website Development & Digital Marketing',
+    provider: {
+      '@id': 'https://growth.usolve.in/#organization',
+    },
+    areaServed: ['Rajahmundry', 'Andhra Pradesh', 'India', 'Worldwide'],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'USolve Digital Engineering & Growth Services',
+      itemListElement: [
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Website Development',
+            description:
+              'High-performance Next.js corporate websites, e-commerce platforms, and SEO-ready landing pages.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Custom Software Development',
+            description:
+              'Tailored SaaS products, custom CRM/ERP portals, school bus GPS tracking systems, and cloud APIs.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Digital Marketing & SEO',
+            description:
+              'Organic search, local SEO, AEO/GEO, and conversion rate optimization campaigns.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Content Creation',
+            description:
+              'Commercial video assets, B2B brand storytelling, and corporate copywriting.',
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Meta Advertising',
+            description:
+              'Facebook & Instagram paid lead acquisition campaigns with Meta Pixel and Conversions API (CAPI).',
+          },
+        },
+      ],
+    },
+  };
   const servicesDetail = [
     {
       id: 'website-development',
@@ -171,6 +242,10 @@ export default function ServicesPage() {
 
   return (
     <div className="flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }}
+      />
       {/* Services Hero Header */}
       <section className="py-20 border-b border-border/80 bg-gradient-to-b from-card/80 to-background">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">

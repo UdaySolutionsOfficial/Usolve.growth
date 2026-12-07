@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   Compass,
@@ -17,12 +18,20 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { createPageMetadata } from '@/config/site';
 
-export const metadata = {
-  title: 'How It Works | USolve Growth Associate Workflow',
+export const metadata: Metadata = createPageMetadata({
+  title: 'How the USolve Growth Associate Program Works — Step-by-Step Guide',
   description:
-    'A step-by-step visual roadmap explaining the USolve Growth Associate selection process, portal access, lead forwarding, and commission settlement.',
-};
+    'Step-by-step guide to earning ₹1,500–₹2,000 per client referral remotely from home with zero coding: apply online, complete welcome call, submit leads, and get paid directly via UPI or bank transfer.',
+  path: '/how-it-works/',
+  keywords: [
+    'how USolve Growth Associate works',
+    'refer and earn step by step India',
+    'remote part time referral workflow',
+    'earn commission without coding India',
+  ],
+});
 
 export default function HowItWorksPage() {
   const steps = [
@@ -82,8 +91,27 @@ export default function HowItWorksPage() {
     },
   ];
 
+  const howToJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to Earn Remote Referral Commissions as a USolve Growth Associate',
+    description:
+      'Step-by-step workflow to join USolve for free, refer business clients needing websites or software, and earn ₹1,500–₹2,000 per verified client.',
+    totalTime: 'PT5M',
+    step: steps.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: s.title,
+      text: s.desc,
+    })),
+  };
+
   return (
     <div className="flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}
+      />
       {/* Header */}
       <section className="py-20 border-b border-border/80 bg-gradient-to-b from-card/80 to-background">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">
