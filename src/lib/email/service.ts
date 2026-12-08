@@ -8,6 +8,7 @@ interface SendEmailOptions {
   subject: string;
   html: string;
   from?: string;
+  replyTo?: string;
 }
 
 interface SendEmailResult {
@@ -17,15 +18,16 @@ interface SendEmailResult {
   simulated?: boolean;
 }
 
-const DEFAULT_FROM = process.env.RESEND_FROM_EMAIL || 'USolve Team <onboarding@resend.dev>';
-
 export async function sendEmail({
   to,
   subject,
   html,
-  from = DEFAULT_FROM,
+  from,
+  replyTo,
 }: SendEmailOptions): Promise<SendEmailResult> {
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const senderAddress = from || process.env.RESEND_FROM_EMAIL?.trim() || 'USolve Team <team@usolve.in>';
+  const replyToAddress = replyTo || process.env.RESEND_REPLY_TO?.trim();
 
   const recipients = Array.isArray(to) ? to : [to];
 
@@ -46,10 +48,11 @@ export async function sendEmail({
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from,
+        from: senderAddress,
         to: recipients,
         subject,
         html,
+        ...(replyToAddress ? { reply_to: replyToAddress } : {}),
       }),
     });
 

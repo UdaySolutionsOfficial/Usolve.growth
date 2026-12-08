@@ -17,6 +17,7 @@ interface Env {
   SUPABASE_SERVICE_ROLE_KEY?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
+  RESEND_REPLY_TO?: string;
   TURNSTILE_SECRET_KEY?: string;
   CLOUDFLARE_TURNSTILE_SECRET_KEY?: string;
   NEXTAUTH_SECRET?: string;
@@ -50,7 +51,8 @@ async function dispatchResendEmail(
   opts: { to: string | string[]; subject: string; html: string }
 ) {
   const apiKey = env.RESEND_API_KEY?.trim();
-  const from = env.RESEND_FROM_EMAIL?.trim() || 'USolve Team <onboarding@resend.dev>';
+  const from = env.RESEND_FROM_EMAIL?.trim() || 'USolve Team <team@usolve.in>';
+  const replyTo = env.RESEND_REPLY_TO?.trim();
   const recipients = Array.isArray(opts.to) ? opts.to : [opts.to];
 
   if (!apiKey) {
@@ -69,6 +71,7 @@ async function dispatchResendEmail(
         to: recipients,
         subject: opts.subject,
         html: opts.html,
+        ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     });
 
