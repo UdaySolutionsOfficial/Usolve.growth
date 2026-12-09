@@ -84,4 +84,8 @@ export {
   getApplicationReceivedTemplate,
   getInterviewInvitationTemplate,
   getOnboardingInvitationTemplate,
+  getClientApprovedTemplate,
+  getClientRejectedTemplate,
+  getCommissionCreditedTemplate,
+  getPayoutSettledTemplate,
 } from './templates';

@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import type { Prospect, ProspectStatus, CrmInternalNote, TeamMember } from '@/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { dispatchAssociateEmailEvent } from '@/lib/email/client-dispatch';
 import { CrmMeetingModal } from '@/features/crm/components/crm-meeting-modal';
 import { CrmApprovalModal } from '@/features/crm/components/crm-approval-modal';
 
@@ -241,6 +242,18 @@ export function CrmReferralDetailModal({
         type: 'referral_status',
         related_prospect_id: prospect.id,
       });
+
+      if (newStatus === 'rejected') {
+        void dispatchAssociateEmailEvent({
+          eventType: 'client_rejected',
+          associateId: prospect.referrer_id,
+          associateName: prospect.referrer_name || undefined,
+          clientName: prospect.company_name
+            ? `${prospect.customer_name} (${prospect.company_name})`
+            : prospect.customer_name,
+          referralNumber: prospect.referral_number || prospect.prospect_number,
+        });
+      }
 
       setStatusMessage(`Status updated to ${newStatus.replace('_', ' ')}.`);
       onSuccess();

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import type { Prospect } from '@/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { dispatchAssociateEmailEvent } from '@/lib/email/client-dispatch';
 
 interface CrmApprovalModalProps {
   isOpen: boolean;
@@ -62,6 +63,17 @@ export function CrmApprovalModal({
         setErrorMsg((data as any).error || 'Failed to approve client.');
         return;
       }
+
+      void dispatchAssociateEmailEvent({
+        eventType: 'client_approved',
+        associateId: prospect.referrer_id,
+        associateName: prospect.referrer_name || undefined,
+        clientName: prospect.company_name
+          ? `${prospect.customer_name} (${prospect.company_name})`
+          : prospect.customer_name,
+        referralNumber: prospect.referral_number || prospect.prospect_number,
+        currency,
+      });
 
       onSuccess();
       onClose();

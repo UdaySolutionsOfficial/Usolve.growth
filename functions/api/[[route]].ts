@@ -9,6 +9,10 @@ import {
   getInterviewInvitationTemplate,
   getOnboardingInvitationTemplate,
 } from '../../src/lib/email/templates';
+import {
+  buildAssociateEventEmail,
+  type AssociateEventEmailPayload,
+} from '../../src/lib/email/associate-events';
 
 interface Env {
   NEXT_PUBLIC_SUPABASE_URL?: string;
@@ -444,18 +448,29 @@ async function handleNotificationsDispatch(request: Request, env: Env): Promise<
         if (member?.full_name) senderName = member.full_name;
       }
 
-      const { data: adminRoles } = await supabase
-        .from('user_roles')
-        .select('user_id, role:roles(slug)')
-        .in('role.slug', ['super_admin', 'admin']);
+      // Fetch only genuine admin and super_admin role IDs first (avoids PostgREST left-join leak)
+      const { data: targetRoles } = await supabase
+        .from('roles')
+        .select('id')
+        .in('slug', ['super_admin', 'admin']);
 
-      const adminUserIds = Array.from(
-        new Set(
-          (adminRoles || [])
-            .map((r: any) => r.user_id)
-            .filter((uid: string) => uid && uid !== senderId)
-        )
-      );
+      const targetRoleIds = (targetRoles || []).map((r: any) => r.id).filter(Boolean);
+      let adminUserIds: string[] = [];
+
+      if (targetRoleIds.length > 0) {
+        const { data: adminRoles } = await supabase
+          .from('user_roles')
+          .select('user_id')
+          .in('role_id', targetRoleIds);
+
+        adminUserIds = Array.from(
+          new Set(
+            (adminRoles || [])
+              .map((r: any) => r.user_id)
+              .filter((uid: string) => uid && uid !== senderId)
+          )
+        );
+      }
 
       if (adminUserIds.length > 0) {
         const notifs = adminUserIds.map((adminId) => ({
@@ -479,6 +494,36 @@ async function handleNotificationsDispatch(request: Request, env: Env): Promise<
   }
 
   return json({ error: 'Unsupported notification type.' }, 400);
+}
+
+async function handleEmailAssociateEvent(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json()) as AssociateEventEmailPayload;
+  if (!body?.eventType) {
+    return json({ error: 'eventType is required.' }, 400);
+  }
+
+  const origin = new URL(request.url).origin;
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseAdmin =
+    supabaseUrl && serviceRoleKey ? createClient(supabaseUrl, serviceRoleKey) : null;
+
+  const built = await buildAssociateEventEmail(supabaseAdmin, body, origin);
+  if ('error' in built) {
+    return json({ error: built.error }, built.status);
+  }
+
+  const result = await dispatchResendEmail(env, {
+    to: built.to,
+    subject: built.subject,
+    html: built.html,
+  });
+
+  if (!result.success) {
+    return json({ error: result.error }, 500);
+  }
+
+  return json({ success: true, messageId: result.messageId });
 }
 
 export async function onRequest(context: PagesContext): Promise<Response> {
@@ -507,6 +552,8 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         return await handleEmailInterview(request, env);
       case '/api/email/onboard':
         return await handleEmailOnboard(request, env);
+      case '/api/email/associate-event':
+        return await handleEmailAssociateEvent(request, env);
       case '/api/notifications/dispatch':
         return await handleNotificationsDispatch(request, env);
       default:

@@ -155,3 +155,209 @@ export function getOnboardingInvitationTemplate({
     </div>
   `;
 }
+
+function wrapAssociateEmailLayout(subtitle: string, bodyHtml: string): string {
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px; background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <div style="border-bottom: 2px solid #2563eb; padding-bottom: 16px; margin-bottom: 24px;">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">USolve</h1>
+        <p style="margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase; font-weight: 600; color: #64748b; letter-spacing: 0.5px;">${subtitle}</p>
+      </div>
+      ${bodyHtml}
+      <div style="margin-top: 36px; padding-top: 20px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center;">
+        © ${new Date().getFullYear()} USolve Business Solutions • Growth Associate Network
+      </div>
+    </div>
+  `;
+}
+
+export function getClientApprovedTemplate({
+  associateName,
+  clientName,
+  referralNumber,
+  expectedRewardText,
+  portalUrl,
+}: {
+  associateName: string;
+  clientName: string;
+  referralNumber?: string;
+  expectedRewardText: string;
+  portalUrl: string;
+}) {
+  return wrapAssociateEmailLayout(
+    'Client Approval & Reward Ahead',
+    `
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0;">Great News, ${associateName}!</h2>
+      <p style="font-size: 14px; line-height: 1.6; color: #334155;">
+        Your referred client <strong>${clientName}</strong>${referralNumber ? ` (<span style="font-family: monospace;">${referralNumber}</span>)` : ''} has been officially <strong>Approved & Onboarded</strong> by USolve management.
+      </p>
+
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin: 24px 0;">
+        <p style="margin: 0 0 6px 0; font-size: 11px; text-transform: uppercase; font-weight: 600; color: #64748b;">Upcoming Referral Reward</p>
+        <p style="margin: 0 0 10px 0; font-size: 24px; font-weight: 800; font-family: monospace; color: #059669;">${expectedRewardText}</p>
+        <span style="display: inline-block; background-color: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600;">
+          Reward Ahead • Credited Upon Client Payment
+        </span>
+      </div>
+
+      <p style="font-size: 13px; line-height: 1.6; color: #475569;">
+        Everything is safely recorded in your Associate Portal. As soon as <strong>${clientName}</strong> completes their qualifying 50% project invoice payment, your commission will automatically credit to your <strong>Available Balance</strong> and you will receive an instant confirmation email.
+      </p>
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${portalUrl}/portal/earnings" style="background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block;">
+          View Reward Status in Portal →
+        </a>
+      </div>
+    `
+  );
+}
+
+export function getClientRejectedTemplate({
+  associateName,
+  clientName,
+  referralNumber,
+  reasonNotes,
+  portalUrl,
+}: {
+  associateName: string;
+  clientName: string;
+  referralNumber?: string;
+  reasonNotes?: string;
+  portalUrl: string;
+}) {
+  return wrapAssociateEmailLayout(
+    'Referral Review Update',
+    `
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0;">Referral Review Update, ${associateName}</h2>
+      <p style="font-size: 14px; line-height: 1.6; color: #334155;">
+        Thank you for submitting <strong>${clientName}</strong>${referralNumber ? ` (<span style="font-family: monospace;">${referralNumber}</span>)` : ''}. Following a careful review by the USolve commercial team, this referral has been marked as <strong>Not Approved (Rejected)</strong> and will not proceed to onboarding at this time.
+      </p>
+
+      ${
+        reasonNotes
+          ? `
+        <div style="background-color: #fef2f2; border-left: 3px solid #ef4444; padding: 14px 18px; margin: 20px 0; border-radius: 0 8px 8px 0;">
+          <p style="margin: 0; font-size: 13px; color: #991b1b; line-height: 1.5;"><strong>Review Note:</strong> ${reasonNotes}</p>
+        </div>
+      `
+          : ''
+      }
+
+      <p style="font-size: 13px; line-height: 1.6; color: #475569;">
+        Your submission remains logged in your Associate Portal for full transparency. We appreciate your effort and encourage you to keep introducing qualified businesses that match USolve's service offerings.
+      </p>
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${portalUrl}/portal/prospects" style="background-color: #0f172a; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block;">
+          View Prospects History →
+        </a>
+      </div>
+    `
+  );
+}
+
+export function getCommissionCreditedTemplate({
+  associateName,
+  clientName,
+  amountText,
+  milestoneUnlocked,
+  portalUrl,
+}: {
+  associateName: string;
+  clientName: string;
+  amountText: string;
+  milestoneUnlocked?: boolean;
+  portalUrl: string;
+}) {
+  return wrapAssociateEmailLayout(
+    'Commission Credited to Wallet',
+    `
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0;">Commission Credited, ${associateName}!</h2>
+      <p style="font-size: 14px; line-height: 1.6; color: #334155;">
+        Great news! Verified payments from your referred client <strong>${clientName}</strong> have reached the 50% qualifying threshold. Your referral commission is now officially credited to your Associate Wallet.
+      </p>
+
+      <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 20px; margin: 24px 0;">
+        <p style="margin: 0 0 6px 0; font-size: 11px; text-transform: uppercase; font-weight: 600; color: #065f46;">Credited to Available Balance</p>
+        <p style="margin: 0; font-size: 26px; font-weight: 800; font-family: monospace; color: #059669;">+${amountText}</p>
+        ${
+          milestoneUnlocked
+            ? `<p style="margin: 10px 0 0 0; font-size: 12px; font-weight: 700; color: #b45309;">★ 5-Client Growth Milestone Unlocked! Retrospective bonus credits applied.</p>`
+            : ''
+        }
+      </div>
+
+      <p style="font-size: 13px; line-height: 1.6; color: #475569;">
+        This balance is now eligible for our automated <strong>Friday Weekly Batch Settlement</strong> or an on-demand payout request directly from your Earnings page.
+      </p>
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${portalUrl}/portal/earnings" style="background-color: #059669; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block;">
+          Open Earnings & Request Payout →
+        </a>
+      </div>
+    `
+  );
+}
+
+export function getPayoutSettledTemplate({
+  associateName,
+  payoutType,
+  amountText,
+  utrReference,
+  batchNumber,
+  methodLabel,
+  notes,
+  portalUrl,
+}: {
+  associateName: string;
+  payoutType: 'weekly_batch' | 'emergency_withdrawal' | 'direct_settlement';
+  amountText: string;
+  utrReference: string;
+  batchNumber?: string;
+  methodLabel?: string;
+  notes?: string;
+  portalUrl: string;
+}) {
+  const typeLabel =
+    payoutType === 'weekly_batch'
+      ? `Weekly Batch Settlement${batchNumber ? ` (${batchNumber})` : ''}`
+      : payoutType === 'emergency_withdrawal'
+      ? 'Emergency Withdrawal Request'
+      : 'Direct Commission Settlement';
+
+  return wrapAssociateEmailLayout(
+    'Payout Settlement Confirmation',
+    `
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0;">Payout Settled, ${associateName}!</h2>
+      <p style="font-size: 14px; line-height: 1.6; color: #334155;">
+        Your payout via <strong>${typeLabel}</strong> has been processed and transferred by USolve Finance. Please find your official settlement receipt details below:
+      </p>
+
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin: 24px 0;">
+        <p style="margin: 0 0 4px 0; font-size: 11px; text-transform: uppercase; font-weight: 600; color: #64748b;">Amount Settled</p>
+        <p style="margin: 0 0 14px 0; font-size: 24px; font-weight: 800; font-family: monospace; color: #2563eb;">${amountText}</p>
+        <p style="margin: 0 0 6px 0; font-size: 12px; color: #334155;"><strong>Settlement Type:</strong> ${typeLabel}</p>
+        <p style="margin: 0 0 6px 0; font-size: 12px; color: #334155;"><strong>UTR / Transaction Reference:</strong> <span style="font-family: monospace;">${utrReference}</span></p>
+        ${methodLabel ? `<p style="margin: 0; font-size: 12px; color: #334155;"><strong>Destination:</strong> ${methodLabel}</p>` : ''}
+      </div>
+
+      ${
+        notes
+          ? `
+        <div style="background-color: #eff6ff; border-left: 3px solid #2563eb; padding: 14px 18px; margin: 20px 0; border-radius: 0 8px 8px 0;">
+          <p style="margin: 0; font-size: 13px; color: #1e40af; line-height: 1.5;"><strong>Finance Note:</strong> ${notes}</p>
+        </div>
+      `
+          : ''
+      }
+
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${portalUrl}/portal/earnings" style="background-color: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block;">
+          View Settlement History →
+        </a>
+      </div>
+    `
+  );
+}

@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { dispatchAssociateEmailEvent } from '@/lib/email/client-dispatch';
 import type { ClientPayment, Client } from '@/types/database';
 
 interface PaymentVerificationModalProps {
@@ -64,6 +65,16 @@ export function PaymentVerificationModal({
       }
 
       if (data.commission_qualified) {
+        if (client?.referrer_id) {
+          void dispatchAssociateEmailEvent({
+            eventType: 'commission_credited',
+            associateId: client.referrer_id,
+            clientId: payment.client_id,
+            clientName: client.client_name,
+            currency: payment.currency,
+            milestoneUnlocked: Boolean((data as any).milestone_achieved),
+          });
+        }
         setFeedback({
           type: 'milestone',
           message: `Payment verified! This client has reached the 50% milestone! Standard associate commission has been qualified and credited to the referral partner.`,

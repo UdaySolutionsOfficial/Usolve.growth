@@ -46,21 +46,28 @@ export default function PortalDashboardPage() {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) return;
 
-      const [prospectsRes, eventsRes] = await Promise.all([
-        supabase
-          .from('prospects')
-          .select('id, prospect_number, referral_number, customer_name, status, is_forwarded, created_at')
-          .eq('referrer_id', user.id)
-          .order('created_at', { ascending: false }),
-        supabase
+      const { data: prospectsData } = await supabase
+        .from('prospects')
+        .select('id, prospect_number, referral_number, customer_name, status, is_forwarded, created_at')
+        .eq('referrer_id', user.id)
+        .order('created_at', { ascending: false });
+
+      const userProspects = (prospectsData || []) as Prospect[];
+      setProspects(userProspects);
+
+      const prospectIds = userProspects.map((p) => p.id).filter(Boolean);
+      if (prospectIds.length > 0) {
+        const { data: eventsData } = await supabase
           .from('referral_events')
           .select('*')
+          .in('prospect_id', prospectIds)
           .order('created_at', { ascending: false })
-          .limit(6),
-      ]);
+          .limit(6);
 
-      if (prospectsRes.data) setProspects(prospectsRes.data as Prospect[]);
-      if (eventsRes.data) setEvents(eventsRes.data as ReferralEvent[]);
+        setEvents((eventsData || []) as ReferralEvent[]);
+      } else {
+        setEvents([]);
+      }
     } catch (err) {
       console.error('Failed to load portal dashboard metrics:', err);
     } finally {

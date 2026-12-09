@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { dispatchAssociateEmailEvent } from '@/lib/email/client-dispatch';
 import type {
   PayoutBatchItem,
   PayoutBatch,
@@ -113,6 +114,23 @@ export function SettleBatchItemModal({
         title: `Payout Settled! (+${item.currency === 'INR' ? '₹' : '$'}${Number(item.payable_amount).toLocaleString()})`,
         message: `Your partner settlement payout has been transferred to your registered account via UTR: ${utr}.${proofUrl.trim() ? ' Payment receipt proof is available.' : ''}`,
         type: 'payout_settled',
+      });
+
+      void dispatchAssociateEmailEvent({
+        eventType: 'payout_settled',
+        payoutType: 'weekly_batch',
+        associateId: item.associate_id,
+        associateEmail: item.associate?.email,
+        associateName: item.associate?.full_name,
+        currency: item.currency,
+        amount: Number(item.payable_amount),
+        utrReference: utr,
+        batchNumber: batch?.batch_number,
+        methodLabel:
+          item.payout_method?.method_type === 'upi'
+            ? `UPI (${item.payout_method.upi_id})`
+            : item.payout_method?.bank_name || undefined,
+        notes: adminNotes.trim() || undefined,
       });
 
       // 5. Check if all items in this batch are completed

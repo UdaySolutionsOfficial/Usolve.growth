@@ -70,7 +70,7 @@ function ProspectsContent() {
       const supabase = getSupabaseBrowserClient();
       if (!supabase) return;
 
-      const [prospectsRes, servicesRes, projectsRes] = await Promise.all([
+      const [prospectsRes, servicesRes, userClientsRes] = await Promise.all([
         supabase
           .from('prospects')
           .select(`
@@ -90,9 +90,9 @@ function ProspectsContent() {
           .eq('is_active', true)
           .order('display_order', { ascending: true }),
         supabase
-          .from('projects')
-          .select('*')
-          .order('created_at', { ascending: false }),
+          .from('clients')
+          .select('id')
+          .eq('referrer_id', user.id),
       ]);
 
       if (prospectsRes.data) {
@@ -109,8 +109,17 @@ function ProspectsContent() {
         setServices(servicesRes.data as Service[]);
       }
 
-      if (projectsRes.data) {
-        setClientProjects(projectsRes.data as Project[]);
+      const ownClientIds = (userClientsRes.data || []).map((c: any) => c.id).filter(Boolean);
+      if (ownClientIds.length > 0) {
+        const { data: projectsData } = await supabase
+          .from('projects')
+          .select('*')
+          .eq('associate_visible', true)
+          .in('client_id', ownClientIds)
+          .order('created_at', { ascending: false });
+        setClientProjects((projectsData || []) as Project[]);
+      } else {
+        setClientProjects([]);
       }
     } catch (err) {
       console.error('Failed to load associate prospects:', err);
@@ -265,23 +274,11 @@ function ProspectsContent() {
                   key={proj.id}
                   className="p-3 rounded-lg border border-border bg-card space-y-2 text-xs"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-foreground truncate">{proj.name}</span>
-                    <Badge variant="outline" className="text-[10px] capitalize">
-                      {proj.status.replace('_', ' ')}
+                    <Badge variant="outline" className="text-[10px] capitalize shrink-0">
+                      {proj.status.replace(/_/g, ' ')}
                     </Badge>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] text-muted-foreground mb-1">
-                      <span>Milestone Progress</span>
-                      <span className="font-bold text-primary">{75}%</span>
-                    </div>
-                    <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
-                      <div
-                        className="bg-primary h-full rounded-full transition-all"
-                        style={{ width: `${75}%` }}
-                      />
-                    </div>
                   </div>
                   {proj.expected_completion_date && (
                     <div className="flex items-center text-[10px] text-muted-foreground pt-1">

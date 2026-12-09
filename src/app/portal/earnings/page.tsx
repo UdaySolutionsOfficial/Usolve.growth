@@ -72,6 +72,13 @@ export default function EarningsPage() {
   const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
   const [batchItems, setBatchItems] = useState<any[]>([]);
   const [payoutMethods, setPayoutMethods] = useState<AssociatePayoutMethod[]>([]);
+  const [approvedAwaitingClients, setApprovedAwaitingClients] = useState<Array<{
+    id: string;
+    name: string;
+    code: string;
+    created_at: string;
+    expectedReward: number;
+  }>>([]);
 
   // Modals
   const [isPayoutMethodModalOpen, setIsPayoutMethodModalOpen] = useState(false);
@@ -164,6 +171,78 @@ export default function EarningsPage() {
         .select('*')
         .eq('associate_id', user.id)
         .order('is_primary', { ascending: false });
+
+      // 6. Fetch approved clients/prospects awaiting qualifying 50% payment ("Reward Ahead")
+      const [allEntClientsRes, userClientsRes, approvedProspectsRes, policyRes] = await Promise.all([
+        supabase
+          .from('commission_entitlements')
+          .select('client_id')
+          .eq('associate_id', user.id),
+        supabase
+          .from('clients')
+          .select('id, client_id, client_name, original_prospect_id, created_at')
+          .eq('referrer_id', user.id)
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('prospects')
+          .select('id, prospect_number, referral_number, customer_name, company_name, created_at')
+          .eq('referrer_id', user.id)
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('commission_policies')
+          .select('standard_commission, milestone_client_count, milestone_commission_per_client, post_milestone_commission')
+          .eq('currency', currency)
+          .eq('is_active', true)
+          .limit(1)
+          .maybeSingle(),
+      ]);
+
+      const qualifiedClientIdSet = new Set(
+        (allEntClientsRes.data || []).map((e: any) => e.client_id).filter(Boolean)
+      );
+      const qualifiedCount = Number((summaryData as any)?.qualifying_client_count ?? 0);
+      const policy = policyRes.data as any;
+      const expectedRewardRate = policy
+        ? qualifiedCount + 1 >= Number(policy.milestone_client_count || 5)
+          ? Number(policy.post_milestone_commission || 2000)
+          : Number(policy.standard_commission || 1500)
+        : currency === 'INR'
+        ? qualifiedCount + 1 >= 5
+          ? 2000
+          : 1500
+        : 0;
+
+      const userClients = (userClientsRes.data || []) as Array<{
+        id: string;
+        client_id: string;
+        client_name: string;
+        original_prospect_id: string | null;
+        created_at: string;
+      }>;
+      const linkedProspectIds = new Set(userClients.map((c) => c.original_prospect_id).filter(Boolean));
+
+      const awaitingFromClients = userClients
+        .filter((c) => !qualifiedClientIdSet.has(c.id))
+        .map((c) => ({
+          id: c.id,
+          name: c.client_name,
+          code: c.client_id,
+          created_at: c.created_at,
+          expectedReward: expectedRewardRate,
+        }));
+
+      const awaitingFromProspects = ((approvedProspectsRes.data || []) as any[])
+        .filter((p) => !linkedProspectIds.has(p.id))
+        .map((p) => ({
+          id: p.id,
+          name: p.company_name ? `${p.customer_name} (${p.company_name})` : p.customer_name,
+          code: p.referral_number || p.prospect_number,
+          created_at: p.created_at,
+          expectedReward: expectedRewardRate,
+        }));
+
+      setApprovedAwaitingClients([...awaitingFromClients, ...awaitingFromProspects]);
 
       setEntitlements(enrichedEntitlements);
       setLedgerEntries(ledData || []);
@@ -384,6 +463,61 @@ export default function EarningsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Reward Ahead: Approved Clients Awaiting Qualifying Payment */}
+      {approvedAwaitingClients.length > 0 && (
+        <Card className="border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-background to-emerald-500/5">
+          <CardHeader className="py-3.5 px-5 border-b border-amber-500/20">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-amber-500 shrink-0" />
+                <CardTitle className="text-sm font-bold text-foreground">
+                  Reward Ahead — Approved Clients ({approvedAwaitingClients.length})
+                </CardTitle>
+              </div>
+              <Badge
+                variant="outline"
+                className="w-fit text-[10px] font-semibold border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+              >
+                Tracked &bull; Credited Soon Upon Client Payment
+              </Badge>
+            </div>
+            <CardDescription className="text-xs text-muted-foreground mt-1">
+              These referrals are officially approved by USolve. Your commission is recorded and will credit to your Available Balance automatically once the client completes their qualifying 50% payment.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {approvedAwaitingClients.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card/80 p-3.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold text-foreground truncate">{item.name}</div>
+                    <div className="text-[11px] font-mono text-muted-foreground mt-0.5">
+                      {item.code} &bull; Approved {new Date(item.created_at).toLocaleDateString()}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    >
+                      Reward Ahead
+                    </Badge>
+                    {item.expectedReward > 0 && (
+                      <span className="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400">
+                        ~{symbol}{item.expectedReward.toLocaleString()} soon
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Tabs Section */}
       <div className="space-y-4">

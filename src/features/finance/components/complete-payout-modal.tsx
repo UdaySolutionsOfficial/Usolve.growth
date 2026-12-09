@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { dispatchAssociateEmailEvent } from '@/lib/email/client-dispatch';
 import type { PayoutRequest, TeamMember, AssociatePayoutMethod } from '@/types/database';
 
 interface CompletePayoutModalProps {
@@ -82,6 +83,22 @@ export function CompletePayoutModal({
           .update({ proof_attachment_url: proofAttachmentUrl.trim() })
           .eq('id', request.id);
       }
+
+      void dispatchAssociateEmailEvent({
+        eventType: 'payout_settled',
+        payoutType: 'emergency_withdrawal',
+        associateId: request.associate_id,
+        associateEmail: request.associate?.email,
+        associateName: request.associate?.full_name,
+        currency: request.currency,
+        amount: Number(request.requested_amount),
+        utrReference: txReference.trim(),
+        methodLabel:
+          request.payout_method?.method_type === 'upi'
+            ? `UPI (${request.payout_method.upi_id})`
+            : request.payout_method?.bank_name || undefined,
+        notes: adminNotes.trim() || undefined,
+      });
 
       setFeedback({
         type: 'success',

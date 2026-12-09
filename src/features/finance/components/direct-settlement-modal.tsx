@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { dispatchAssociateEmailEvent } from '@/lib/email/client-dispatch';
 import type {
   CommissionEntitlement,
   TeamMember,
@@ -151,6 +152,22 @@ export function DirectSettlementModal({
         title: `Direct Payout Settled! (+${entitlement.currency === 'INR' ? '₹' : '$'}${amount.toLocaleString()})`,
         message: `Your commission for client ${entitlement.client?.client_name || ''} has been directly transferred to your account via UTR: ${utr}.${proofUrl.trim() ? ' Payment receipt proof is available in your history.' : ''}`,
         type: 'payout_settled',
+      });
+
+      void dispatchAssociateEmailEvent({
+        eventType: 'payout_settled',
+        payoutType: 'direct_settlement',
+        associateId: entitlement.associate_id,
+        associateEmail: entitlement.associate?.email,
+        associateName: entitlement.associate?.full_name,
+        currency: entitlement.currency,
+        amount,
+        utrReference: utr,
+        methodLabel:
+          payoutMethod?.method_type === 'upi'
+            ? `UPI (${payoutMethod.upi_id})`
+            : payoutMethod?.bank_name || undefined,
+        notes: adminNotes.trim() || undefined,
       });
 
       setFeedback({

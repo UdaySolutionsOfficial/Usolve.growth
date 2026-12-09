@@ -140,6 +140,18 @@ export function PublicFooter() {
                 );
               })}
             </div>
+
+            <div className="pt-1">
+              <a
+                href="https://usolve.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-medium text-cyan-300 transition-all duration-300 hover:border-cyan-400/60 hover:bg-cyan-500/20 hover:text-white"
+              >
+                <span>Visit Main Website (usolve.in)</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+            </div>
           </div>
 
           {/* Column 2: Platform Essential Links (lg:col-span-2) */}

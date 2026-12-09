@@ -36,19 +36,29 @@ export async function POST(req: Request) {
           }
         }
 
-        // Fetch all admin and super_admin users
-        const { data: adminRoles } = await supabase
-          .from('user_roles')
-          .select('user_id, role:roles(slug)')
-          .in('role.slug', ['super_admin', 'admin']);
+        // Fetch only genuine admin and super_admin role IDs first (avoids PostgREST left-join leak)
+        const { data: targetRoles } = await supabase
+          .from('roles')
+          .select('id')
+          .in('slug', ['super_admin', 'admin']);
 
-        const adminUserIds = Array.from(
-          new Set(
-            (adminRoles || [])
-              .map((r: any) => r.user_id)
-              .filter((uid: string) => uid && uid !== senderId)
-          )
-        );
+        const targetRoleIds = (targetRoles || []).map((r: any) => r.id).filter(Boolean);
+        let adminUserIds: string[] = [];
+
+        if (targetRoleIds.length > 0) {
+          const { data: adminRoles } = await supabase
+            .from('user_roles')
+            .select('user_id')
+            .in('role_id', targetRoleIds);
+
+          adminUserIds = Array.from(
+            new Set(
+              (adminRoles || [])
+                .map((r: any) => r.user_id)
+                .filter((uid: string) => uid && uid !== senderId)
+            )
+          );
+        }
 
         if (adminUserIds.length > 0) {
           const notifs = adminUserIds.map((adminId) => ({
