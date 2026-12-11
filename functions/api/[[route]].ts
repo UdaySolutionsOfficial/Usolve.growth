@@ -182,8 +182,13 @@ async function handleTurnstileVerify(request: Request, env: Env): Promise<Respon
 }
 
 async function handleSetupCandidate(request: Request, env: Env): Promise<Response> {
-  const body = (await request.json()) as { email?: string; employeeId?: string; password?: string };
-  const { email, employeeId, password } = body;
+  const body = (await request.json()) as {
+    email?: string;
+    employeeId?: string;
+    password?: string;
+    token?: string;
+  };
+  const { email, employeeId, password, token } = body;
 
   if (!email || !password || password.length < 8) {
     return json({ error: 'Valid email and password (minimum 8 characters) are required.' }, 400);
@@ -201,6 +206,7 @@ async function handleSetupCandidate(request: Request, env: Env): Promise<Respons
 
   let member: {
     id: string;
+    user_id: string | null;
     employee_id: string;
     full_name: string;
     email: string;
@@ -210,7 +216,7 @@ async function handleSetupCandidate(request: Request, env: Env): Promise<Respons
 
   const { data: memberByEmail } = await adminClient
     .from('team_members')
-    .select('id, employee_id, full_name, email, role_id, account_status')
+    .select('id, user_id, employee_id, full_name, email, role_id, account_status')
     .ilike('email', email.trim())
     .maybeSingle();
 
@@ -219,7 +225,7 @@ async function handleSetupCandidate(request: Request, env: Env): Promise<Respons
   } else if (employeeId) {
     const { data: memberById } = await adminClient
       .from('team_members')
-      .select('id, employee_id, full_name, email, role_id, account_status')
+      .select('id, user_id, employee_id, full_name, email, role_id, account_status')
       .eq('employee_id', employeeId.trim())
       .maybeSingle();
     if (memberById) member = memberById;
@@ -232,29 +238,61 @@ async function handleSetupCandidate(request: Request, env: Env): Promise<Respons
     return json({ error: 'This account has already been activated. Please sign in directly.' }, 400);
   }
 
-  const {
-    data: { users },
-  } = await adminClient.auth.admin.listUsers();
-  const existingUser = users.find((u) => u.email?.toLowerCase() === email.trim().toLowerCase());
+  // Strictly verify the HMAC invitation token so unactivated accounts cannot be hijacked by guessing an email.
+  const tokenSecret = env.NEXTAUTH_SECRET || serviceRoleKey || 'usolve_secure_onboarding_token_key';
+  const expectedCandidates = [
+    await hmacSha256Hex(tokenSecret, `${member.email}:${member.employee_id}`),
+    await hmacSha256Hex(tokenSecret, `${member.email.trim().toLowerCase()}:${member.employee_id.trim()}`),
+    await hmacSha256Hex(tokenSecret, `${email.trim()}:${(employeeId || member.employee_id).trim()}`),
+  ];
+  if (!token || !expectedCandidates.includes(token.trim())) {
+    return json(
+      { error: 'Invalid or missing activation token. Please use the official invitation link from your email.' },
+      403
+    );
+  }
 
-  let authUserId: string | null = null;
-  if (existingUser) {
-    const { error: updateErr } = await adminClient.auth.admin.updateUserById(existingUser.id, {
+  let authUserId: string | null = member.user_id || null;
+  if (authUserId) {
+    const { error: updateErr } = await adminClient.auth.admin.updateUserById(authUserId, {
       password,
       email_confirm: true,
       user_metadata: { full_name: member.full_name, employee_id: member.employee_id },
     });
     if (updateErr) throw updateErr;
-    authUserId = existingUser.id;
   } else {
     const { data: newUser, error: createErr } = await adminClient.auth.admin.createUser({
-      email: email.trim().toLowerCase(),
+      email: member.email.trim().toLowerCase(),
       password,
       email_confirm: true,
       user_metadata: { full_name: member.full_name, employee_id: member.employee_id },
     });
-    if (createErr) throw createErr;
-    authUserId = newUser.user.id;
+    if (!createErr && newUser?.user) {
+      authUserId = newUser.user.id;
+    } else if (createErr && /already|exists|registered/i.test(createErr.message || '')) {
+      // Fallback for legacy pre-created auth users when member.user_id was not yet linked
+      let page = 1;
+      while (!authUserId) {
+        const { data: listData } = await adminClient.auth.admin.listUsers({ page, perPage: 200 });
+        const batch = listData?.users || [];
+        const match = batch.find((u) => u.email?.toLowerCase() === member!.email.trim().toLowerCase());
+        if (match) {
+          authUserId = match.id;
+          break;
+        }
+        if (batch.length < 200) break;
+        page += 1;
+      }
+      if (!authUserId) throw createErr;
+      const { error: updateErr } = await adminClient.auth.admin.updateUserById(authUserId, {
+        password,
+        email_confirm: true,
+        user_metadata: { full_name: member.full_name, employee_id: member.employee_id },
+      });
+      if (updateErr) throw updateErr;
+    } else if (createErr) {
+      throw createErr;
+    }
   }
 
   if (authUserId) {
@@ -363,35 +401,15 @@ async function handleEmailOnboard(request: Request, env: Env): Promise<Response>
   const reqUrl = new URL(request.url);
   const origin = reqUrl.origin;
 
-  let invitationLink = `${origin}/setup-account?email=${encodeURIComponent(
-    candidateEmail
-  )}&employeeId=${encodeURIComponent(employeeId)}`;
-
-  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
   const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (supabaseUrl && serviceRoleKey) {
-    try {
-      const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
-      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
-        type: 'invite',
-        email: candidateEmail,
-        options: {
-          redirectTo: `${origin}/setup-account`,
-          data: { full_name: candidateName, employee_id: employeeId },
-        },
-      });
-      if (!linkError && linkData?.properties?.action_link) {
-        invitationLink = linkData.properties.action_link;
-      }
-    } catch {}
-  }
-
   const tokenSecret = env.NEXTAUTH_SECRET || serviceRoleKey || 'usolve_secure_onboarding_token_key';
   const token = await hmacSha256Hex(tokenSecret, `${candidateEmail}:${employeeId}`);
-  if (!invitationLink.includes('token_hash') && !invitationLink.includes('access_token')) {
-    invitationLink += `&token=${token}`;
-  }
+
+  // Always use the direct HMAC-signed setup-account URL so email security scanners
+  // and Supabase Site URL settings can never consume or redirect the 1st-time link to localhost.
+  const invitationLink = `${origin}/setup-account/?email=${encodeURIComponent(
+    candidateEmail
+  )}&employeeId=${encodeURIComponent(employeeId)}&token=${token}`;
 
   const html = getOnboardingInvitationTemplate({
     candidateName,

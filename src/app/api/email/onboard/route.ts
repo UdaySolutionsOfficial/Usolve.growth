@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { createClient } from '@supabase/supabase-js';
 import {
   sendEmail,
   getOnboardingInvitationTemplate,
@@ -22,45 +21,18 @@ export async function POST(req: Request) {
     const proto = host.includes('localhost') ? 'http' : 'https';
     const origin = `${proto}://${host}`;
 
-    let invitationLink = `${origin}/setup-account?email=${encodeURIComponent(candidateEmail)}&employeeId=${encodeURIComponent(employeeId)}`;
-
-    // If Supabase Service Role Key is configured, use official Supabase Auth Admin generateLink
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (supabaseUrl && serviceRoleKey) {
-      try {
-        const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
-        const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
-          type: 'invite',
-          email: candidateEmail,
-          options: {
-            redirectTo: `${origin}/setup-account`,
-            data: {
-              full_name: candidateName,
-              employee_id: employeeId,
-            },
-          },
-        });
-
-        if (!linkError && linkData?.properties?.action_link) {
-          invitationLink = linkData.properties.action_link;
-        }
-      } catch (authAdminErr) {
-        console.warn('Supabase Auth Admin generateLink skipped, using signed activation link:', authAdminErr);
-      }
-    }
-
-    // Generate deterministic HMAC token for URL verification if direct token link
     const tokenSecret = process.env.NEXTAUTH_SECRET || serviceRoleKey || 'usolve_secure_onboarding_token_key';
     const token = crypto
       .createHmac('sha256', tokenSecret)
       .update(`${candidateEmail}:${employeeId}`)
       .digest('hex');
 
-    if (!invitationLink.includes('token_hash') && !invitationLink.includes('access_token')) {
-      invitationLink += `&token=${token}`;
-    }
+    // Always use the direct HMAC-signed setup-account URL so email security scanners
+    // and Supabase Site URL settings can never consume or redirect the 1st-time link to localhost.
+    const invitationLink = `${origin}/setup-account/?email=${encodeURIComponent(
+      candidateEmail
+    )}&employeeId=${encodeURIComponent(employeeId)}&token=${token}`;
 
     const html = getOnboardingInvitationTemplate({
       candidateName,
