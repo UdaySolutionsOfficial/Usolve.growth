@@ -88,4 +88,5 @@ export {
   getClientRejectedTemplate,
   getCommissionCreditedTemplate,
   getPayoutSettledTemplate,
+  getPasswordResetOtpTemplate,
 } from './templates';

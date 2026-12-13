@@ -2,8 +2,20 @@
 
 import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { LogIn, Loader2, AlertCircle, Shield, Eye, EyeOff } from 'lucide-react';
+import {
+  LogIn,
+  Loader2,
+  AlertCircle,
+  Shield,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Mail,
+  CheckCircle2,
+  ArrowLeft,
+} from 'lucide-react';
 import { useAuth } from '@/features/authentication/hooks/use-auth';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -16,6 +28,17 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Forgot password OTP flow state
+  const [resetStep, setResetStep] = useState<'none' | 'email' | 'otp' | 'new_password' | 'success'>('none');
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetInfo, setResetInfo] = useState<string | null>(null);
+  const [isResetLoading, setIsResetLoading] = useState(false);
 
   const { signIn, roles, isConfigured } = useAuth();
   const router = useRouter();
@@ -64,6 +87,298 @@ export function LoginForm() {
       setIsSubmitting(false);
     }
   };
+
+  const openForgotPassword = () => {
+    setResetEmail(email.trim());
+    setResetOtp('');
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setResetError(null);
+    setResetInfo(null);
+    setResetStep('email');
+  };
+
+  const handleSendResetOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+    setResetInfo(null);
+
+    const normalized = resetEmail.trim().toLowerCase();
+    if (!normalized) {
+      setResetError('Please enter your registered email address.');
+      return;
+    }
+
+    setIsResetLoading(true);
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: normalized }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to send verification code.');
+      }
+      setResetInfo('A verification code (OTP) has been sent to your email.');
+      setResetStep('otp');
+    } catch (err: any) {
+      setResetError(err.message || 'Unable to send verification code.');
+    } finally {
+      setIsResetLoading(false);
+    }
+  };
+
+  const handleVerifyResetOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+    setResetInfo(null);
+
+    const cleanOtp = resetOtp.replace(/\D/g, '').trim();
+    if (cleanOtp.length < 6 || cleanOtp.length > 8) {
+      setResetError('Please enter the numeric verification code sent to your email.');
+      return;
+    }
+
+    setIsResetLoading(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) throw new Error('Authentication client unavailable.');
+
+      const { error } = await supabase.auth.verifyOtp({
+        email: resetEmail.trim().toLowerCase(),
+        token: cleanOtp,
+        type: 'recovery',
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Invalid or expired verification code.');
+      }
+
+      setResetStep('new_password');
+    } catch (err: any) {
+      setResetError(err.message || 'Verification failed. Please check the code and try again.');
+    } finally {
+      setIsResetLoading(false);
+    }
+  };
+
+  const handleUpdateResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+
+    if (newPassword.length < 8) {
+      setResetError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setResetError('Passwords do not match. Please re-enter.');
+      return;
+    }
+
+    setIsResetLoading(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) throw new Error('Authentication client unavailable.');
+
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        throw new Error(error.message || 'Failed to update password.');
+      }
+
+      // Sign out the temporary recovery session so user signs in cleanly with new password
+      await supabase.auth.signOut();
+      setEmail(resetEmail.trim().toLowerCase());
+      setPassword('');
+      setResetStep('success');
+    } catch (err: any) {
+      setResetError(err.message || 'Unable to reset password.');
+    } finally {
+      setIsResetLoading(false);
+    }
+  };
+
+  if (resetStep !== 'none') {
+    return (
+      <Card className="w-full max-w-md border-border/80 shadow-elevated">
+        <CardHeader className="space-y-1.5 text-center">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary mb-1">
+            {resetStep === 'success' ? (
+              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+            ) : (
+              <KeyRound className="h-5 w-5" />
+            )}
+          </div>
+          <CardTitle className="text-xl font-bold tracking-tight">
+            {resetStep === 'email' && 'Forgot Password'}
+            {resetStep === 'otp' && 'Enter Verification Code'}
+            {resetStep === 'new_password' && 'Set New Password'}
+            {resetStep === 'success' && 'Password Updated'}
+          </CardTitle>
+          <CardDescription className="text-xs">
+            {resetStep === 'email' && 'Enter your registered email ID to receive a verification OTP'}
+            {resetStep === 'otp' && `Enter the numeric verification code sent to ${resetEmail}`}
+            {resetStep === 'new_password' && 'Create a strong new password (minimum 8 characters)'}
+            {resetStep === 'success' && 'Your password has been reset securely. You can now sign in.'}
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="space-y-4">
+          {resetError && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Action Required</AlertTitle>
+              <AlertDescription className="text-xs">{resetError}</AlertDescription>
+            </Alert>
+          )}
+
+          {resetInfo && (
+            <Alert>
+              <Mail className="h-4 w-4 text-primary" />
+              <AlertTitle>Code Sent</AlertTitle>
+              <AlertDescription className="text-xs">{resetInfo}</AlertDescription>
+            </Alert>
+          )}
+
+          {resetStep === 'email' && (
+            <form onSubmit={handleSendResetOtp} className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-foreground uppercase tracking-wider" htmlFor="reset-email">
+                  Registered Email
+                </label>
+                <Input
+                  id="reset-email"
+                  type="email"
+                  placeholder="name@example.com"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  disabled={isResetLoading}
+                  className="text-sm"
+                />
+              </div>
+              <Button type="submit" className="w-full gap-2" disabled={isResetLoading}>
+                {isResetLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                Send Verification Code
+              </Button>
+            </form>
+          )}
+
+          {resetStep === 'otp' && (
+            <form onSubmit={handleVerifyResetOtp} className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-foreground uppercase tracking-wider" htmlFor="reset-otp">
+                  Verification Code (OTP)
+                </label>
+                <Input
+                  id="reset-otp"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
+                  maxLength={8}
+                  placeholder="Enter OTP code"
+                  required
+                  value={resetOtp}
+                  onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                  disabled={isResetLoading}
+                  className="text-center font-mono text-lg tracking-[0.3em]"
+                />
+              </div>
+              <Button type="submit" className="w-full gap-2" disabled={isResetLoading}>
+                {isResetLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shield className="h-4 w-4" />}
+                Verify Code & Continue
+              </Button>
+              <button
+                type="button"
+                onClick={handleSendResetOtp}
+                disabled={isResetLoading}
+                className="w-full text-center text-xs text-primary hover:underline font-medium"
+              >
+                Didn&apos;t receive the code? Resend OTP
+              </button>
+            </form>
+          )}
+
+          {resetStep === 'new_password' && (
+            <form onSubmit={handleUpdateResetPassword} className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-foreground uppercase tracking-wider" htmlFor="new-password">
+                  New Password
+                </label>
+                <div className="relative">
+                  <Input
+                    id="new-password"
+                    type={showNewPassword ? 'text' : 'password'}
+                    placeholder="Minimum 8 characters"
+                    required
+                    minLength={8}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    disabled={isResetLoading}
+                    className="text-sm pr-10"
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground rounded-md"
+                    aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-foreground uppercase tracking-wider" htmlFor="confirm-new-password">
+                  Confirm New Password
+                </label>
+                <Input
+                  id="confirm-new-password"
+                  type="password"
+                  placeholder="Re-enter password"
+                  required
+                  minLength={8}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  disabled={isResetLoading}
+                  className="text-sm"
+                />
+              </div>
+              <Button type="submit" className="w-full gap-2" disabled={isResetLoading}>
+                {isResetLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                Reset Password
+              </Button>
+            </form>
+          )}
+
+          {resetStep === 'success' && (
+            <Button
+              type="button"
+              onClick={() => setResetStep('none')}
+              className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
+              <LogIn className="h-4 w-4" />
+              Back to Sign In
+            </Button>
+          )}
+        </CardContent>
+
+        {resetStep !== 'success' && (
+          <CardFooter className="pt-0 justify-center">
+            <button
+              type="button"
+              onClick={() => setResetStep('none')}
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Sign In
+            </button>
+          </CardFooter>
+        )}
+      </Card>
+    );
+  }
 
   return (
     <Card className="w-full max-w-md border-border/80 shadow-elevated">
@@ -119,6 +434,13 @@ export function LoginForm() {
               <label className="text-xs font-semibold text-foreground uppercase tracking-wider" htmlFor="password">
                 Password
               </label>
+              <button
+                type="button"
+                onClick={openForgotPassword}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Forgot password?
+              </button>
             </div>
             <div className="relative">
               <Input

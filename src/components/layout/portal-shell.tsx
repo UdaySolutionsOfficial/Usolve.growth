@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { PortalSidebar } from '@/components/navigation/portal-sidebar';
 import { Topbar } from '@/components/navigation/topbar';
 import { AuthGuard } from '@/components/shared/auth-guard';
+import { PortalInstallPrompt } from '@/components/pwa/portal-install-prompt';
 
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -48,6 +49,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      <PortalInstallPrompt />
     </AuthGuard>
   );
 }

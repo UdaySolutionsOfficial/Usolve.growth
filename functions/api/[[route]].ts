@@ -8,6 +8,7 @@ import {
   getApplicationReceivedTemplate,
   getInterviewInvitationTemplate,
   getOnboardingInvitationTemplate,
+  getPasswordResetOtpTemplate,
 } from '../../src/lib/email/templates';
 import {
   buildAssociateEventEmail,
@@ -548,6 +549,47 @@ async function handleEmailAssociateEvent(request: Request, env: Env): Promise<Re
   return json({ success: true, messageId: result.messageId });
 }
 
+async function handleForgotPassword(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json()) as { email?: string };
+  const normalizedEmail = body?.email?.trim().toLowerCase() || '';
+
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return json({ error: 'Please enter a valid email address.' }, 400);
+  }
+
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return json({ error: 'Authentication service is not configured on server.' }, 500);
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey);
+  const { data: linkData, error: linkErr } = await adminClient.auth.admin.generateLink({
+    type: 'recovery',
+    email: normalizedEmail,
+  });
+
+  const otpCode = linkData?.properties?.email_otp;
+  if (!linkErr && otpCode) {
+    const html = getPasswordResetOtpTemplate({
+      otpCode,
+      email: normalizedEmail,
+    });
+
+    await dispatchResendEmail(env, {
+      to: normalizedEmail,
+      subject: `${otpCode} is your USolve Password Reset Code`,
+      html,
+    });
+  }
+
+  return json({
+    success: true,
+    message: 'If an account exists for this email, a verification code has been sent.',
+  });
+}
+
 async function handleDeleteAssociateRoute(request: Request, env: Env): Promise<Response> {
   const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
   const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -587,6 +629,8 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         return await handleTurnstileVerify(request, env);
       case '/api/auth/setup-candidate':
         return await handleSetupCandidate(request, env);
+      case '/api/auth/forgot-password':
+        return await handleForgotPassword(request, env);
       case '/api/email/application-received':
         return await handleEmailApplicationReceived(request, env);
       case '/api/email/interview':

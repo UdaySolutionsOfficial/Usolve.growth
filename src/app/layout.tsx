@@ -4,6 +4,7 @@ import './globals.css';
 import { ThemeProvider } from '@/features/themes/theme-provider';
 import { AuthProvider } from '@/features/authentication/context/auth-context';
 import { SmoothScrollProvider } from '@/components/providers/smooth-scroll-provider';
+import { PwaInstallProvider } from '@/features/pwa/pwa-install-context';
 import { siteConfig } from '@/config/site';
 
 const StardustCursor = dynamic(() => import('@/components/ui/stardust-cursor'), {
@@ -58,9 +59,19 @@ export const metadata: Metadata = {
       'max-video-preview': -1,
     },
   },
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'USolve Portal',
+  },
   icons: {
-    icon: '/favicon.ico',
-    apple: '/assets/brand/logo-usolve-transparent.png',
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/assets/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/assets/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/assets/brand/apple-touch-icon.png',
   },
 };
 
@@ -84,10 +95,12 @@ export default function RootLayout({
       <body className="min-h-screen bg-background font-sans antialiased text-foreground">
         <ThemeProvider>
           <AuthProvider>
-            <SmoothScrollProvider>
-              <StardustCursor />
-              {children}
-            </SmoothScrollProvider>
+            <PwaInstallProvider>
+              <SmoothScrollProvider>
+                <StardustCursor />
+                {children}
+              </SmoothScrollProvider>
+            </PwaInstallProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

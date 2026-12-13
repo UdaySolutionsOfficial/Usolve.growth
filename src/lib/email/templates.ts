@@ -361,3 +361,30 @@ export function getPayoutSettledTemplate({
     `
   );
 }
+
+export function getPasswordResetOtpTemplate({
+  otpCode,
+  email,
+}: {
+  otpCode: string;
+  email: string;
+}) {
+  return wrapAssociateEmailLayout(
+    'Account Security • Password Reset OTP',
+    `
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0;">Password Reset Verification Code</h2>
+      <p style="font-size: 14px; line-height: 1.6; color: #334155;">
+        We received a request to reset the password for your USolve Growth Platform account (<strong>${email}</strong>). Enter the ${otpCode.length}-digit verification code below on the sign-in page to continue:
+      </p>
+
+      <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 22px; margin: 24px 0; text-align: center;">
+        <p style="margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase; font-weight: 600; color: #64748b; letter-spacing: 0.8px;">One-Time Verification Code</p>
+        <p style="margin: 0; font-size: 32px; font-weight: 800; font-family: monospace; letter-spacing: 6px; color: #2563eb;">${otpCode}</p>
+      </div>
+
+      <p style="font-size: 12px; line-height: 1.6; color: #64748b;">
+        This verification code is valid for a limited time and can only be used once. If you did not request a password reset, you can safely ignore this email — your account remains secure.
+      </p>
+    `
+  );
+}

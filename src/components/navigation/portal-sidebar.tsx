@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { PORTAL_NAV_ITEMS } from '@/lib/constants/navigation';
 import { cn } from '@/lib/utils/cn';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Download } from 'lucide-react';
+import { usePwaInstall } from '@/features/pwa/pwa-install-context';
 
 interface PortalSidebarProps {
   isCollapsed?: boolean;
@@ -20,6 +21,7 @@ export function PortalSidebar({
   className,
 }: PortalSidebarProps) {
   const pathname = usePathname();
+  const { isSupported, isInstalled, triggerInstall } = usePwaInstall();
 
   const normalize = (p: string) => p.replace(/\/+$/, '') || '/';
   const currentPath = normalize(pathname || '/portal');
@@ -103,6 +105,28 @@ export function PortalSidebar({
             );
           })}
         </nav>
+
+        {isSupported && !isInstalled && (
+          <div className="pt-3 mt-3 border-t border-border/60">
+            <button
+              type="button"
+              onClick={() => {
+                void triggerInstall();
+                onCloseMobile?.();
+              }}
+              title="Install USolve Portal App"
+              className={cn(
+                'group flex items-center rounded-xl text-xs font-semibold transition-all duration-200 active:scale-[0.95] ease-out border border-primary/25 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground',
+                isCollapsed
+                  ? 'justify-center h-10 w-10 mx-auto'
+                  : 'gap-3 px-3 py-2.5 w-full'
+              )}
+            >
+              <Download className="h-4 w-4 shrink-0" />
+              {!isCollapsed && <span className="truncate flex-1 text-left">Install App</span>}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Motivational Partnership Banner Footer */}
