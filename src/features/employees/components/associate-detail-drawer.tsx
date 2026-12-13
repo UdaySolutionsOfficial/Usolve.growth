@@ -24,6 +24,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Trash2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -52,6 +53,13 @@ export function AssociateDetailDrawer({
   const [isLoadingPayout, setIsLoadingPayout] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [visibleAccountIds, setVisibleAccountIds] = useState<Record<string, boolean>>({});
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [offboardPrompt, setOffboardPrompt] = useState<{
+    message: string;
+    clientsCount: number;
+    commissionsCount: number;
+    payoutsCount: number;
+  } | null>(null);
 
   const toggleAccountVisibility = (id: string) => {
     setVisibleAccountIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -98,6 +106,9 @@ export function AssociateDetailDrawer({
     };
 
     loadPayoutMethods();
+    setConfirmDeleteOpen(false);
+    setOffboardPrompt(null);
+    setActionFeedback(null);
     return () => {
       isMounted = false;
     };
@@ -177,6 +188,60 @@ export function AssociateDetailDrawer({
     } catch (err: any) {
       console.error('Failed to resend invitation:', err);
       setActionFeedback(`Failed to resend email: ${err.message || 'Network error'}`);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleDeleteAssociate = async (mode: 'delete' | 'offboard') => {
+    setIsUpdating(true);
+    setActionFeedback(null);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) throw new Error('Database client unavailable.');
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Admin session expired. Please sign in again.');
+      }
+
+      const res = await fetch('/api/admin/delete-associate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          teamMemberId: member.id,
+          mode,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.status === 409 && data?.requiresOffboard) {
+        setOffboardPrompt({
+          message: data.error,
+          clientsCount: data.clientsCount || 0,
+          commissionsCount: data.commissionsCount || 0,
+          payoutsCount: data.payoutsCount || 0,
+        });
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to delete associate.');
+      }
+
+      setActionFeedback(data?.message || 'Associate removed.');
+      setConfirmDeleteOpen(false);
+      setOffboardPrompt(null);
+      onStatusUpdated();
+      onClose();
+    } catch (err: any) {
+      setActionFeedback(`Action failed: ${err.message || 'Unknown error'}`);
     } finally {
       setIsUpdating(false);
     }
@@ -484,6 +549,84 @@ export function AssociateDetailDrawer({
               <CheckCircle2 className="h-3.5 w-3.5" />
               Reactivate Associate
             </Button>
+          )}
+
+          {!confirmDeleteOpen && !offboardPrompt && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setConfirmDeleteOpen(true)}
+              disabled={isUpdating}
+              className="w-full gap-2 text-xs text-destructive border-destructive/30 hover:bg-destructive/10"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete / Offboard Associate
+            </Button>
+          )}
+
+          {confirmDeleteOpen && !offboardPrompt && (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 space-y-2 text-xs">
+              <p className="font-semibold text-destructive">
+                Delete {member.full_name} permanently?
+              </p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Removes their portal access, chats, unapproved prospects, and login account. If they have referred clients or payouts, we will preserve those records and offer safe offboarding instead.
+              </p>
+              <div className="flex gap-2 pt-1">
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleDeleteAssociate('delete')}
+                  disabled={isUpdating}
+                  className="flex-1 text-xs"
+                >
+                  {isUpdating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Confirm Delete'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setConfirmDeleteOpen(false)}
+                  disabled={isUpdating}
+                  className="text-xs"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {offboardPrompt && (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-2 text-xs">
+              <p className="font-semibold text-amber-700 dark:text-amber-300">
+                Protected Client & Financial Records Found
+              </p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {offboardPrompt.message}
+              </p>
+              <div className="flex gap-2 pt-1">
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleDeleteAssociate('offboard')}
+                  disabled={isUpdating}
+                  className="flex-1 text-xs"
+                >
+                  {isUpdating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Offboard & Revoke Access'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setOffboardPrompt(null);
+                    setConfirmDeleteOpen(false);
+                  }}
+                  disabled={isUpdating}
+                  className="text-xs"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
           )}
 
           <Button variant="ghost" size="sm" onClick={onClose} className="w-full text-xs">

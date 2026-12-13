@@ -13,6 +13,10 @@ import {
   buildAssociateEventEmail,
   type AssociateEventEmailPayload,
 } from '../../src/lib/email/associate-events';
+import {
+  handleAdminDeleteAssociate,
+  type DeleteAssociatePayload,
+} from '../../src/lib/admin/delete-associate';
 
 interface Env {
   NEXT_PUBLIC_SUPABASE_URL?: string;
@@ -544,6 +548,25 @@ async function handleEmailAssociateEvent(request: Request, env: Env): Promise<Re
   return json({ success: true, messageId: result.messageId });
 }
 
+async function handleDeleteAssociateRoute(request: Request, env: Env): Promise<Response> {
+  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL;
+  const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return json({ error: 'Supabase credentials are not configured on server.' }, 500);
+  }
+
+  const body = (await request.json()) as DeleteAssociatePayload;
+  const adminClient = createClient(supabaseUrl, serviceRoleKey);
+  const result = await handleAdminDeleteAssociate(
+    adminClient,
+    request.headers.get('authorization'),
+    body
+  );
+
+  return json(result.body, result.status);
+}
+
 export async function onRequest(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
@@ -572,6 +595,8 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         return await handleEmailOnboard(request, env);
       case '/api/email/associate-event':
         return await handleEmailAssociateEvent(request, env);
+      case '/api/admin/delete-associate':
+        return await handleDeleteAssociateRoute(request, env);
       case '/api/notifications/dispatch':
         return await handleNotificationsDispatch(request, env);
       default:
